@@ -252,7 +252,7 @@ export async function updateCartBuyer(cartId: string, buyer: CartBuyerInput) {
 /** Sends the shopper's coupon to Shopify as a discount code. Shopify (not the browser) decides if it's valid and what it takes off. */
 export async function updateCartDiscountCodes(cartId: string, codes: string[]) {
   const data = await storefront<{ cartDiscountCodesUpdate: CartPayload }>(
-    `mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]) {
+    `mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {
        cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
          cart { ...CartFields }
          userErrors { message }
