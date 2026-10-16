@@ -173,6 +173,16 @@ const IconInput: React.FC<{ icon: React.ReactNode; hasError?: boolean } & React.
   </div>
 );
 
+const ANIM_CSS = `
+@keyframes vedaSlideNext{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes vedaSlidePrev{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes vedaFadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.veda-slide-next{animation:vedaSlideNext .32s cubic-bezier(.22,.61,.36,1) both}
+.veda-slide-prev{animation:vedaSlidePrev .32s cubic-bezier(.22,.61,.36,1) both}
+.veda-fade-up{animation:vedaFadeUp .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.veda-slide-next,.veda-slide-prev,.veda-fade-up{animation:none}}
+`;
+
 const PayOption: React.FC<{
   selected: boolean;
   disabled?: boolean;
@@ -284,6 +294,7 @@ export const CheckoutPage: React.FC = () => {
 
   // Summary (collapsible on mobile) + coupon box
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [dir, setDir] = useState<'next' | 'prev' | null>(null); // last carousel direction (drives the slide animation)
   const [slide, setSlide] = useState(0); // which cart item the summary carousel is showing
   const touchX = useRef<number | null>(null);
   // The site header is sticky and tall — keep the summary just below it, wherever its height ends up.
@@ -704,7 +715,10 @@ export const CheckoutPage: React.FC = () => {
           const item = cart[idx];
           const label = item.selectedSize || item.selectedVariant?.name;
           const size = item.selectedSize ?? null;
-          const go = (d: number) => setSlide((idx + d + cart.length) % cart.length);
+          const go = (d: number) => {
+            setDir(d > 0 ? 'next' : 'prev');
+            setSlide((idx + d + cart.length) % cart.length);
+          };
           return (
             <div>
               <div
@@ -723,11 +737,14 @@ export const CheckoutPage: React.FC = () => {
                   key={`${item.product.id}-${item.selectedSize ?? ''}`}
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className={`absolute inset-0 h-full w-full object-cover ${dir === 'next' ? 'veda-slide-next' : dir === 'prev' ? 'veda-slide-prev' : ''}`}
                 />
                 <button
                   type="button"
-                  onClick={() => removeFromCart(item.product.id, size)}
+                  onClick={() => {
+                    setDir(null);
+                    removeFromCart(item.product.id, size);
+                  }}
                   disabled={paying}
                   aria-label={`Remove ${item.product.title}`}
                   className="group absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-muted hover:text-red-600 flex items-center justify-center transition-colors disabled:opacity-40"
@@ -767,7 +784,7 @@ export const CheckoutPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-2.5 space-y-1.5">
+              <div key={`${item.product.id}-${item.selectedSize ?? ''}`} className={`mt-2.5 space-y-1.5 ${dir ? 'veda-fade-up' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-vedic-dark leading-snug line-clamp-2">{item.product.title}</p>
@@ -963,7 +980,8 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="max-w-[1080px] mx-auto px-4 pt-3 pb-28 md:pb-12">
-      <div className="flex items-center gap-4 mb-4">
+      <style>{ANIM_CSS}</style>
+      <div className="flex items-center gap-4 mb-6">
         <button
           type="button"
           onClick={() => navigate('/cart')}
@@ -978,7 +996,7 @@ export const CheckoutPage: React.FC = () => {
         <h1 className="font-serif font-bold text-xl sm:text-2xl text-vedic-dark leading-none">Checkout</h1>
       </div>
 
-      <div className="mb-7">
+      <div className="mb-10">
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
@@ -990,7 +1008,7 @@ export const CheckoutPage: React.FC = () => {
 
         <div className="lg:order-1 min-w-0">
           {step === 1 ? (
-            <form id="checkout-form" onSubmit={handleAddressSubmit} noValidate className="space-y-4">
+            <form id="checkout-form" onSubmit={handleAddressSubmit} noValidate className="space-y-6">
               {/* Card 1 — contact */}
               <SectionCard
                 n={1}
@@ -1254,7 +1272,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </form>
           ) : (
-            <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-4">
+            <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-6">
               <SectionCard
                 title="Delivering to"
                 right={
