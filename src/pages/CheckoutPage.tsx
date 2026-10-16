@@ -311,6 +311,8 @@ export const CheckoutPage: React.FC = () => {
 
   // Summary (collapsible on mobile) + coupon box
   const [summaryOpen, setSummaryOpen] = useState(false);
+  // The site header is sticky and tall — keep the summary just below it, wherever its height ends up.
+  const [stickyTop, setStickyTop] = useState(176);
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -321,6 +323,20 @@ export const CheckoutPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    const header = document.querySelector('header');
+    if (!header) return;
+    const measure = () => setStickyTop(Math.round(header.getBoundingClientRect().height) + 16);
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(header);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
 
   // Is Cash on Delivery switched on in the store settings (api/checkout.ts)?
   useEffect(() => {
@@ -910,7 +926,7 @@ export const CheckoutPage: React.FC = () => {
   const addressFormOpen = editor !== null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 pt-5 pb-28 md:pb-12">
+    <div className="max-w-[1080px] mx-auto px-4 pt-5 pb-28 md:pb-12">
       <style>{AUTOSCROLL_CSS}</style>
       <button
         type="button"
@@ -943,10 +959,13 @@ export const CheckoutPage: React.FC = () => {
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-5 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-5 lg:gap-7 items-start">
         {/* Right column: on desktop it stays fixed in view while the left side scrolls; on mobile it's a collapsible bar on top */}
-        <div className="lg:order-2 lg:sticky lg:top-[5.5rem] lg:self-start">
-          <AutoHideScroll className="lg:max-h-[calc(100vh_-_6.5rem)]">{summaryCard}</AutoHideScroll>
+        <div
+          className="lg:order-2 lg:sticky lg:top-[var(--sticky-top)] lg:self-start"
+          style={{ '--sticky-top': `${stickyTop}px` } as React.CSSProperties}
+        >
+          <AutoHideScroll className="lg:max-h-[calc(100vh_-_var(--sticky-top)_-_1rem)]">{summaryCard}</AutoHideScroll>
         </div>
 
         <div className="lg:order-1 min-w-0">
