@@ -173,35 +173,6 @@ const IconInput: React.FC<{ icon: React.ReactNode; hasError?: boolean } & React.
   </div>
 );
 
-/** Scroll area whose scrollbar stays invisible and only shows while the user is actually scrolling. */
-const AutoHideScroll: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => {
-  const [scrolling, setScrolling] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  return (
-    <div
-      data-scrolling={scrolling}
-      onScroll={() => {
-        setScrolling(true);
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => setScrolling(false), 900);
-      }}
-      className={`veda-autoscroll overflow-y-auto overscroll-contain ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
-
-const AUTOSCROLL_CSS = `
-.veda-autoscroll{scrollbar-width:thin;scrollbar-color:transparent transparent}
-.veda-autoscroll[data-scrolling="true"]{scrollbar-color:rgba(154,107,20,.45) transparent}
-.veda-autoscroll::-webkit-scrollbar{width:6px;height:6px}
-.veda-autoscroll::-webkit-scrollbar-track{background:transparent}
-.veda-autoscroll::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;transition:background-color .25s}
-.veda-autoscroll[data-scrolling="true"]::-webkit-scrollbar-thumb{background:rgba(154,107,20,.45)}
-`;
-
 const PayOption: React.FC<{
   selected: boolean;
   disabled?: boolean;
@@ -317,6 +288,9 @@ export const CheckoutPage: React.FC = () => {
   const touchX = useRef<number | null>(null);
   // The site header is sticky and tall — keep the summary just below it, wherever its height ends up.
   const [stickyTop, setStickyTop] = useState(176);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(0);
+  const [viewH, setViewH] = useState(typeof window === 'undefined' ? 800 : window.innerHeight);
   const [couponInput, setCouponInput] = useState('');
   const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -331,16 +305,21 @@ export const CheckoutPage: React.FC = () => {
   useEffect(() => {
     const header = document.querySelector('header');
     if (!header) return;
-    const measure = () => setStickyTop(Math.round(header.getBoundingClientRect().height) + 16);
+    const measure = () => {
+      setStickyTop(Math.round(header.getBoundingClientRect().height) + 16);
+      setViewH(window.innerHeight);
+      if (cardRef.current) setCardH(Math.round(cardRef.current.getBoundingClientRect().height));
+    };
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     ro?.observe(header);
+    if (cardRef.current) ro?.observe(cardRef.current);
     window.addEventListener('resize', measure);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [isAuthenticated, cart.length === 0]);
 
   // Is Cash on Delivery switched on in the store settings (api/checkout.ts)?
   useEffect(() => {
@@ -385,6 +364,10 @@ export const CheckoutPage: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.addresses.length]);
+
+  // Normally the summary sticks just under the site header. If it is taller than the space left, stick it by its
+  // bottom edge instead — the whole card is then reachable by scrolling the page, with no scrollbar inside the card.
+  const stickyTopEff = Math.min(stickyTop, viewH - cardH - 16);
 
   // ----- COD availability for THIS order -----
   const codFee = cod?.fee ?? 0;
@@ -707,8 +690,8 @@ export const CheckoutPage: React.FC = () => {
         <span className="text-base font-extrabold text-vedic-dark">{inr(payable)}</span>
       </button>
 
-      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-4 space-y-3.5`}>
-        <div className="hidden lg:flex items-baseline justify-between pb-3 border-b border-vedic-gold/20">
+      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-4 space-y-3`}>
+        <div className="hidden lg:flex items-baseline justify-between pb-2.5 border-b border-vedic-gold/20">
           <h3 className="font-serif font-bold text-lg text-vedic-dark">Order Summary</h3>
           <span className="text-xs font-semibold text-vedic-muted">
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
@@ -725,7 +708,7 @@ export const CheckoutPage: React.FC = () => {
           return (
             <div>
               <div
-                className="relative h-44 rounded-xl bg-vedic-ivory border border-vedic-gold/15 flex items-start justify-center pt-3 overflow-hidden"
+                className="relative h-40 rounded-xl bg-vedic-ivory border border-vedic-gold/15 overflow-hidden"
                 onTouchStart={(e) => {
                   touchX.current = e.touches[0].clientX;
                 }}
@@ -740,7 +723,7 @@ export const CheckoutPage: React.FC = () => {
                   key={`${item.product.id}-${item.selectedSize ?? ''}`}
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="h-32 w-32 rounded-xl object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
                 <button
                   type="button"
@@ -760,7 +743,7 @@ export const CheckoutPage: React.FC = () => {
                       type="button"
                       onClick={() => go(-1)}
                       aria-label="Previous item"
-                      className="absolute left-1.5 top-[4.75rem] -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -768,15 +751,15 @@ export const CheckoutPage: React.FC = () => {
                       type="button"
                       onClick={() => go(1)}
                       aria-label="Next item"
-                      className="absolute right-1.5 top-[4.75rem] -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5" aria-hidden="true">
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-black/30 px-2 py-1 backdrop-blur-sm" aria-hidden="true">
                       {cart.map((c, i) => (
                         <span
                           key={`${c.product.id}-${c.selectedSize ?? ''}`}
-                          className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-vedic-goldDeep' : 'w-1.5 bg-vedic-gold/40'}`}
+                          className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`}
                         />
                       ))}
                     </div>
@@ -784,7 +767,7 @@ export const CheckoutPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-2.5 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-vedic-dark leading-snug line-clamp-2">{item.product.title}</p>
@@ -824,7 +807,7 @@ export const CheckoutPage: React.FC = () => {
         })()}
 
         {/* Coupon */}
-        <div className="border-t border-vedic-gold/20 pt-4">
+        <div className="border-t border-vedic-gold/20 pt-3">
           {appliedCoupon ? (
             <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
               <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
@@ -889,7 +872,7 @@ export const CheckoutPage: React.FC = () => {
         )}
 
         {/* Totals */}
-        <dl className="space-y-2 text-sm border-t border-vedic-gold/20 pt-4">
+        <dl className="space-y-1.5 text-sm border-t border-vedic-gold/20 pt-3">
           <div className="flex justify-between">
             <dt className="text-vedic-muted">Subtotal</dt>
             <dd className="font-semibold text-vedic-dark">{inr(subtotal)}</dd>
@@ -937,7 +920,7 @@ export const CheckoutPage: React.FC = () => {
         </div>
 
         {totalSaved > 0 && (
-          <div className="flex items-center gap-2.5 bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2.5">
+          <div className="flex items-center gap-2.5 bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2">
             <Gift className="w-4 h-4 text-emerald-700 shrink-0" />
             <p className="text-[11px] text-emerald-800 leading-snug">
               <span className="block text-xs font-bold">You're saving {inr(totalSaved)} on this order!</span>
@@ -980,29 +963,29 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="max-w-[1080px] mx-auto px-4 pt-3 pb-28 md:pb-12">
-      <style>{AUTOSCROLL_CSS}</style>
-      <button
-        type="button"
-        onClick={() => navigate('/cart')}
-        className="inline-flex items-center gap-2.5 text-sm text-vedic-muted hover:text-vedic-dark transition-colors mb-3"
-      >
-        <span className="w-8 h-8 rounded-full border border-vedic-gold/30 bg-white flex items-center justify-center">
-          <ArrowLeft className="w-4 h-4" />
-        </span>
-        Back to cart
-      </button>
+      <div className="flex items-center gap-4 mb-4">
+        <button
+          type="button"
+          onClick={() => navigate('/cart')}
+          className="inline-flex items-center gap-2.5 text-sm text-vedic-muted hover:text-vedic-dark transition-colors"
+        >
+          <span className="w-8 h-8 rounded-full border border-vedic-gold/30 bg-white flex items-center justify-center">
+            <ArrowLeft className="w-4 h-4" />
+          </span>
+          Back to cart
+        </button>
+        <span className="h-6 w-px bg-vedic-gold/40" aria-hidden="true" />
+        <h1 className="font-serif font-bold text-xl sm:text-2xl text-vedic-dark leading-none">Checkout</h1>
+      </div>
 
-      <div className="mb-5">
+      <div className="mb-7">
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-5 lg:gap-7 items-start">
         {/* Right column: on desktop it stays fixed in view while the left side scrolls; on mobile it's a collapsible bar on top */}
-        <div
-          className="lg:order-2 lg:sticky lg:top-[var(--sticky-top)] lg:self-start"
-          style={{ '--sticky-top': `${stickyTop}px` } as React.CSSProperties}
-        >
-          <AutoHideScroll className="lg:max-h-[calc(100vh_-_var(--sticky-top)_-_1rem)]">{summaryCard}</AutoHideScroll>
+        <div ref={cardRef} className="lg:order-2 lg:sticky lg:self-start" style={{ top: stickyTopEff }}>
+          {summaryCard}
         </div>
 
         <div className="lg:order-1 min-w-0">
