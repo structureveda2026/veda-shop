@@ -28,6 +28,8 @@ import {
   Mail,
   Phone,
   Gift,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { isShopifyEnabled, resolveMerchandiseId } from '../lib/shopify';
 import { CheckoutApiError, getCodConfig, placeCodOrder, type CodConfig } from '../lib/codApi';
@@ -311,6 +313,8 @@ export const CheckoutPage: React.FC = () => {
 
   // Summary (collapsible on mobile) + coupon box
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [slide, setSlide] = useState(0); // which cart item the summary carousel is showing
+  const touchX = useRef<number | null>(null);
   // The site header is sticky and tall — keep the summary just below it, wherever its height ends up.
   const [stickyTop, setStickyTop] = useState(176);
   const [couponInput, setCouponInput] = useState('');
@@ -711,64 +715,110 @@ export const CheckoutPage: React.FC = () => {
           </span>
         </div>
 
-        <AutoHideScroll className="max-h-72 lg:max-h-[clamp(9rem,calc(100vh_-_32rem),22rem)] -mr-1 pr-2">
-        <ul className="space-y-3.5">
-          {cart.map((item) => {
-            const label = item.selectedSize || item.selectedVariant?.name;
-            const size = item.selectedSize ?? null;
-            return (
-              <li key={`${item.product.id}-${item.selectedSize ?? ''}`} className="flex gap-3 items-start">
+        {/* Items — one at a time, swipe / arrows (no inner scrolling) */}
+        {(() => {
+          const idx = Math.min(slide, cart.length - 1);
+          const item = cart[idx];
+          const label = item.selectedSize || item.selectedVariant?.name;
+          const size = item.selectedSize ?? null;
+          const go = (d: number) => setSlide((idx + d + cart.length) % cart.length);
+          return (
+            <div>
+              <div
+                className="relative h-44 rounded-xl bg-vedic-ivory border border-vedic-gold/15 flex items-center justify-center overflow-hidden"
+                onTouchStart={(e) => {
+                  touchX.current = e.touches[0].clientX;
+                }}
+                onTouchEnd={(e) => {
+                  if (touchX.current == null || cart.length < 2) return;
+                  const dx = e.changedTouches[0].clientX - touchX.current;
+                  touchX.current = null;
+                  if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+                }}
+              >
                 <img
+                  key={`${item.product.id}-${item.selectedSize ?? ''}`}
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="w-20 h-20 rounded-xl object-cover border border-vedic-gold/20 bg-vedic-ivory shrink-0"
+                  className="h-36 w-36 rounded-xl object-cover"
                 />
-                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                  <div className="flex items-start justify-between gap-1.5">
-                    <p className="text-[13px] font-bold text-vedic-dark line-clamp-2 leading-snug">{item.product.title}</p>
+                <button
+                  type="button"
+                  onClick={() => removeFromCart(item.product.id, size)}
+                  disabled={paying}
+                  aria-label={`Remove ${item.product.title}`}
+                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-muted hover:text-red-600 flex items-center justify-center transition-colors disabled:opacity-40"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                {cart.length > 1 && (
+                  <>
                     <button
                       type="button"
-                      onClick={() => removeFromCart(item.product.id, size)}
-                      disabled={paying}
-                      aria-label={`Remove ${item.product.title}`}
-                      className="text-vedic-muted hover:text-red-600 transition-colors shrink-0 p-0.5 disabled:opacity-40"
+                      onClick={() => go(-1)}
+                      aria-label="Previous item"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go(1)}
+                      aria-label="Next item"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5" aria-hidden="true">
+                      {cart.map((c, i) => (
+                        <span
+                          key={`${c.product.id}-${c.selectedSize ?? ''}`}
+                          className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-4 bg-vedic-goldDeep' : 'w-1.5 bg-vedic-gold/40'}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="mt-3 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-vedic-dark leading-snug line-clamp-2">{item.product.title}</p>
+                    {label && <p className="text-[11px] text-vedic-muted mt-0.5 leading-snug line-clamp-2">{label}</p>}
+                  </div>
+                  {cart.length > 1 && <span className="text-[11px] font-semibold text-vedic-muted shrink-0 mt-0.5">{idx + 1}/{cart.length}</span>}
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center rounded-full border border-vedic-gold/40 bg-white overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.product.id, item.quantity - 1, size)}
+                      disabled={paying}
+                      aria-label="Decrease quantity"
+                      className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="w-7 text-center text-[13px] font-bold text-vedic-dark" aria-live="polite">
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.product.id, Math.min(20, item.quantity + 1), size)}
+                      disabled={paying || item.quantity >= 20}
+                      aria-label="Increase quantity"
+                      className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
+                    >
+                      <Plus className="w-3 h-3" />
                     </button>
                   </div>
-                  {label && <p className="text-[11px] text-vedic-muted leading-snug line-clamp-2">{label}</p>}
-                  <div className="flex items-center justify-between gap-2 mt-0.5">
-                    <div className="inline-flex items-center rounded-full border border-vedic-gold/40 bg-white overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.product.id, item.quantity - 1, size)}
-                        disabled={paying}
-                        aria-label="Decrease quantity"
-                        className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="w-6 text-center text-[13px] font-bold text-vedic-dark" aria-live="polite">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.product.id, Math.min(20, item.quantity + 1), size)}
-                        disabled={paying || item.quantity >= 20}
-                        aria-label="Increase quantity"
-                        className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <span className="text-sm font-extrabold text-vedic-dark">{inr(unitPrice(item) * item.quantity)}</span>
-                  </div>
+                  <span className="text-base font-extrabold text-vedic-dark">{inr(unitPrice(item) * item.quantity)}</span>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-        </AutoHideScroll>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Coupon */}
         <div className="border-t border-vedic-gold/20 pt-4">
