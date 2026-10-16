@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth, getDefaultAddress } from '../context/AuthContext';
-import { Breadcrumb } from '../components/Breadcrumb';
 import {
   ShieldCheck,
   Lock,
@@ -26,6 +25,9 @@ import {
   Package,
   Minus,
   Trash2,
+  Mail,
+  Phone,
+  Gift,
 } from 'lucide-react';
 import { isShopifyEnabled, resolveMerchandiseId } from '../lib/shopify';
 import { CheckoutApiError, getCodConfig, placeCodOrder, type CodConfig } from '../lib/codApi';
@@ -83,49 +85,91 @@ const Field: React.FC<{ label: string; error?: string; className?: string; child
 
 const Stepper: React.FC<{ step: 1 | 2; onBack: () => void }> = ({ step, onBack }) => {
   const items = [
-    { n: 1, label: 'Delivery' },
-    { n: 2, label: 'Payment' },
-    { n: 3, label: 'Confirmation' },
+    { n: 1, label: 'Delivery', sub: 'Your details & address' },
+    { n: 2, label: 'Payment', sub: 'Choose payment method' },
+    { n: 3, label: 'Confirmation', sub: 'Order placed' },
   ];
   return (
-    <ol className="flex items-center justify-center gap-2 sm:gap-3 text-xs">
+    <ol className="flex items-center gap-3 sm:gap-4 w-full">
       {items.map((it, i) => {
         const done = it.n < step;
         const active = it.n === step;
         const body = (
           <>
             <span
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold border transition-colors ${
+              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm font-bold border-2 shrink-0 transition-colors ${
                 done
                   ? 'bg-emerald-600 border-emerald-600 text-white'
                   : active
-                  ? 'bg-gold-gradient border-vedic-gold text-vedic-dark shadow-gold'
-                  : 'bg-white border-vedic-gold/30 text-vedic-muted'
+                  ? 'bg-gold-gradient border-vedic-gold text-white shadow-gold ring-4 ring-vedic-gold/20'
+                  : 'bg-vedic-card/70 border-vedic-gold/20 text-vedic-muted'
               }`}
             >
-              {done ? <Check className="w-3.5 h-3.5" /> : it.n}
+              {done ? <Check className="w-4 h-4" /> : it.n}
             </span>
-            <span className={`hidden sm:inline font-semibold ${active || done ? 'text-vedic-dark' : 'text-vedic-muted'}`}>{it.label}</span>
+            <span className="hidden sm:block text-left leading-tight">
+              <span className={`block text-sm font-bold ${active || done ? 'text-vedic-goldDeep' : 'text-vedic-dark/70'}`}>{it.label}</span>
+              <span className="block text-[11px] text-vedic-muted mt-0.5">{it.sub}</span>
+            </span>
           </>
         );
         return (
           <React.Fragment key={it.n}>
-            <li className="flex items-center gap-2">
+            <li className="flex items-center gap-3 shrink-0">
               {done ? (
-                <button type="button" onClick={onBack} className="flex items-center gap-2" aria-label={`Back to ${it.label}`}>
+                <button type="button" onClick={onBack} className="flex items-center gap-3" aria-label={`Back to ${it.label}`}>
                   {body}
                 </button>
               ) : (
                 body
               )}
             </li>
-            {i < items.length - 1 && <span className={`h-px w-8 sm:w-14 ${it.n < step ? 'bg-emerald-500' : 'bg-vedic-gold/30'}`} />}
+            {i < items.length - 1 && <span className={`h-px flex-1 ${it.n < step ? 'bg-emerald-500' : 'bg-vedic-gold/30'}`} />}
           </React.Fragment>
         );
       })}
     </ol>
   );
 };
+
+/** A white section card with the numbered title row used on the left side. */
+const SectionCard: React.FC<{
+  n?: number;
+  title: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ n, title, subtitle, right, children }) => (
+  <section className="bg-white/90 rounded-3xl border border-vedic-gold/20 shadow-card p-5 sm:p-7">
+    <div className="flex items-start justify-between gap-3 mb-5">
+      <div className="flex items-start gap-3.5 min-w-0">
+        {n != null && (
+          <span className="w-10 h-10 rounded-full bg-vedic-card border border-vedic-gold/30 text-vedic-goldDeep text-base font-bold flex items-center justify-center shrink-0">
+            {n}
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 className="font-serif font-bold text-xl sm:text-2xl text-vedic-dark leading-tight">{title}</h2>
+          {subtitle && <p className="text-xs sm:text-[13px] text-vedic-muted mt-1">{subtitle}</p>}
+        </div>
+      </div>
+      {right}
+    </div>
+    {children}
+  </section>
+);
+
+const IconInput: React.FC<{ icon: React.ReactNode; hasError?: boolean } & React.InputHTMLAttributes<HTMLInputElement>> = ({
+  icon,
+  hasError,
+  className = '',
+  ...props
+}) => (
+  <div className="relative">
+    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-vedic-muted pointer-events-none">{icon}</span>
+    <input {...props} className={`${inputBase} pl-11 ${hasError ? 'border-red-400' : 'border-vedic-gold/30'} ${className}`} />
+  </div>
+);
 
 const PayOption: React.FC<{
   selected: boolean;
@@ -197,7 +241,7 @@ export const CheckoutPage: React.FC = () => {
     applyCoupon,
     removeCoupon,
   } = useCart();
-  const { isAuthenticated, user, placeOrder, addAddress, openAuthModal } = useAuth();
+  const { isAuthenticated, user, placeOrder, addAddress, updateAddress, removeAddress, setDefaultAddress, openAuthModal } = useAuth();
   const navigate = useNavigate();
 
   const shopifyMode = isShopifyEnabled();
@@ -223,6 +267,9 @@ export const CheckoutPage: React.FC = () => {
       : emptyAddressFields),
   }));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Which address form is open: null = just show the saved addresses, 'new' = adding, <id> = editing that address.
+  const [editor, setEditor] = useState<string | null>(user && user.addresses.length === 0 ? 'new' : null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [saveNewAddress, setSaveNewAddress] = useState(true);
 
   // Payment
@@ -277,6 +324,18 @@ export const CheckoutPage: React.FC = () => {
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, selectedAddressId]);
+
+  // If the account has no saved address, open the form; if it has some but none is picked yet, pick the default.
+  useEffect(() => {
+    if (!user) return;
+    if (user.addresses.length === 0) {
+      setEditor((e) => e ?? 'new');
+    } else if (selectedAddressId === 'new' && editor === null) {
+      const pick = getDefaultAddress(user) ?? user.addresses[0];
+      setSelectedAddressId(pick.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.addresses.length]);
 
   // ----- COD availability for THIS order -----
   const codFee = cod?.fee ?? 0;
@@ -344,7 +403,38 @@ export const CheckoutPage: React.FC = () => {
 
   const selectNewAddress = () => {
     setSelectedAddressId('new');
+    setEditor('new');
     setFormData((prev) => ({ ...prev, ...emptyAddressFields }));
+  };
+
+  const pickAddress = (id: string) => {
+    setSelectedAddressId(id);
+    setEditor(null);
+    setErrors({});
+  };
+
+  const editAddress = (id: string) => {
+    setSelectedAddressId(id);
+    setEditor(id);
+    setErrors({});
+  };
+
+  const deleteAddress = async (id: string) => {
+    if (!window.confirm('Remove this saved address?')) return;
+    const ok = await removeAddress(id);
+    if (!ok) return;
+    const rest = user.addresses.filter((a) => a.id !== id);
+    if (selectedAddressId === id) {
+      if (rest.length) {
+        const next = rest.find((a) => a.isDefault) ?? rest[0];
+        setSelectedAddressId(next.id);
+        setEditor(null);
+      } else {
+        setSelectedAddressId('new');
+        setEditor('new');
+        setFormData((prev) => ({ ...prev, ...emptyAddressFields }));
+      }
+    }
   };
 
   const validate = () => {
@@ -357,24 +447,32 @@ export const CheckoutPage: React.FC = () => {
     if (!formData.state) next.state = 'Please select your state.';
     if (!/^[1-9]\d{5}$/.test(formData.pincode)) next.pincode = 'Enter a valid 6-digit pincode.';
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return next;
   };
 
   const handleAddressSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    if (selectedAddressId === 'new' && saveNewAddress) {
-      await addAddress({
-        fullName: formData.fullName,
-        phone: formData.phone,
-        addressLine1: formData.addressLine1,
-        addressLine2: formData.addressLine2,
-        city: formData.city,
-        state: formData.state,
-        pincode: formData.pincode,
-        country: 'India',
-        isDefault: user.addresses.length === 0,
-      });
+    const errs = validate();
+    if (Object.keys(errs).length) {
+      // An error in a hidden address field → open the address form so the user can see and fix it.
+      if (!editor && ['addressLine1', 'city', 'state', 'pincode'].some((k) => errs[k])) {
+        setEditor(selectedAddressId && selectedAddressId !== 'new' ? selectedAddressId : 'new');
+      }
+      return;
+    }
+    const fields = {
+      fullName: formData.fullName,
+      phone: formData.phone,
+      addressLine1: formData.addressLine1,
+      addressLine2: formData.addressLine2,
+      city: formData.city,
+      state: formData.state,
+      pincode: formData.pincode,
+    };
+    if (editor === 'new' && saveNewAddress) {
+      await addAddress({ ...fields, country: 'India', isDefault: user.addresses.length === 0 });
+    } else if (editor && editor !== 'new') {
+      await updateAddress(editor, fields);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setStep(2);
@@ -507,12 +605,48 @@ export const CheckoutPage: React.FC = () => {
   const toFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
   const shippingProgress = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
   const itemCount = cart.reduce((n, i) => n + i.quantity, 0);
+  const totalSaved = savings + discountAmount;
+
+  const payLabel = paying
+    ? method === 'cod'
+      ? 'Placing your order…'
+      : 'Preparing secure payment…'
+    : method === 'cod'
+    ? `Place COD Order · ${inr(payable)}`
+    : `Pay ${inr(payable)} Securely`;
+
+  const goldButton =
+    'w-full h-14 bg-gold-gradient text-vedic-dark rounded-full font-bold text-sm sm:text-base shadow-gold hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed';
 
   // -------------------------------------------------------------------------
-  // Order summary (right column; collapsible on mobile)
+  // Trust card
   // -------------------------------------------------------------------------
-  const summary = (
-    <aside className="lg:sticky lg:top-24 bg-white rounded-3xl border border-vedic-gold/25 shadow-card overflow-hidden">
+  const trustCard = (
+    <div className="bg-white/90 rounded-3xl border border-vedic-gold/20 shadow-card p-4 grid grid-cols-2 gap-x-3 gap-y-4">
+      {[
+        { icon: <ShieldCheck className="w-5 h-5" />, title: 'Secure Payments', sub: 'UPI | Cards | NetBanking' },
+        { icon: <Truck className="w-5 h-5" />, title: 'Pan-India Delivery', sub: 'Fast and reliable' },
+        { icon: <RotateCcw className="w-5 h-5" />, title: 'Easy Returns', sub: 'Hassle-free process' },
+        { icon: <BadgeCheck className="w-5 h-5" />, title: 'Authentic Products', sub: 'Quality checked' },
+      ].map((t) => (
+        <div key={t.title} className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 rounded-full bg-vedic-card border border-vedic-gold/25 text-vedic-goldDeep flex items-center justify-center shrink-0">
+            {t.icon}
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[12px] font-bold text-vedic-dark">{t.title}</span>
+            <span className="block text-[10px] text-vedic-muted mt-0.5">{t.sub}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  // -------------------------------------------------------------------------
+  // Order summary (right column, narrow). Its button submits the same form as the one on the left.
+  // -------------------------------------------------------------------------
+  const summaryCard = (
+    <aside className="bg-white rounded-3xl border border-vedic-gold/25 shadow-card overflow-hidden">
       <button
         type="button"
         onClick={() => setSummaryOpen((o) => !o)}
@@ -526,61 +660,61 @@ export const CheckoutPage: React.FC = () => {
         <span className="text-base font-extrabold text-vedic-dark">{inr(payable)}</span>
       </button>
 
-      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-5 sm:p-6 space-y-5`}>
-        <h3 className="hidden lg:flex items-center justify-between font-serif font-bold text-xl text-vedic-dark">
-          Order Summary
-          <span className="text-xs font-sans font-semibold text-vedic-muted">
+      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-5 space-y-4`}>
+        <div className="hidden lg:flex items-baseline justify-between pb-3 border-b border-vedic-gold/20">
+          <h3 className="font-serif font-bold text-xl text-vedic-dark">Order Summary</h3>
+          <span className="text-xs font-semibold text-vedic-muted">
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
           </span>
-        </h3>
+        </div>
 
-        <ul className="space-y-4 max-h-[26rem] overflow-y-auto pr-1">
+        <ul className="space-y-4 max-h-80 overflow-y-auto pr-1">
           {cart.map((item) => {
             const label = item.selectedSize || item.selectedVariant?.name;
             const size = item.selectedSize ?? null;
             return (
-              <li key={`${item.product.id}-${item.selectedSize ?? ''}`} className="flex gap-3.5 items-start">
+              <li key={`${item.product.id}-${item.selectedSize ?? ''}`} className="flex gap-3 items-start">
                 <img
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-vedic-gold/25 bg-vedic-ivory shrink-0"
+                  className="w-20 h-20 rounded-2xl object-cover border border-vedic-gold/25 bg-vedic-ivory shrink-0"
                 />
-                <div className="flex-1 min-w-0 flex flex-col gap-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-vedic-dark line-clamp-2 leading-snug">{item.product.title}</p>
-                      {label && <p className="text-[11px] text-vedic-muted mt-0.5">{label}</p>}
-                    </div>
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <p className="text-[13px] font-bold text-vedic-dark line-clamp-2 leading-snug">{item.product.title}</p>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.product.id, size)}
                       disabled={paying}
                       aria-label={`Remove ${item.product.title}`}
-                      className="text-vedic-muted hover:text-red-600 transition-colors shrink-0 p-1 -mr-1 disabled:opacity-40"
+                      className="text-vedic-muted hover:text-red-600 transition-colors shrink-0 p-0.5 disabled:opacity-40"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
+                  {label && <p className="text-[11px] text-vedic-muted leading-snug line-clamp-2">{label}</p>}
+                  <div className="flex items-center justify-between gap-2 mt-0.5">
                     <div className="inline-flex items-center rounded-full border border-vedic-gold/40 bg-white overflow-hidden">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.product.id, item.quantity - 1, size)}
                         disabled={paying}
                         aria-label="Decrease quantity"
-                        className="w-8 h-8 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
+                        className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
                       >
-                        <Minus className="w-3.5 h-3.5" />
+                        <Minus className="w-3 h-3" />
                       </button>
-                      <span className="w-8 text-center text-sm font-bold text-vedic-dark" aria-live="polite">{item.quantity}</span>
+                      <span className="w-6 text-center text-[13px] font-bold text-vedic-dark" aria-live="polite">
+                        {item.quantity}
+                      </span>
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.product.id, Math.min(20, item.quantity + 1), size)}
                         disabled={paying || item.quantity >= 20}
                         aria-label="Increase quantity"
-                        className="w-8 h-8 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
+                        className="w-7 h-7 flex items-center justify-center text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-40"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3 h-3" />
                       </button>
                     </div>
                     <span className="text-sm font-extrabold text-vedic-dark">{inr(unitPrice(item) * item.quantity)}</span>
@@ -594,7 +728,7 @@ export const CheckoutPage: React.FC = () => {
         {/* Coupon */}
         <div className="border-t border-vedic-gold/20 pt-4">
           {appliedCoupon ? (
-            <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            <div className="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
               <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
                 <Tag className="w-3.5 h-3.5" /> {appliedCoupon} applied
               </span>
@@ -614,22 +748,25 @@ export const CheckoutPage: React.FC = () => {
           ) : (
             <>
               <div className="flex gap-2">
-                <input
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleApplyCoupon();
-                    }
-                  }}
-                  placeholder="Coupon code"
-                  className={`${inputBase} border-vedic-gold/30 uppercase`}
-                />
+                <div className="relative flex-1 min-w-0">
+                  <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-vedic-muted pointer-events-none" />
+                  <input
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCoupon();
+                      }
+                    }}
+                    placeholder="Coupon code"
+                    className={`${inputBase} border-vedic-gold/30 pl-9 pr-2 uppercase placeholder:normal-case`}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={handleApplyCoupon}
-                  className="px-4 h-11 rounded-xl border border-vedic-gold text-vedic-dark text-xs font-bold hover:bg-vedic-card transition-colors shrink-0"
+                  className="px-4 h-11 rounded-xl bg-gold-gradient text-vedic-dark text-xs font-bold shadow-gold hover:brightness-105 transition shrink-0"
                 >
                   Apply
                 </button>
@@ -641,7 +778,6 @@ export const CheckoutPage: React.FC = () => {
           )}
         </div>
 
-        {/* Free shipping nudge */}
         {toFreeShipping > 0 && (
           <div className="bg-vedic-card/60 border border-vedic-gold/25 rounded-xl px-3.5 py-3">
             <p className="text-[11px] font-semibold text-vedic-dark flex items-center gap-1.5">
@@ -666,9 +802,15 @@ export const CheckoutPage: React.FC = () => {
               <dd className="font-semibold">-{inr(discountAmount)}</dd>
             </div>
           )}
-          <div className="flex justify-between">
+          <div className="flex justify-between items-center">
             <dt className="text-vedic-muted">Shipping</dt>
-            <dd className={`font-semibold ${shippingFee === 0 ? 'text-emerald-700' : 'text-vedic-dark'}`}>
+            <dd
+              className={
+                shippingFee === 0
+                  ? 'text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md'
+                  : 'font-semibold text-vedic-dark'
+              }
+            >
               {shippingFee === 0 ? 'FREE' : inr(shippingFee)}
             </dd>
           </div>
@@ -679,35 +821,55 @@ export const CheckoutPage: React.FC = () => {
             </div>
           )}
           {savings > 0 && (
-            <div className="flex justify-between text-xs text-emerald-700 font-medium">
+            <div className="flex justify-between items-center text-xs text-emerald-700 font-medium bg-emerald-50 rounded-lg px-2.5 py-1.5">
               <dt>You're saving on products</dt>
-              <dd>{inr(savings)}</dd>
+              <dd className="font-bold">-{inr(savings)}</dd>
             </div>
           )}
-          <div className="flex justify-between items-baseline pt-3 border-t border-vedic-gold/20">
-            <dt className="font-bold text-vedic-dark">{method === 'cod' ? 'Pay on delivery' : 'Total'}</dt>
-            <dd className="text-2xl font-extrabold text-vedic-dark font-serif">{inr(payable)}</dd>
-          </div>
         </dl>
 
-        {shopifyMode && method === 'online' && (
-          <p className="text-[11px] text-vedic-muted leading-relaxed">
-            Taxes and the final shipping charge are confirmed on the secure payment page.
-          </p>
+        <div className="flex justify-between items-end pt-3 border-t border-vedic-gold/20">
+          <div>
+            <p className="font-serif font-bold text-xl text-vedic-dark">{method === 'cod' ? 'Pay on delivery' : 'Total'}</p>
+            <p className="text-[10px] text-vedic-muted mt-0.5">
+              {shopifyMode && method === 'online' ? 'Taxes & final shipping confirmed at payment' : 'Inclusive of all charges'}
+            </p>
+          </div>
+          <p className="text-[26px] leading-none font-extrabold text-vedic-dark font-serif">{inr(payable)}</p>
+        </div>
+
+        {totalSaved > 0 && (
+          <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-3">
+            <Gift className="w-5 h-5 text-emerald-700 shrink-0" />
+            <p className="text-[11px] text-emerald-800 leading-snug">
+              <span className="block text-xs font-bold">You're saving {inr(totalSaved)} on this order!</span>
+              {shippingFee === 0 && 'Free shipping applied.'}
+            </p>
+          </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          {[
-            { icon: <ShieldCheck className="w-4 h-4" />, text: 'Secure payments' },
-            { icon: <BadgeCheck className="w-4 h-4" />, text: 'Authentic products' },
-            { icon: <Truck className="w-4 h-4" />, text: 'Pan-India delivery' },
-            { icon: <RotateCcw className="w-4 h-4" />, text: 'Easy returns' },
-          ].map((t) => (
-            <div key={t.text} className="flex items-center gap-2 text-[11px] font-semibold text-vedic-dark">
-              <span className="text-vedic-goldDeep">{t.icon}</span>
-              {t.text}
-            </div>
-          ))}
+        {/* Same action as the button on the left — submits whichever step's form is showing */}
+        <div className="space-y-2 pt-1">
+          <button type="submit" form="checkout-form" disabled={paying} className={goldButton}>
+            {step === 1 ? (
+              <>
+                Continue to Payment <ArrowRight className="w-4 h-4" />
+              </>
+            ) : (
+              <>
+                {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : method === 'cod' ? <Banknote className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                {payLabel}
+              </>
+            )}
+          </button>
+          {step === 2 && payError && (
+            <p role="alert" className="text-[11px] font-semibold text-red-600 flex items-start gap-1">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" /> {payError}
+            </p>
+          )}
+          <p className="text-[11px] text-center text-vedic-muted flex items-center justify-center gap-1.5">
+            <Lock className="w-3 h-3" /> Your information is safe with us
+          </p>
         </div>
       </div>
     </aside>
@@ -716,41 +878,77 @@ export const CheckoutPage: React.FC = () => {
   // -------------------------------------------------------------------------
   // Render
   // -------------------------------------------------------------------------
-  return (
-    <div className="max-w-6xl mx-auto px-4 pb-24 md:pb-10">
-      <Breadcrumb items={[{ label: 'Checkout' }]} />
+  const addressFormOpen = editor !== null;
 
-      <div className="text-center space-y-4 mb-7">
-        <h1 className="font-serif font-bold text-3xl sm:text-4xl text-vedic-dark">Secure Checkout</h1>
+  return (
+    <div className="max-w-6xl mx-auto px-4 pt-6 pb-28 md:pb-12">
+      <button
+        type="button"
+        onClick={() => navigate('/cart')}
+        className="inline-flex items-center gap-2.5 text-sm text-vedic-muted hover:text-vedic-dark transition-colors mb-5"
+      >
+        <span className="w-8 h-8 rounded-full border border-vedic-gold/30 bg-white flex items-center justify-center">
+          <ArrowLeft className="w-4 h-4" />
+        </span>
+        Back to cart
+      </button>
+
+      <div className="flex items-start justify-between gap-4 mb-7">
+        <div>
+          <h1 className="font-serif font-bold text-4xl sm:text-5xl text-vedic-dark leading-none">Checkout</h1>
+          <p className="text-sm sm:text-base text-vedic-muted mt-2">Complete your order in just a few steps.</p>
+        </div>
+        <div className="hidden sm:flex items-center gap-3 mt-1 shrink-0">
+          <span className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </span>
+          <div className="leading-tight">
+            <p className="text-xs font-bold text-emerald-700">100% Secure Checkout</p>
+            <p className="text-[11px] text-vedic-muted">Your data is protected</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-7">
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 lg:gap-8 items-start">
-        {/* Summary first on mobile so the total is always visible; right column on desktop */}
-        <div className="lg:order-2">{summary}</div>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 lg:gap-8 items-start">
+        {/* Right column: on desktop it stays fixed in view while the left side scrolls; on mobile it's a collapsible bar on top */}
+        <div className="lg:order-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar space-y-4">
+          {summaryCard}
+          <div className="hidden lg:block">{trustCard}</div>
+        </div>
 
-        <div className="lg:order-1 bg-white rounded-3xl p-5 sm:p-8 border border-vedic-gold/25 shadow-card">
+        <div className="lg:order-1 min-w-0">
           {step === 1 ? (
-            <form onSubmit={handleAddressSubmit} noValidate className="space-y-7">
-              {/* Contact */}
-              <section className="space-y-4">
-                <h2 className="font-serif font-bold text-xl text-vedic-dark flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-vedic-card border border-vedic-gold/40 text-vedic-goldDeep text-xs font-sans font-bold flex items-center justify-center">1</span>
-                  Contact details
-                </h2>
+            <form id="checkout-form" onSubmit={handleAddressSubmit} noValidate className="space-y-5">
+              {/* Card 1 — contact */}
+              <SectionCard
+                n={1}
+                title="Contact details"
+                subtitle="We'll use this information to keep you updated about your order."
+                right={
+                  <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-vedic-muted bg-vedic-ivory border border-vedic-gold/20 rounded-lg px-3 py-2 shrink-0">
+                    <AlertCircle className="w-3.5 h-3.5" /> Order updates go to your mobile & email
+                  </span>
+                }
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Full name *" error={errors.fullName}>
-                    <input
+                    <IconInput
+                      icon={<User className="w-4 h-4" />}
                       type="text"
                       name="fullName"
                       autoComplete="name"
                       value={formData.fullName}
                       onChange={handleInputChange}
-                      className={`${inputBase} ${errors.fullName ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                      hasError={Boolean(errors.fullName)}
                     />
                   </Field>
                   <Field label="Mobile number *" error={errors.phone}>
-                    <input
+                    <IconInput
+                      icon={<Phone className="w-4 h-4" />}
                       type="tel"
                       name="phone"
                       inputMode="tel"
@@ -758,314 +956,386 @@ export const CheckoutPage: React.FC = () => {
                       placeholder="10-digit mobile number"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className={`${inputBase} ${errors.phone ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                      hasError={Boolean(errors.phone)}
                     />
                   </Field>
                   <Field label="Email address *" error={errors.email} className="sm:col-span-2">
-                    <input
+                    <IconInput
+                      icon={<Mail className="w-4 h-4" />}
                       type="email"
                       name="email"
                       autoComplete="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`${inputBase} ${errors.email ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                      hasError={Boolean(errors.email)}
                     />
                   </Field>
                 </div>
-                <p className="text-[11px] text-vedic-muted">We'll send order and delivery updates to this number and email.</p>
-              </section>
+              </SectionCard>
 
-              {/* Address */}
-              <section className="space-y-4">
-                <h2 className="font-serif font-bold text-xl text-vedic-dark flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-vedic-card border border-vedic-gold/40 text-vedic-goldDeep text-xs font-sans font-bold flex items-center justify-center">2</span>
-                  Delivery address
-                </h2>
-
-                {user.addresses.length > 0 && (
-                  <div className="space-y-2" role="radiogroup" aria-label="Saved addresses">
-                    {user.addresses.map((addr) => {
-                      const on = selectedAddressId === addr.id;
-                      return (
-                        <button
-                          type="button"
-                          key={addr.id}
-                          role="radio"
-                          aria-checked={on}
-                          onClick={() => setSelectedAddressId(addr.id)}
-                          className={`w-full flex items-start gap-3 p-3.5 rounded-2xl border-2 text-left transition-all ${
-                            on ? 'border-vedic-gold bg-vedic-card/50' : 'border-vedic-gold/25 bg-white hover:border-vedic-gold/60'
-                          }`}
-                        >
-                          <span
-                            className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                              on ? 'border-vedic-gold bg-vedic-gold' : 'border-vedic-muted/40'
-                            }`}
-                          >
-                            {on && <Check className="w-3 h-3 text-vedic-dark" strokeWidth={3} />}
-                          </span>
-                          <span className="text-xs min-w-0">
-                            <span className="font-bold text-vedic-dark flex items-center gap-1.5 text-sm">
-                              <MapPin className="w-3.5 h-3.5 text-vedic-goldDeep" /> {addr.fullName}
-                              {addr.isDefault && (
-                                <span className="text-[10px] font-bold text-vedic-goldDeep bg-vedic-card px-1.5 py-0.5 rounded-full">Default</span>
-                              )}
-                            </span>
-                            <span className="text-vedic-muted block mt-1 leading-relaxed">
-                              {addr.addressLine1}
-                              {addr.addressLine2 ? `, ${addr.addressLine2}` : ''}, {addr.city}, {addr.state} - {addr.pincode}
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
+              {/* Card 2 — delivery address */}
+              <SectionCard
+                n={2}
+                title="Delivery address"
+                subtitle={user.addresses.length ? 'Choose a saved address or add a new one.' : 'Where should we deliver your order?'}
+                right={
+                  user.addresses.length > 0 ? (
                     <button
                       type="button"
-                      role="radio"
-                      aria-checked={selectedAddressId === 'new'}
                       onClick={selectNewAddress}
-                      className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border-2 text-sm font-bold text-left transition-all ${
-                        selectedAddressId === 'new'
-                          ? 'border-vedic-gold bg-vedic-card/50 text-vedic-dark'
-                          : 'border-dashed border-vedic-gold/40 bg-white text-vedic-dark hover:border-vedic-gold'
-                      }`}
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-xl border border-vedic-gold text-vedic-goldDeep text-xs sm:text-sm font-bold hover:bg-vedic-card transition-colors"
                     >
-                      <Plus className="w-4 h-4 text-vedic-goldDeep" /> Deliver to a new address
+                      <Plus className="w-4 h-4" /> <span className="hidden sm:inline">Add new address</span>
+                      <span className="sm:hidden">Add new</span>
                     </button>
+                  ) : undefined
+                }
+              >
+                {user.addresses.length > 0 && (
+                  <div className="space-y-3" role="radiogroup" aria-label="Saved addresses">
+                    {user.addresses.map((addr) => {
+                      const on = selectedAddressId === addr.id;
+                      const open = expandedId === addr.id;
+                      return (
+                        <div
+                          key={addr.id}
+                          className={`rounded-2xl border-2 transition-all ${
+                            on ? 'border-vedic-gold bg-vedic-card/50 shadow-gold' : 'border-vedic-gold/25 bg-white hover:border-vedic-gold/60'
+                          }`}
+                        >
+                          <div
+                            role="radio"
+                            aria-checked={on}
+                            tabIndex={0}
+                            onClick={() => pickAddress(addr.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                pickAddress(addr.id);
+                              }
+                            }}
+                            className="flex items-center gap-3 p-4 cursor-pointer"
+                          >
+                            <span
+                              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                                on ? 'border-vedic-gold bg-vedic-gold' : 'border-vedic-muted/40 bg-white'
+                              }`}
+                            >
+                              {on && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
+                            </span>
+                            <span className="hidden sm:flex w-10 h-10 rounded-full bg-white border border-vedic-gold/25 text-vedic-goldDeep items-center justify-center shrink-0">
+                              <MapPin className="w-5 h-5" />
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-vedic-dark">
+                                {addr.fullName}
+                                {addr.isDefault && (
+                                  <span className="text-[10px] font-bold text-vedic-goldDeep bg-vedic-card border border-vedic-gold/30 px-2 py-0.5 rounded-md">Default</span>
+                                )}
+                              </p>
+                              <p className="text-xs text-vedic-muted mt-0.5 truncate">
+                                {addr.addressLine1}, {addr.city}, {addr.state} - {addr.pincode}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => editAddress(addr.id)}
+                                className="flex items-center gap-1 text-xs font-bold text-vedic-goldDeep hover:underline px-2 py-1.5"
+                              >
+                                <Pencil className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Edit</span>
+                              </button>
+                              <span className="w-px h-5 bg-vedic-gold/30" />
+                              <button
+                                type="button"
+                                onClick={() => deleteAddress(addr.id)}
+                                aria-label="Delete address"
+                                className="p-2 text-vedic-muted hover:text-red-600 transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setExpandedId(open ? null : addr.id)}
+                                aria-label={open ? 'Hide address details' : 'Show address details'}
+                                aria-expanded={open}
+                                className="p-2 text-vedic-dark"
+                              >
+                                <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+                              </button>
+                            </div>
+                          </div>
+                          {open && (
+                            <div className="px-4 pb-4 pl-[3.25rem] sm:pl-[6.25rem] text-xs text-vedic-muted space-y-1">
+                              <p>
+                                {addr.addressLine1}
+                                {addr.addressLine2 ? `, ${addr.addressLine2}` : ''}, {addr.city}, {addr.state} - {addr.pincode}
+                              </p>
+                              <p>Mobile: {addr.phone}</p>
+                              {!addr.isDefault && (
+                                <button type="button" onClick={() => setDefaultAddress(addr.id)} className="font-bold text-vedic-goldDeep hover:underline">
+                                  Make this my default address
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="House no. / Street address *" error={errors.addressLine1} className="sm:col-span-2">
-                    <input
-                      type="text"
-                      name="addressLine1"
-                      autoComplete="address-line1"
-                      value={formData.addressLine1}
-                      onChange={handleInputChange}
-                      className={`${inputBase} ${errors.addressLine1 ? 'border-red-400' : 'border-vedic-gold/30'}`}
-                    />
-                  </Field>
-                  <Field label="Landmark / Area (optional)" className="sm:col-span-2">
-                    <input
-                      type="text"
-                      name="addressLine2"
-                      autoComplete="address-line2"
-                      value={formData.addressLine2}
-                      onChange={handleInputChange}
-                      className={`${inputBase} border-vedic-gold/30`}
-                    />
-                  </Field>
-                  <Field label="Pincode *" error={errors.pincode}>
-                    <input
-                      type="text"
-                      name="pincode"
-                      inputMode="numeric"
-                      autoComplete="postal-code"
-                      maxLength={6}
-                      value={formData.pincode}
-                      onChange={handleInputChange}
-                      className={`${inputBase} ${errors.pincode ? 'border-red-400' : 'border-vedic-gold/30'}`}
-                    />
-                  </Field>
-                  <Field label="City *" error={errors.city}>
-                    <input
-                      type="text"
-                      name="city"
-                      autoComplete="address-level2"
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      className={`${inputBase} ${errors.city ? 'border-red-400' : 'border-vedic-gold/30'}`}
-                    />
-                  </Field>
-                  <Field label="State *" error={errors.state} className="sm:col-span-2">
-                    <select
-                      name="state"
-                      autoComplete="address-level1"
-                      value={formData.state}
-                      onChange={handleInputChange}
-                      className={`${inputBase} ${errors.state ? 'border-red-400' : 'border-vedic-gold/30'}`}
-                    >
-                      <option value="">Select state</option>
-                      {stateOptions.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </div>
-
-                {selectedAddressId === 'new' && (
-                  <label className="flex items-center gap-2 text-xs text-vedic-muted cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={saveNewAddress}
-                      onChange={(e) => setSaveNewAddress(e.target.checked)}
-                      className="w-4 h-4 accent-vedic-gold"
-                    />
-                    Save this address to my account for next time
-                  </label>
+                {addressFormOpen && (
+                  <div className={user.addresses.length > 0 ? 'mt-5 pt-5 border-t border-vedic-gold/20' : ''}>
+                    {user.addresses.length > 0 && (
+                      <div className="flex items-center justify-between mb-4">
+                        <p className="text-sm font-bold text-vedic-dark">{editor === 'new' ? 'New address' : 'Edit address'}</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const keep = user.addresses.find((a) => a.id === editor) ?? getDefaultAddress(user) ?? user.addresses[0];
+                            setSelectedAddressId(keep.id);
+                            setEditor(null);
+                            setErrors({});
+                          }}
+                          className="text-xs font-bold text-vedic-muted hover:text-vedic-dark"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Field label="House no. / Street address *" error={errors.addressLine1} className="sm:col-span-2">
+                        <input
+                          type="text"
+                          name="addressLine1"
+                          autoComplete="address-line1"
+                          value={formData.addressLine1}
+                          onChange={handleInputChange}
+                          className={`${inputBase} ${errors.addressLine1 ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                        />
+                      </Field>
+                      <Field label="Landmark / Area (optional)" className="sm:col-span-2">
+                        <input
+                          type="text"
+                          name="addressLine2"
+                          autoComplete="address-line2"
+                          value={formData.addressLine2}
+                          onChange={handleInputChange}
+                          className={`${inputBase} border-vedic-gold/30`}
+                        />
+                      </Field>
+                      <Field label="Pincode *" error={errors.pincode}>
+                        <input
+                          type="text"
+                          name="pincode"
+                          inputMode="numeric"
+                          autoComplete="postal-code"
+                          maxLength={6}
+                          value={formData.pincode}
+                          onChange={handleInputChange}
+                          className={`${inputBase} ${errors.pincode ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                        />
+                      </Field>
+                      <Field label="City *" error={errors.city}>
+                        <input
+                          type="text"
+                          name="city"
+                          autoComplete="address-level2"
+                          value={formData.city}
+                          onChange={handleInputChange}
+                          className={`${inputBase} ${errors.city ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                        />
+                      </Field>
+                      <Field label="State *" error={errors.state} className="sm:col-span-2">
+                        <select
+                          name="state"
+                          autoComplete="address-level1"
+                          value={formData.state}
+                          onChange={handleInputChange}
+                          className={`${inputBase} ${errors.state ? 'border-red-400' : 'border-vedic-gold/30'}`}
+                        >
+                          <option value="">Select state</option>
+                          {stateOptions.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+                    {editor === 'new' ? (
+                      <label className="flex items-center gap-2 text-xs text-vedic-muted cursor-pointer mt-4">
+                        <input
+                          type="checkbox"
+                          checked={saveNewAddress}
+                          onChange={(e) => setSaveNewAddress(e.target.checked)}
+                          className="w-4 h-4 accent-vedic-gold"
+                        />
+                        Save this address to my account for next time
+                      </label>
+                    ) : (
+                      <p className="text-[11px] text-vedic-muted mt-4">Your changes will be saved to this address when you continue.</p>
+                    )}
+                  </div>
                 )}
-              </section>
+              </SectionCard>
 
-              <button
-                type="submit"
-                className="w-full bg-gold-gradient text-vedic-dark py-4 rounded-full font-bold text-sm shadow-gold hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2"
-              >
-                Continue to Payment <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="space-y-3">
+                <button type="submit" disabled={paying} className={goldButton}>
+                  Continue to Payment <ArrowRight className="w-4 h-4" />
+                </button>
+                <p className="text-[11px] text-center text-vedic-muted flex items-center justify-center gap-1.5">
+                  <Lock className="w-3 h-3" /> Your information is safe with us
+                </p>
+              </div>
             </form>
           ) : (
-            <form onSubmit={handlePlaceOrder} className="space-y-6">
-              {/* Delivery recap */}
-              <section className="rounded-2xl border border-vedic-gold/25 bg-vedic-ivory/70 p-4 flex items-start justify-between gap-3">
+            <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-5">
+              <SectionCard
+                title="Delivering to"
+                right={
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    disabled={paying}
+                    className="shrink-0 flex items-center gap-1 text-xs font-bold text-vedic-goldDeep hover:underline disabled:opacity-50"
+                  >
+                    <Pencil className="w-3 h-3" /> Change
+                  </button>
+                }
+              >
                 <div className="flex items-start gap-3 min-w-0">
-                  <MapPin className="w-4 h-4 text-vedic-goldDeep mt-0.5 shrink-0" />
+                  <span className="w-10 h-10 rounded-full bg-vedic-card border border-vedic-gold/25 text-vedic-goldDeep flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </span>
                   <div className="text-xs min-w-0">
                     <p className="font-bold text-vedic-dark text-sm">{formData.fullName}</p>
                     <p className="text-vedic-muted mt-0.5 leading-relaxed">
                       {formData.addressLine1}
                       {formData.addressLine2 ? `, ${formData.addressLine2}` : ''}, {formData.city}, {formData.state} - {formData.pincode}
                     </p>
-                    <p className="text-vedic-muted mt-0.5">
+                    <p className="text-vedic-muted mt-0.5 break-all">
                       {formData.phone} · {formData.email}
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  disabled={paying}
-                  className="shrink-0 flex items-center gap-1 text-xs font-bold text-vedic-goldDeep hover:underline disabled:opacity-50"
-                >
-                  <Pencil className="w-3 h-3" /> Change
-                </button>
-              </section>
+              </SectionCard>
 
-              <section className="space-y-3">
-                <h2 className="font-serif font-bold text-xl text-vedic-dark">Choose payment method</h2>
+              <SectionCard n={3} title="Payment method" subtitle="Choose how you'd like to pay.">
+                <div className="space-y-3">
+                  <div role="radiogroup" aria-label="Payment method" className="space-y-3">
+                    <PayOption
+                      selected={method === 'online'}
+                      onSelect={() => setPayMethod('online')}
+                      icon={<CreditCard className="w-5 h-5" />}
+                      title="Pay Online"
+                      subtitle="UPI, Credit / Debit Card, Net Banking & Wallets"
+                      badge="Recommended"
+                    >
+                      <div className="flex flex-wrap gap-1.5">
+                        {['UPI', 'Visa', 'Mastercard', 'RuPay', 'Net Banking', 'Wallets'].map((c) => (
+                          <span key={c} className="text-[10px] font-bold text-vedic-dark bg-white border border-vedic-gold/30 px-2 py-0.5 rounded-md">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-vedic-muted leading-relaxed mt-2.5 flex items-start gap-1.5">
+                        <Lock className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" />
+                        {shopifyMode
+                          ? "You'll be taken to our secure payment page to complete the payment. Your order is confirmed the moment it succeeds."
+                          : 'Encrypted, secure payment. Your order is confirmed as soon as the payment succeeds.'}
+                      </p>
+                      {codFee > 0 && cod?.enabled && (
+                        <p className="text-[11px] font-semibold text-emerald-700 mt-1.5">No extra charges — save {inr(codFee)} vs Cash on Delivery.</p>
+                      )}
+                    </PayOption>
 
-                <div role="radiogroup" aria-label="Payment method" className="space-y-3">
-                  {/* Online */}
-                  <PayOption
-                    selected={method === 'online'}
-                    onSelect={() => setPayMethod('online')}
-                    icon={<CreditCard className="w-5 h-5" />}
-                    title="Pay Online"
-                    subtitle="UPI, Credit / Debit Card, Net Banking & Wallets"
-                    badge="Recommended"
-                  >
-                    <div className="flex flex-wrap gap-1.5">
-                      {['UPI', 'Visa', 'Mastercard', 'RuPay', 'Net Banking', 'Wallets'].map((c) => (
-                        <span key={c} className="text-[10px] font-bold text-vedic-dark bg-white border border-vedic-gold/30 px-2 py-0.5 rounded-md">
-                          {c}
-                        </span>
+                    <PayOption
+                      selected={method === 'cod'}
+                      disabled={!codUsable}
+                      onSelect={() => setPayMethod('cod')}
+                      icon={cod === null ? <Loader2 className="w-5 h-5 animate-spin" /> : <Banknote className="w-5 h-5" />}
+                      title="Cash on Delivery"
+                      subtitle={
+                        cod === null
+                          ? 'Checking availability…'
+                          : codBlockedReason ?? (codFee > 0 ? `Pay when your order arrives · ${inr(codFee)} COD charge` : 'Pay in cash when your order arrives')
+                      }
+                    >
+                      <ul className="text-[11px] text-vedic-muted leading-relaxed space-y-1">
+                        <li className="flex items-start gap-1.5">
+                          <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> Pay {inr(payable)} to the delivery partner at your doorstep.
+                        </li>
+                        <li className="flex items-start gap-1.5">
+                          <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> We may contact you on your mobile to confirm the order before dispatch.
+                        </li>
+                        <li className="flex items-start gap-1.5">
+                          <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> Please keep the exact amount ready if possible.
+                        </li>
+                      </ul>
+                    </PayOption>
+                  </div>
+
+                  {couponIssue && (
+                    <div className="flex items-start gap-2 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                      <span>{couponIssue} Press the button again to continue without it.</span>
+                    </div>
+                  )}
+                  {payError && (
+                    <div role="alert" className="flex items-start gap-2 text-[12px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
+                      <span>{payError}</span>
+                    </div>
+                  )}
+                  {unavailable.length > 0 && (
+                    <div className="space-y-2 text-xs bg-red-50 border border-red-200 rounded-xl p-3">
+                      <p className="font-bold text-red-700">Please remove these to continue:</p>
+                      {unavailable.map((u) => (
+                        <div key={`${u.productId}-${u.selectedSize ?? ''}`} className="flex items-center justify-between gap-2">
+                          <span className="text-vedic-dark truncate">{u.title}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              removeFromCart(u.productId, u.selectedSize ?? null);
+                              setUnavailable((list) => list.filter((x) => x !== u));
+                            }}
+                            className="text-red-700 font-bold hover:underline shrink-0"
+                          >
+                            Remove
+                          </button>
+                        </div>
                       ))}
                     </div>
-                    <p className="text-[11px] text-vedic-muted leading-relaxed mt-2.5 flex items-start gap-1.5">
-                      <Lock className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" />
-                      {shopifyMode
-                        ? "You'll be taken to our secure payment page to complete the payment. Your order is confirmed the moment it succeeds."
-                        : 'Encrypted, secure payment. Your order is confirmed as soon as the payment succeeds.'}
-                    </p>
-                    {codFee > 0 && cod?.enabled && (
-                      <p className="text-[11px] font-semibold text-emerald-700 mt-1.5">No extra charges — save {inr(codFee)} vs Cash on Delivery.</p>
-                    )}
-                  </PayOption>
-
-                  {/* COD */}
-                  <PayOption
-                    selected={method === 'cod'}
-                    disabled={!codUsable}
-                    onSelect={() => setPayMethod('cod')}
-                    icon={cod === null ? <Loader2 className="w-5 h-5 animate-spin" /> : <Banknote className="w-5 h-5" />}
-                    title="Cash on Delivery"
-                    subtitle={
-                      cod === null
-                        ? 'Checking availability…'
-                        : codBlockedReason ?? (codFee > 0 ? `Pay when your order arrives · ${inr(codFee)} COD charge` : 'Pay in cash when your order arrives')
-                    }
-                  >
-                    <ul className="text-[11px] text-vedic-muted leading-relaxed space-y-1">
-                      <li className="flex items-start gap-1.5">
-                        <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> Pay {inr(payable)} to the delivery partner at your doorstep.
-                      </li>
-                      <li className="flex items-start gap-1.5">
-                        <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> We may contact you on your mobile to confirm the order before dispatch.
-                      </li>
-                      <li className="flex items-start gap-1.5">
-                        <Check className="w-3 h-3 mt-0.5 shrink-0 text-emerald-600" /> Please keep the exact amount ready if possible.
-                      </li>
-                    </ul>
-                  </PayOption>
+                  )}
                 </div>
+              </SectionCard>
 
-                {couponIssue && (
-                  <div className="flex items-start gap-2 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-                    <span>{couponIssue} Press the button again to continue without it.</span>
-                  </div>
-                )}
-                {payError && (
-                  <div role="alert" className="flex items-start gap-2 text-[12px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-                    <span>{payError}</span>
-                  </div>
-                )}
-                {unavailable.length > 0 && (
-                  <div className="space-y-2 text-xs bg-red-50 border border-red-200 rounded-xl p-3">
-                    <p className="font-bold text-red-700">Please remove these to continue:</p>
-                    {unavailable.map((u) => (
-                      <div key={`${u.productId}-${u.selectedSize ?? ''}`} className="flex items-center justify-between gap-2">
-                        <span className="text-vedic-dark truncate">{u.title}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            removeFromCart(u.productId, u.selectedSize ?? null);
-                            setUnavailable((list) => list.filter((x) => x !== u));
-                          }}
-                          className="text-red-700 font-bold hover:underline shrink-0"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  disabled={paying}
-                  className="h-14 px-5 rounded-full text-sm font-bold border border-vedic-gold/50 text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">Back</span>
-                </button>
-                <button
-                  type="submit"
-                  disabled={paying}
-                  className="flex-1 h-14 bg-gold-gradient text-vedic-dark rounded-full font-bold text-sm sm:text-base shadow-gold hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : method === 'cod' ? <Banknote className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-                  {paying
-                    ? method === 'cod'
-                      ? 'Placing your order…'
-                      : 'Preparing secure payment…'
-                    : method === 'cod'
-                    ? `Place COD Order · ${inr(payable)}`
-                    : `Pay ${inr(payable)} Securely`}
-                </button>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    disabled={paying}
+                    className="h-14 px-5 rounded-full text-sm font-bold border border-vedic-gold/50 bg-white text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span className="hidden sm:inline">Back</span>
+                  </button>
+                  <button type="submit" disabled={paying} className={`${goldButton} flex-1`}>
+                    {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : method === 'cod' ? <Banknote className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                    {payLabel}
+                  </button>
+                </div>
+                <p className="text-[11px] text-center text-vedic-muted flex items-center justify-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Your details are encrypted and never shared.
+                </p>
               </div>
-
-              <p className="text-[11px] text-center text-vedic-muted flex items-center justify-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Your details are encrypted and never shared.
-              </p>
             </form>
           )}
+
+          <div className="lg:hidden mt-5">{trustCard}</div>
         </div>
       </div>
     </div>
