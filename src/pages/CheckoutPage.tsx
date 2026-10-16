@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth, getDefaultAddress } from '../context/AuthContext';
@@ -63,7 +63,7 @@ const emptyAddressFields = { addressLine1: '', addressLine2: '', city: '', state
 type PayMethod = 'online' | 'cod';
 
 const inputBase =
-  'w-full h-11 px-3.5 rounded-xl bg-white border text-base sm:text-sm text-vedic-dark placeholder:text-vedic-muted/60 ' +
+  'w-full h-10 px-3.5 rounded-xl bg-white border text-base sm:text-sm text-vedic-dark placeholder:text-vedic-muted/60 ' +
   'transition-colors focus:outline-none focus:border-vedic-gold focus:ring-2 focus:ring-vedic-gold/25';
 
 const Field: React.FC<{ label: string; error?: string; className?: string; children: React.ReactNode }> = ({
@@ -97,18 +97,18 @@ const Stepper: React.FC<{ step: 1 | 2; onBack: () => void }> = ({ step, onBack }
         const body = (
           <>
             <span
-              className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-sm font-bold border-2 shrink-0 transition-colors ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 shrink-0 transition-colors ${
                 done
                   ? 'bg-emerald-600 border-emerald-600 text-white'
                   : active
-                  ? 'bg-gold-gradient border-vedic-gold text-white shadow-gold ring-4 ring-vedic-gold/20'
+                  ? 'bg-gold-gradient border-vedic-gold text-white ring-4 ring-vedic-gold/15'
                   : 'bg-vedic-card/70 border-vedic-gold/20 text-vedic-muted'
               }`}
             >
               {done ? <Check className="w-4 h-4" /> : it.n}
             </span>
             <span className="hidden sm:block text-left leading-tight">
-              <span className={`block text-sm font-bold ${active || done ? 'text-vedic-goldDeep' : 'text-vedic-dark/70'}`}>{it.label}</span>
+              <span className={`block text-[13px] font-bold ${active || done ? 'text-vedic-goldDeep' : 'text-vedic-dark/70'}`}>{it.label}</span>
               <span className="block text-[11px] text-vedic-muted mt-0.5">{it.sub}</span>
             </span>
           </>
@@ -140,17 +140,17 @@ const SectionCard: React.FC<{
   right?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ n, title, subtitle, right, children }) => (
-  <section className="bg-white/90 rounded-3xl border border-vedic-gold/20 shadow-card p-5 sm:p-7">
-    <div className="flex items-start justify-between gap-3 mb-5">
+  <section className="bg-white rounded-2xl border border-vedic-gold/15 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4 sm:p-6">
+    <div className="flex items-start justify-between gap-3 mb-4">
       <div className="flex items-start gap-3.5 min-w-0">
         {n != null && (
-          <span className="w-10 h-10 rounded-full bg-vedic-card border border-vedic-gold/30 text-vedic-goldDeep text-base font-bold flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-full bg-vedic-card border border-vedic-gold/30 text-vedic-goldDeep text-sm font-bold flex items-center justify-center shrink-0">
             {n}
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="font-serif font-bold text-xl sm:text-2xl text-vedic-dark leading-tight">{title}</h2>
-          {subtitle && <p className="text-xs sm:text-[13px] text-vedic-muted mt-1">{subtitle}</p>}
+          <h2 className="font-serif font-bold text-lg sm:text-xl text-vedic-dark leading-tight">{title}</h2>
+          {subtitle && <p className="text-xs text-vedic-muted mt-0.5">{subtitle}</p>}
         </div>
       </div>
       {right}
@@ -171,6 +171,35 @@ const IconInput: React.FC<{ icon: React.ReactNode; hasError?: boolean } & React.
   </div>
 );
 
+/** Scroll area whose scrollbar stays invisible and only shows while the user is actually scrolling. */
+const AutoHideScroll: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => {
+  const [scrolling, setScrolling] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (
+    <div
+      data-scrolling={scrolling}
+      onScroll={() => {
+        setScrolling(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setScrolling(false), 900);
+      }}
+      className={`veda-autoscroll overflow-y-auto overscroll-contain ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+const AUTOSCROLL_CSS = `
+.veda-autoscroll{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.veda-autoscroll[data-scrolling="true"]{scrollbar-color:rgba(154,107,20,.45) transparent}
+.veda-autoscroll::-webkit-scrollbar{width:6px;height:6px}
+.veda-autoscroll::-webkit-scrollbar-track{background:transparent}
+.veda-autoscroll::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;transition:background-color .25s}
+.veda-autoscroll[data-scrolling="true"]::-webkit-scrollbar-thumb{background:rgba(154,107,20,.45)}
+`;
+
 const PayOption: React.FC<{
   selected: boolean;
   disabled?: boolean;
@@ -182,11 +211,11 @@ const PayOption: React.FC<{
   children?: React.ReactNode;
 }> = ({ selected, disabled, onSelect, icon, title, subtitle, badge, children }) => (
   <div
-    className={`rounded-2xl border-2 transition-all ${
+    className={`rounded-xl border transition-all ${
       disabled
         ? 'border-vedic-gold/15 bg-vedic-ivory/60 opacity-70'
         : selected
-        ? 'border-vedic-gold bg-vedic-card/50 shadow-gold'
+        ? 'border-vedic-gold bg-vedic-card/40 ring-1 ring-vedic-gold/40'
         : 'border-vedic-gold/25 bg-white hover:border-vedic-gold/60'
     }`}
   >
@@ -196,7 +225,7 @@ const PayOption: React.FC<{
       aria-checked={selected}
       disabled={disabled}
       onClick={onSelect}
-      className="w-full flex items-center gap-3 p-4 text-left disabled:cursor-not-allowed"
+      className="w-full flex items-center gap-3 p-3.5 text-left disabled:cursor-not-allowed"
     >
       <span
         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
@@ -205,7 +234,7 @@ const PayOption: React.FC<{
       >
         {selected && <Check className="w-3 h-3 text-vedic-dark" strokeWidth={3} />}
       </span>
-      <span className="w-10 h-10 rounded-xl bg-vedic-ivory border border-vedic-gold/25 flex items-center justify-center text-vedic-goldDeep shrink-0">
+      <span className="w-9 h-9 rounded-lg bg-vedic-ivory border border-vedic-gold/25 flex items-center justify-center text-vedic-goldDeep shrink-0">
         {icon}
       </span>
       <span className="flex-1 min-w-0">
@@ -216,7 +245,7 @@ const PayOption: React.FC<{
         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">{badge}</span>
       )}
     </button>
-    {selected && children && <div className="px-4 pb-4 pl-[4.75rem] -mt-1">{children}</div>}
+    {selected && children && <div className="px-3.5 pb-3.5 pl-[4.25rem] -mt-1">{children}</div>}
   </div>
 );
 
@@ -616,25 +645,23 @@ export const CheckoutPage: React.FC = () => {
     : `Pay ${inr(payable)} Securely`;
 
   const goldButton =
-    'w-full h-14 bg-gold-gradient text-vedic-dark rounded-full font-bold text-sm sm:text-base shadow-gold hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed';
+    'w-full h-12 bg-gold-gradient text-vedic-dark rounded-full font-bold text-sm shadow-[0_6px_16px_-8px_rgba(154,107,20,0.55)] hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed';
 
   // -------------------------------------------------------------------------
   // Trust card
   // -------------------------------------------------------------------------
   const trustCard = (
-    <div className="bg-white/90 rounded-3xl border border-vedic-gold/20 shadow-card p-4 grid grid-cols-2 gap-x-3 gap-y-4">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 pt-1">
       {[
-        { icon: <ShieldCheck className="w-5 h-5" />, title: 'Secure Payments', sub: 'UPI | Cards | NetBanking' },
-        { icon: <Truck className="w-5 h-5" />, title: 'Pan-India Delivery', sub: 'Fast and reliable' },
-        { icon: <RotateCcw className="w-5 h-5" />, title: 'Easy Returns', sub: 'Hassle-free process' },
-        { icon: <BadgeCheck className="w-5 h-5" />, title: 'Authentic Products', sub: 'Quality checked' },
+        { icon: <ShieldCheck className="w-4 h-4" />, title: 'Secure Payments', sub: 'UPI | Cards | NetBanking' },
+        { icon: <Truck className="w-4 h-4" />, title: 'Pan-India Delivery', sub: 'Fast and reliable' },
+        { icon: <RotateCcw className="w-4 h-4" />, title: 'Easy Returns', sub: 'Hassle-free process' },
+        { icon: <BadgeCheck className="w-4 h-4" />, title: 'Authentic Products', sub: 'Quality checked' },
       ].map((t) => (
         <div key={t.title} className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-vedic-card border border-vedic-gold/25 text-vedic-goldDeep flex items-center justify-center shrink-0">
-            {t.icon}
-          </span>
+          <span className="w-8 h-8 rounded-full bg-vedic-card/80 text-vedic-goldDeep flex items-center justify-center shrink-0">{t.icon}</span>
           <span className="min-w-0 leading-tight">
-            <span className="block text-[12px] font-bold text-vedic-dark">{t.title}</span>
+            <span className="block text-[11px] font-bold text-vedic-dark">{t.title}</span>
             <span className="block text-[10px] text-vedic-muted mt-0.5">{t.sub}</span>
           </span>
         </div>
@@ -646,7 +673,7 @@ export const CheckoutPage: React.FC = () => {
   // Order summary (right column, narrow). Its button submits the same form as the one on the left.
   // -------------------------------------------------------------------------
   const summaryCard = (
-    <aside className="bg-white rounded-3xl border border-vedic-gold/25 shadow-card overflow-hidden">
+    <aside className="bg-white rounded-2xl border border-vedic-gold/15 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
       <button
         type="button"
         onClick={() => setSummaryOpen((o) => !o)}
@@ -660,15 +687,16 @@ export const CheckoutPage: React.FC = () => {
         <span className="text-base font-extrabold text-vedic-dark">{inr(payable)}</span>
       </button>
 
-      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-5 space-y-4`}>
+      <div className={`${summaryOpen ? 'block' : 'hidden'} lg:block p-4 space-y-3.5`}>
         <div className="hidden lg:flex items-baseline justify-between pb-3 border-b border-vedic-gold/20">
-          <h3 className="font-serif font-bold text-xl text-vedic-dark">Order Summary</h3>
+          <h3 className="font-serif font-bold text-lg text-vedic-dark">Order Summary</h3>
           <span className="text-xs font-semibold text-vedic-muted">
             {itemCount} {itemCount === 1 ? 'item' : 'items'}
           </span>
         </div>
 
-        <ul className="space-y-4 max-h-80 overflow-y-auto pr-1">
+        <AutoHideScroll className="max-h-72 lg:max-h-[clamp(9rem,calc(100vh_-_32rem),22rem)] -mr-1 pr-2">
+        <ul className="space-y-3.5">
           {cart.map((item) => {
             const label = item.selectedSize || item.selectedVariant?.name;
             const size = item.selectedSize ?? null;
@@ -677,7 +705,7 @@ export const CheckoutPage: React.FC = () => {
                 <img
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="w-20 h-20 rounded-2xl object-cover border border-vedic-gold/25 bg-vedic-ivory shrink-0"
+                  className="w-20 h-20 rounded-xl object-cover border border-vedic-gold/20 bg-vedic-ivory shrink-0"
                 />
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                   <div className="flex items-start justify-between gap-1.5">
@@ -724,6 +752,7 @@ export const CheckoutPage: React.FC = () => {
             );
           })}
         </ul>
+        </AutoHideScroll>
 
         {/* Coupon */}
         <div className="border-t border-vedic-gold/20 pt-4">
@@ -766,7 +795,7 @@ export const CheckoutPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleApplyCoupon}
-                  className="px-4 h-11 rounded-xl bg-gold-gradient text-vedic-dark text-xs font-bold shadow-gold hover:brightness-105 transition shrink-0"
+                  className="px-3.5 h-10 rounded-xl bg-gold-gradient text-vedic-dark text-xs font-bold hover:brightness-105 transition shrink-0"
                 >
                   Apply
                 </button>
@@ -830,17 +859,17 @@ export const CheckoutPage: React.FC = () => {
 
         <div className="flex justify-between items-end pt-3 border-t border-vedic-gold/20">
           <div>
-            <p className="font-serif font-bold text-xl text-vedic-dark">{method === 'cod' ? 'Pay on delivery' : 'Total'}</p>
+            <p className="font-serif font-bold text-lg text-vedic-dark">{method === 'cod' ? 'Pay on delivery' : 'Total'}</p>
             <p className="text-[10px] text-vedic-muted mt-0.5">
               {shopifyMode && method === 'online' ? 'Taxes & final shipping confirmed at payment' : 'Inclusive of all charges'}
             </p>
           </div>
-          <p className="text-[26px] leading-none font-extrabold text-vedic-dark font-serif">{inr(payable)}</p>
+          <p className="text-2xl leading-none font-extrabold text-vedic-dark font-serif">{inr(payable)}</p>
         </div>
 
         {totalSaved > 0 && (
-          <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-3">
-            <Gift className="w-5 h-5 text-emerald-700 shrink-0" />
+          <div className="flex items-center gap-2.5 bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2.5">
+            <Gift className="w-4 h-4 text-emerald-700 shrink-0" />
             <p className="text-[11px] text-emerald-800 leading-snug">
               <span className="block text-xs font-bold">You're saving {inr(totalSaved)} on this order!</span>
               {shippingFee === 0 && 'Free shipping applied.'}
@@ -881,7 +910,8 @@ export const CheckoutPage: React.FC = () => {
   const addressFormOpen = editor !== null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 pt-6 pb-28 md:pb-12">
+    <div className="max-w-6xl mx-auto px-4 pt-5 pb-28 md:pb-12">
+      <style>{AUTOSCROLL_CSS}</style>
       <button
         type="button"
         onClick={() => navigate('/cart')}
@@ -893,14 +923,14 @@ export const CheckoutPage: React.FC = () => {
         Back to cart
       </button>
 
-      <div className="flex items-start justify-between gap-4 mb-7">
+      <div className="flex items-start justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-serif font-bold text-4xl sm:text-5xl text-vedic-dark leading-none">Checkout</h1>
-          <p className="text-sm sm:text-base text-vedic-muted mt-2">Complete your order in just a few steps.</p>
+          <h1 className="font-serif font-bold text-3xl sm:text-4xl text-vedic-dark leading-none">Checkout</h1>
+          <p className="text-sm text-vedic-muted mt-2">Complete your order in just a few steps.</p>
         </div>
         <div className="hidden sm:flex items-center gap-3 mt-1 shrink-0">
-          <span className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5" />
+          <span className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center">
+            <ShieldCheck className="w-4 h-4" />
           </span>
           <div className="leading-tight">
             <p className="text-xs font-bold text-emerald-700">100% Secure Checkout</p>
@@ -909,30 +939,24 @@ export const CheckoutPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="mb-7">
+      <div className="mb-6">
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-5 lg:gap-8 items-start">
         {/* Right column: on desktop it stays fixed in view while the left side scrolls; on mobile it's a collapsible bar on top */}
-        <div className="lg:order-2 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar space-y-4">
-          {summaryCard}
-          <div className="hidden lg:block">{trustCard}</div>
+        <div className="lg:order-2 lg:sticky lg:top-[5.5rem] lg:self-start">
+          <AutoHideScroll className="lg:max-h-[calc(100vh_-_6.5rem)]">{summaryCard}</AutoHideScroll>
         </div>
 
         <div className="lg:order-1 min-w-0">
           {step === 1 ? (
-            <form id="checkout-form" onSubmit={handleAddressSubmit} noValidate className="space-y-5">
+            <form id="checkout-form" onSubmit={handleAddressSubmit} noValidate className="space-y-4">
               {/* Card 1 — contact */}
               <SectionCard
                 n={1}
                 title="Contact details"
                 subtitle="We'll use this information to keep you updated about your order."
-                right={
-                  <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-vedic-muted bg-vedic-ivory border border-vedic-gold/20 rounded-lg px-3 py-2 shrink-0">
-                    <AlertCircle className="w-3.5 h-3.5" /> Order updates go to your mobile & email
-                  </span>
-                }
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Full name *" error={errors.fullName}>
@@ -983,7 +1007,7 @@ export const CheckoutPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={selectNewAddress}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 h-10 rounded-xl border border-vedic-gold text-vedic-goldDeep text-xs sm:text-sm font-bold hover:bg-vedic-card transition-colors"
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-9 rounded-xl border border-vedic-gold/60 text-vedic-goldDeep text-xs font-bold hover:bg-vedic-card transition-colors"
                     >
                       <Plus className="w-4 h-4" /> <span className="hidden sm:inline">Add new address</span>
                       <span className="sm:hidden">Add new</span>
@@ -999,8 +1023,8 @@ export const CheckoutPage: React.FC = () => {
                       return (
                         <div
                           key={addr.id}
-                          className={`rounded-2xl border-2 transition-all ${
-                            on ? 'border-vedic-gold bg-vedic-card/50 shadow-gold' : 'border-vedic-gold/25 bg-white hover:border-vedic-gold/60'
+                          className={`rounded-xl border transition-all ${
+                            on ? 'border-vedic-gold bg-vedic-card/40 ring-1 ring-vedic-gold/40' : 'border-vedic-gold/25 bg-white hover:border-vedic-gold/60'
                           }`}
                         >
                           <div
@@ -1014,7 +1038,7 @@ export const CheckoutPage: React.FC = () => {
                                 pickAddress(addr.id);
                               }
                             }}
-                            className="flex items-center gap-3 p-4 cursor-pointer"
+                            className="flex items-center gap-3 p-3.5 cursor-pointer"
                           >
                             <span
                               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
@@ -1023,7 +1047,7 @@ export const CheckoutPage: React.FC = () => {
                             >
                               {on && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
                             </span>
-                            <span className="hidden sm:flex w-10 h-10 rounded-full bg-white border border-vedic-gold/25 text-vedic-goldDeep items-center justify-center shrink-0">
+                            <span className="hidden sm:flex w-9 h-9 rounded-full bg-white border border-vedic-gold/20 text-vedic-goldDeep items-center justify-center shrink-0">
                               <MapPin className="w-5 h-5" />
                             </span>
                             <div className="flex-1 min-w-0">
@@ -1191,7 +1215,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </form>
           ) : (
-            <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-5">
+            <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-4">
               <SectionCard
                 title="Delivering to"
                 right={
@@ -1318,7 +1342,7 @@ export const CheckoutPage: React.FC = () => {
                     type="button"
                     onClick={() => setStep(1)}
                     disabled={paying}
-                    className="h-14 px-5 rounded-full text-sm font-bold border border-vedic-gold/50 bg-white text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                    className="h-12 px-4 rounded-full text-sm font-bold border border-vedic-gold/40 bg-white text-vedic-dark hover:bg-vedic-card transition-colors disabled:opacity-50 flex items-center gap-1.5"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="hidden sm:inline">Back</span>
@@ -1335,7 +1359,7 @@ export const CheckoutPage: React.FC = () => {
             </form>
           )}
 
-          <div className="lg:hidden mt-5">{trustCard}</div>
+          <div className="mt-6 pt-5 border-t border-vedic-gold/15">{trustCard}</div>
         </div>
       </div>
     </div>
