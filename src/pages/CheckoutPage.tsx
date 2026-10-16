@@ -725,7 +725,7 @@ export const CheckoutPage: React.FC = () => {
           return (
             <div>
               <div
-                className="relative h-44 rounded-xl bg-vedic-ivory border border-vedic-gold/15 flex items-center justify-center overflow-hidden"
+                className="relative h-44 rounded-xl bg-vedic-ivory border border-vedic-gold/15 flex items-start justify-center pt-3 overflow-hidden"
                 onTouchStart={(e) => {
                   touchX.current = e.touches[0].clientX;
                 }}
@@ -740,16 +740,19 @@ export const CheckoutPage: React.FC = () => {
                   key={`${item.product.id}-${item.selectedSize ?? ''}`}
                   src={item.product.images[0]}
                   alt={item.product.title}
-                  className="h-36 w-36 rounded-xl object-cover"
+                  className="h-32 w-32 rounded-xl object-cover"
                 />
                 <button
                   type="button"
                   onClick={() => removeFromCart(item.product.id, size)}
                   disabled={paying}
                   aria-label={`Remove ${item.product.title}`}
-                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-muted hover:text-red-600 flex items-center justify-center transition-colors disabled:opacity-40"
+                  className="group absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-muted hover:text-red-600 flex items-center justify-center transition-colors disabled:opacity-40"
                 >
                   <X className="w-4 h-4" />
+                  <span className="pointer-events-none absolute right-9 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-vedic-dark px-2 py-1 text-[10px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    Remove item
+                  </span>
                 </button>
                 {cart.length > 1 && (
                   <>
@@ -757,7 +760,7 @@ export const CheckoutPage: React.FC = () => {
                       type="button"
                       onClick={() => go(-1)}
                       aria-label="Previous item"
-                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
+                      className="absolute left-1.5 top-[4.75rem] -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -765,7 +768,7 @@ export const CheckoutPage: React.FC = () => {
                       type="button"
                       onClick={() => go(1)}
                       aria-label="Next item"
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
+                      className="absolute right-1.5 top-[4.75rem] -translate-y-1/2 w-7 h-7 rounded-full bg-white/90 border border-vedic-gold/20 text-vedic-dark hover:bg-vedic-card flex items-center justify-center transition-colors"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -976,12 +979,12 @@ export const CheckoutPage: React.FC = () => {
   const addressFormOpen = editor !== null;
 
   return (
-    <div className="max-w-[1080px] mx-auto px-4 pt-5 pb-28 md:pb-12">
+    <div className="max-w-[1080px] mx-auto px-4 pt-3 pb-28 md:pb-12">
       <style>{AUTOSCROLL_CSS}</style>
       <button
         type="button"
         onClick={() => navigate('/cart')}
-        className="inline-flex items-center gap-2.5 text-sm text-vedic-muted hover:text-vedic-dark transition-colors mb-5"
+        className="inline-flex items-center gap-2.5 text-sm text-vedic-muted hover:text-vedic-dark transition-colors mb-3"
       >
         <span className="w-8 h-8 rounded-full border border-vedic-gold/30 bg-white flex items-center justify-center">
           <ArrowLeft className="w-4 h-4" />
@@ -989,23 +992,7 @@ export const CheckoutPage: React.FC = () => {
         Back to cart
       </button>
 
-      <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-serif font-bold text-3xl sm:text-4xl text-vedic-dark leading-none">Checkout</h1>
-          <p className="text-sm text-vedic-muted mt-2">Complete your order in just a few steps.</p>
-        </div>
-        <div className="hidden sm:flex items-center gap-3 mt-1 shrink-0">
-          <span className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center">
-            <ShieldCheck className="w-4 h-4" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-xs font-bold text-emerald-700">100% Secure Checkout</p>
-            <p className="text-[11px] text-vedic-muted">Your data is protected</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-6">
+      <div className="mb-5">
         <Stepper step={step} onBack={() => setStep(1)} />
       </div>
 
