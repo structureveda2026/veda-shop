@@ -40,6 +40,7 @@ async function sendOtp(phone: string): Promise<{ challenge: string }> {
     phone,
     countryCode: '91',
     country_code: '91',
+    modes: ['SMS'], // how the OTP is delivered; Shiprocket rejects an empty list
     timestamp: new Date().toISOString(),
   });
   const challenge = pickString(res, 'result.token', 'data.token', 'token', 'result.access_token', 'data.access_token');
