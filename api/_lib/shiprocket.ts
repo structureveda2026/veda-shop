@@ -37,7 +37,7 @@ export const hmacBase64 = (rawBody: string | Buffer): string =>
 export type Json = Record<string, unknown>;
 
 /** Signed POST. Returns the parsed JSON body; throws ApiError(502) when Shiprocket refuses or is unreachable. */
-export async function srPost(path: string, body: Json): Promise<Json> {
+export async function srPost(path: string, body: Json, extraHeaders: Record<string, string> = {}): Promise<Json> {
   if (!srConfigured()) throw new ApiError(503, 'not_configured', 'Checkout is not available yet. Please try again later.');
   const raw = JSON.stringify(body);
   let res: Response;
@@ -49,6 +49,7 @@ export async function srPost(path: string, body: Json): Promise<Json> {
         Accept: 'application/json',
         'X-Api-Key': env.SHIPROCKET_API_KEY as string,
         'X-Api-HMAC-SHA256': hmacBase64(raw),
+        ...extraHeaders,
       },
       body: raw,
     });
@@ -64,7 +65,7 @@ export async function srPost(path: string, body: Json): Promise<Json> {
   }
   if (!res.ok) {
     console.error('[shiprocket] HTTP', res.status, path, text.slice(0, 300));
-    throw new ApiError(res.status === 400 || res.status === 422 ? 422 : 502, 'shiprocket_error', pickString(json, 'message', 'error', 'result.message') || 'The payment service rejected the request. Please try again.');
+    throw new ApiError(res.status === 400 || res.status === 422 ? 422 : 502, 'shiprocket_error', pickString(json, 'error.message', 'message', 'error', 'result.message') || 'The payment service rejected the request. Please try again.');
   }
   return json;
 }

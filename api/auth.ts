@@ -74,7 +74,7 @@ async function verifyOtp(phone: string, otp: string, challenge: string) {
       userAddressConsent: false,
       user_address_consent: false,
       timestamp: new Date().toISOString(),
-    });
+    }, { Authorization: `Bearer ${challenge}` }); // the OTP token is also sent as a bearer token, which this endpoint may require
   } catch (e) {
     if (e instanceof ApiError && e.code === 'shiprocket_error') {
       // Only call it a wrong OTP when Shiprocket says so; otherwise show Shiprocket's own message (e.g. a missing field).
