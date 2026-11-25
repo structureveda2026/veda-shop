@@ -36,7 +36,11 @@ const profileOf = (s: { phone: string; cid: string; email: string; name: string 
 };
 
 async function sendOtp(phone: string): Promise<{ challenge: string }> {
-  const res = await srPost(SR_PATHS.otpInitiate(), { mobileNumber: phone });
+  const res = await srPost(SR_PATHS.otpInitiate(), {
+    phone,
+    countryCode: '91',
+    timestamp: new Date().toISOString(),
+  });
   const challenge = pickString(res, 'result.token', 'data.token', 'token', 'result.access_token', 'data.access_token');
   if (!challenge) throw new ApiError(502, 'otp_failed', 'We could not send the OTP. Please try again.');
   return { challenge };
@@ -48,7 +52,13 @@ async function verifyOtp(phone: string, otp: string, challenge: string) {
 
   let res;
   try {
-    res = await srPost(SR_PATHS.otpVerify(), { otp, token: challenge });
+    res = await srPost(SR_PATHS.otpVerify(), {
+      otp,
+      token: challenge,
+      phone,
+      countryCode: '91',
+      timestamp: new Date().toISOString(),
+    });
   } catch (e) {
     if (e instanceof ApiError && e.code === 'shiprocket_error') throw new ApiError(401, 'wrong_otp', 'That OTP is incorrect or has expired.');
     throw e;
