@@ -43,7 +43,17 @@ async function sendOtp(phone: string): Promise<{ challenge: string }> {
     modes: ['SMS'], // how the OTP is delivered; Shiprocket rejects an empty list
     timestamp: new Date().toISOString(),
   });
-  const challenge = pickString(res, 'result.token', 'data.token', 'token', 'result.access_token', 'data.access_token');
+  // Log only the SHAPE of Shiprocket's reply (key names + lengths, never values) so a wrong field name is easy to spot.
+  const shape = (o: unknown): unknown =>
+    o && typeof o === 'object' ? Object.fromEntries(Object.entries(o as Record<string, unknown>).map(([k, v]) => [k, shape(v)])) : typeof o === 'string' ? `str(${o.length})` : typeof o;
+  console.log('[shiprocket] otp initiate reply shape', JSON.stringify(shape(res)));
+  const challenge = pickString(
+    res,
+    'result.token', 'data.token', 'token',
+    'result.otpToken', 'result.otp_token', 'result.requestId', 'result.request_id', 'result.transactionId', 'result.transaction_id',
+    'result.sessionId', 'result.session_id', 'result.verificationToken', 'result.verification_token',
+    'result.access_token', 'data.access_token',
+  );
   if (!challenge) throw new ApiError(502, 'otp_failed', 'We could not send the OTP. Please try again.');
   return { challenge };
 }
