@@ -39,6 +39,7 @@ async function sendOtp(phone: string): Promise<{ challenge: string }> {
   const res = await srPost(SR_PATHS.otpInitiate(), {
     phone,
     countryCode: '91',
+    country_code: '91',
     timestamp: new Date().toISOString(),
   });
   const challenge = pickString(res, 'result.token', 'data.token', 'token', 'result.access_token', 'data.access_token');
@@ -57,6 +58,7 @@ async function verifyOtp(phone: string, otp: string, challenge: string) {
       token: challenge,
       phone,
       countryCode: '91',
+      country_code: '91',
       timestamp: new Date().toISOString(),
     });
   } catch (e) {
