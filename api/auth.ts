@@ -60,10 +60,19 @@ async function verifyOtp(phone: string, otp: string, challenge: string) {
       phone,
       countryCode: '91',
       country_code: '91',
+      // We never read the shopper's saved Shiprocket addresses, so we do not claim their consent to share them.
+      userAddressConsent: false,
+      user_address_consent: false,
       timestamp: new Date().toISOString(),
     });
   } catch (e) {
-    if (e instanceof ApiError && e.code === 'shiprocket_error') throw new ApiError(401, 'wrong_otp', 'That OTP is incorrect or has expired.');
+    if (e instanceof ApiError && e.code === 'shiprocket_error') {
+      // Only call it a wrong OTP when Shiprocket says so; otherwise show Shiprocket's own message (e.g. a missing field).
+      if (/otp|code|expired|invalid|incorrect|mismatch/i.test(e.message) && !/must not be|required|blank|empty|null/i.test(e.message)) {
+        throw new ApiError(401, 'wrong_otp', 'That OTP is incorrect or has expired.');
+      }
+      throw new ApiError(502, 'verify_failed', `Shiprocket: ${e.message}`);
+    }
     throw e;
   }
   const verified = pick(res, 'result.access_token', 'data.access_token', 'access_token') || pick(res, 'ok') === true;
