@@ -5,13 +5,13 @@ import * as authService from '../services/authService';
 import {
   AuthApiError,
   clearTokens,
-  completeLogin,
   fetchProfile,
   getAccessToken,
   hasStoredSession,
   isCustomerAccountEnabled,
+  requestOtp,
   signOut,
-  startLogin,
+  verifyOtp,
 } from '../lib/customerAccount';
 
 interface PlaceOrderInput {
@@ -38,14 +38,17 @@ interface AuthContextType {
   setDefaultAddress: (addressId: string) => Promise<boolean>;
   placeOrder: (input: PlaceOrderInput) => Order;
   clearAuthError: () => void;
-  /** true when sign-in is handled by Shopify Customer Accounts (see lib/customerAccount.ts). */
+  /** true when mobile-OTP login is available (see lib/customerAccount.ts). */
   shopifyAuth: boolean;
   /** true while a remembered Shopify session is being re-checked after a page load. */
   authLoading: boolean;
+  /** Kept for existing callers (Orders pages): opens the mobile-OTP login popup. */
   signInWithShopify: (options?: { returnTo?: string; loginHint?: string }) => Promise<void>;
-  /** Called by /account/callback — returns where to send the visitor next. */
-  completeShopifySignIn: (params: URLSearchParams) => Promise<string>;
-  /** The buyer's Shopify access token (refreshed when needed) — null when signed out. */
+  /** Login step 1 — Shiprocket sends an OTP to the mobile number. Resolves to the challenge for step 2. */
+  sendLoginOtp: (phone: string) => Promise<string | null>;
+  /** Login step 2 — checks the OTP and signs in. Only numbers that already ordered via Shiprocket can log in. */
+  confirmLoginOtp: (phone: string, otp: string, challenge: string) => Promise<boolean>;
+  /** The login session token — null when signed out or expired. */
   getAccessToken: () => Promise<string | null>;
   // Global login/register popup, triggered from anywhere (cart, wishlist, buy now, header…)
   isAuthModalOpen: boolean;
@@ -60,38 +63,16 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const defaultDefaultAddress = (addresses: Address[]) => addresses.find((a) => a.isDefault) ?? addresses[0];
 
-const PENDING_KEY = 'vedic_pending_signup';
-
-/** Name / phone from the "Create account" form, kept across the redirect to Shopify's sign-in page. */
-export const savePendingSignup = (data: { email: string; fullName: string; phone: string }) => {
-  try {
-    localStorage.setItem(PENDING_KEY, JSON.stringify({ ...data, email: data.email.toLowerCase() }));
-  } catch {
-    /* optional extra — sign-in works without it */
-  }
-};
-
-const takePendingSignup = (email: string): { fullName: string; phone: string } | null => {
-  try {
-    const raw = localStorage.getItem(PENDING_KEY);
-    if (!raw) return null;
-    localStorage.removeItem(PENDING_KEY);
-    const data = JSON.parse(raw) as { email: string; fullName: string; phone: string };
-    return data.email === email.toLowerCase() ? data : null;
-  } catch {
-    return null;
-  }
-};
-
-const SHOPIFY_CUSTOMER_PREFIX = 'gid://shopify/Customer/';
+// Account ids look like `phone:9876543210` — the mobile number is the account.
+const ACCOUNT_PREFIX = 'phone:';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const shopifyAuth = isCustomerAccountEnabled();
   const [authLoading, setAuthLoading] = useState<boolean>(() => shopifyAuth && hasStoredSession());
   const [user, setUser] = useState<AuthUser | null>(() => {
     const session = authService.getSession();
-    // Only a Shopify customer with a live Shopify session counts — never a leftover local account.
-    return session && session.id.startsWith(SHOPIFY_CUSTOMER_PREFIX) && hasStoredSession() ? session : null;
+    // Only a mobile-OTP account with a live session counts — never a leftover local account.
+    return session && session.id.startsWith(ACCOUNT_PREFIX) && hasStoredSession() ? session : null;
   });
   const [orders, setOrders] = useState<Order[]>(() => {
     const session = authService.getSession();
@@ -108,7 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setOrders(user ? authService.getUserOrders(user.id) : []);
   }, [user]);
 
-  // Shopify sign-in: re-check the remembered session on every page load (refreshes the token, reloads the profile).
+  // Re-check the remembered login on every page load (drops it if expired, reloads the profile).
   useEffect(() => {
     if (!shopifyAuth) return;
     if (!hasStoredSession()) {
@@ -140,39 +121,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const signInWithShopify: AuthContextType['signInWithShopify'] = async (options) => {
+  const signInWithShopify: AuthContextType['signInWithShopify'] = async () => {
+    openAuthModal('Please log in with your mobile number to continue.');
+  };
+
+  const sendLoginOtp: AuthContextType['sendLoginOtp'] = async (phone) => {
     setIsSubmitting(true);
     setAuthError(null);
     try {
-      await startLogin(options); // navigates away to Shopify's sign-in page
+      return await requestOtp(phone);
     } catch (e) {
-      setAuthError(e instanceof Error ? e.message : 'Could not start sign-in. Please try again.');
+      setAuthError(e instanceof Error ? e.message : 'Could not send the OTP. Please try again.');
+      return null;
+    } finally {
       setIsSubmitting(false);
     }
   };
 
-  const completeShopifySignIn: AuthContextType['completeShopifySignIn'] = async (params) => {
-    const { returnTo } = await completeLogin(params);
-    const token = await getAccessToken();
-    if (!token) throw new AuthApiError('Sign-in could not be completed. Please try again.', 401);
-    const profile = await fetchProfile(token);
-    let signedIn = authService.upsertShopifyUser(profile);
-    // Details typed on the "Create account" form (name / phone) — applied once, after the first Shopify sign-in.
-    const pending = takePendingSignup(profile.email);
-    if (pending) {
-      try {
-        signedIn = await authService.updateUserProfile(signedIn.id, {
-          fullName: signedIn.fullName.includes(' ') ? undefined : pending.fullName,
-          phone: signedIn.phone ? undefined : pending.phone,
-        });
-      } catch {
-        /* the account itself is fine; the profile can be edited later */
-      }
+  const confirmLoginOtp: AuthContextType['confirmLoginOtp'] = async (phone, otp, challenge) => {
+    setIsSubmitting(true);
+    setAuthError(null);
+    try {
+      const profile = await verifyOtp(phone, otp, challenge);
+      setUser(authService.upsertShopifyUser(profile));
+      setAuthLoading(false);
+      closeAuthModal();
+      return true;
+    } catch (e) {
+      setAuthError(e instanceof Error ? e.message : 'Could not verify the OTP. Please try again.');
+      return false;
+    } finally {
+      setIsSubmitting(false);
     }
-    setUser(signedIn);
-    setAuthLoading(false);
-    closeAuthModal();
-    return returnTo;
   };
 
   const openAuthModal = useCallback((reason?: string, tab: 'login' | 'register' = 'login') => {
@@ -298,7 +278,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         shopifyAuth,
         authLoading,
         signInWithShopify,
-        completeShopifySignIn,
+        sendLoginOtp,
+        confirmLoginOtp,
         getAccessToken,
         isAuthModalOpen,
         authModalTab,

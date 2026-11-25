@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { X, Mail, User, Phone, Loader2, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { useAuth, savePendingSignup } from '../context/AuthContext';
+import { X, Phone, Loader2, ArrowRight, ArrowLeft, ShieldCheck, KeyRound } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 /**
  * Background of the sign-in screen. Served from /public now; to switch it to a Shopify-hosted image later,
@@ -9,43 +8,49 @@ import { useAuth, savePendingSignup } from '../context/AuthContext';
  */
 const AUTH_BG: string = import.meta.env.VITE_AUTH_BG_URL || '/images/auth/auth-bg.jpg';
 
-const EMAIL_RE = /^\S+@\S+\.\S+$/;
-
 const inputCls =
   'w-full pl-10 pr-3 py-3 bg-white/80 rounded-xl border border-vedic-gold/30 focus:outline-none focus:border-vedic-maroon text-sm text-vedic-dark placeholder:text-vedic-muted';
 
+/** 10-digit Indian mobile number, or '' when what was typed isn't one. */
+const normalizePhone = (value: string): string => {
+  let d = value.replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : '';
+};
+
 /**
- * Global Login / Create-account popup (one form at a time). Rendered once in App.tsx and opened from anywhere via
- * `useAuth().openAuthModal(reason, tab)`. Sign-in and account creation are fully handled by Shopify Customer
- * Accounts: this form only collects the email, then Shopify emails a one-time code on its secure page.
+ * Global Login popup, opened from anywhere via `useAuth().openAuthModal(reason)`. There is NO sign-up here:
+ * shoppers are registered by Shiprocket (mobile OTP) when they place their first order, and this popup just logs
+ * them in with the same mobile number + OTP.
  */
 export const AuthModal: React.FC = () => {
   const {
     isAuthModalOpen,
-    authModalTab,
     authModalReason,
     closeAuthModal,
-    setAuthModalTab,
     authError,
     isSubmitting,
     clearAuthError,
     shopifyAuth,
-    signInWithShopify,
+    sendLoginOtp,
+    confirmLoginOtp,
   } = useAuth();
 
-  const [email, setEmail] = useState('');
-  const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [agree, setAgree] = useState(true);
+  const [otp, setOtp] = useState('');
+  const [challenge, setChallenge] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthModalOpen) {
       setFormError(null);
+      setOtp('');
+      setChallenge(null);
       clearAuthError();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthModalOpen, authModalTab]);
+  }, [isAuthModalOpen]);
 
   useEffect(() => {
     if (!isAuthModalOpen) return;
@@ -56,33 +61,28 @@ export const AuthModal: React.FC = () => {
 
   if (!isAuthModalOpen) return null;
 
-  const isLogin = authModalTab === 'login';
   const displayError = formError || authError;
+  const mobile = normalizePhone(phone);
 
-  const switchTab = (tab: 'login' | 'register') => {
+  const sendOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setFormError(null);
-    clearAuthError();
-    setAuthModalTab(tab);
+    if (!mobile) return setFormError('Please enter a valid 10-digit mobile number.');
+    const c = await sendLoginOtp(mobile);
+    if (c) {
+      setChallenge(c);
+      setOtp('');
+    }
   };
 
-  const submit = async (e: React.FormEvent) => {
+  const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const mail = email.trim();
-    if (!EMAIL_RE.test(mail)) return setFormError('Please enter a valid email address.');
-    if (!isLogin) {
-      if (!fullName.trim()) return setFormError('Please enter your full name.');
-      if (phone.trim() && phone.replace(/\D/g, '').length !== 10) {
-        return setFormError('Please enter a valid 10-digit mobile number, or leave it empty.');
-      }
-      if (!agree) return setFormError('Please accept the Terms & Conditions and Privacy Policy.');
-      savePendingSignup({ email: mail, fullName: fullName.trim(), phone: phone.trim() });
-    }
-    await signInWithShopify({ loginHint: mail });
+    if (!/^\d{4,8}$/.test(otp)) return setFormError('Please enter the OTP you received.');
+    await confirmLoginOtp(mobile, otp, challenge || '');
   };
 
-  // Google / Apple / Facebook buttons live on Shopify's own sign-in page (turn them on in Shopify admin).
-  const moreOptions = () => signInWithShopify();
+  const step2 = challenge !== null;
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
@@ -97,36 +97,35 @@ export const AuthModal: React.FC = () => {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isLogin ? 'Sign in' : 'Create account'}
+        aria-label="Log in"
         className="relative z-10 w-full max-w-[400px] my-auto bg-vedic-ivory/95 rounded-3xl shadow-2xl border border-vedic-gold/30 px-5 sm:px-7 py-7 max-h-[94vh] overflow-y-auto"
       >
-        {isLogin ? (
+        {step2 ? (
           <button
-            onClick={closeAuthModal}
-            className="absolute top-3 right-3 p-2 rounded-full bg-white/80 hover:bg-vedic-maroon hover:text-white transition-colors shadow"
-            aria-label="Close"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        ) : (
-          <button
-            onClick={() => switchTab('login')}
+            onClick={() => {
+              setChallenge(null);
+              setFormError(null);
+              clearAuthError();
+            }}
             className="absolute top-3 left-3 p-2 rounded-full bg-white/80 hover:bg-vedic-maroon hover:text-white transition-colors shadow"
-            aria-label="Back to sign in"
+            aria-label="Change mobile number"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-        )}
+        ) : null}
+        <button
+          onClick={closeAuthModal}
+          className="absolute top-3 right-3 p-2 rounded-full bg-white/80 hover:bg-vedic-maroon hover:text-white transition-colors shadow"
+          aria-label="Close"
+        >
+          <X className="w-4 h-4" />
+        </button>
 
         <div className="text-center">
           <img src="/logo.png" alt="Veda Store" className="h-14 w-auto mx-auto object-contain" />
-          <h2 className="font-serif font-bold text-2xl sm:text-3xl text-vedic-maroonDark mt-3">
-            {isLogin ? 'Welcome Back' : 'Create Your Account'}
-          </h2>
+          <h2 className="font-serif font-bold text-2xl sm:text-3xl text-vedic-maroonDark mt-3">Welcome Back</h2>
           <p className="text-xs sm:text-sm text-vedic-muted mt-1.5 leading-relaxed">
-            {isLogin
-              ? 'Sign in to continue your spiritual journey with Veda Store'
-              : 'Join Veda Store and be a part of a mindful, spiritual lifestyle.'}
+            {step2 ? `Enter the OTP sent to +91 ${mobile}` : 'Log in with your mobile number to see your profile and orders'}
           </p>
         </div>
 
@@ -145,120 +144,71 @@ export const AuthModal: React.FC = () => {
 
         {!shopifyAuth ? (
           <p className="mt-5 text-xs text-center text-vedic-muted bg-white/70 border border-vedic-gold/30 rounded-xl p-3">
-            Sign-in is not connected yet. Add <b>VITE_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID</b> to the environment variables.
+            Login is not connected yet. Add the store environment variables first.
           </p>
-        ) : (
-          <form onSubmit={submit} className="mt-5 space-y-3.5 text-xs">
-            {!isLogin && (
-              <div>
-                <label className="block font-semibold text-vedic-dark mb-1">Full Name</label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-vedic-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Enter your full name"
-                    autoComplete="name"
-                    className={inputCls}
-                  />
-                </div>
-              </div>
-            )}
-
+        ) : !step2 ? (
+          <form onSubmit={sendOtp} className="mt-5 space-y-3.5 text-xs">
             <div>
-              <label className="block font-semibold text-vedic-dark mb-1">Email Address</label>
+              <label className="block font-semibold text-vedic-dark mb-1">Mobile Number</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-vedic-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-vedic-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  autoComplete="email"
+                  type="tel"
+                  inputMode="numeric"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="10-digit mobile number"
+                  autoComplete="tel"
+                  autoFocus
                   className={inputCls}
                 />
               </div>
             </div>
-
-            {!isLogin && (
-              <>
-                <div>
-                  <label className="block font-semibold text-vedic-dark mb-1">
-                    Phone Number <span className="font-normal text-vedic-muted">(Optional)</span>
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-vedic-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Enter your phone number"
-                      autoComplete="tel"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
-                <label className="flex items-start gap-2 text-[11px] text-vedic-dark cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={agree}
-                    onChange={(e) => setAgree(e.target.checked)}
-                    className="mt-0.5 accent-vedic-maroon"
-                  />
-                  <span>
-                    I agree to the{' '}
-                    <Link to="/policies/terms" onClick={closeAuthModal} className="text-vedic-maroon font-semibold underline">
-                      Terms &amp; Conditions
-                    </Link>{' '}
-                    and{' '}
-                    <Link to="/policies/privacy" onClick={closeAuthModal} className="text-vedic-maroon font-semibold underline">
-                      Privacy Policy
-                    </Link>
-                  </span>
-                </label>
-              </>
-            )}
-
             <button
               type="submit"
               disabled={isSubmitting}
               className="w-full bg-vedic-maroon text-white py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              {isLogin ? 'Send OTP' : 'Create Account'}
+              Send OTP
               {!isSubmitting && <ArrowRight className="w-4 h-4" />}
             </button>
-
-            <p className="text-center text-[11px] text-vedic-muted leading-relaxed">
-              A 6-digit code is emailed to you on Shopify's secure page. No password needed.
-            </p>
-
-            <div className="flex items-center gap-3 text-[10px] text-vedic-muted">
-              <span className="flex-1 h-px bg-vedic-gold/30" />
-              OR
-              <span className="flex-1 h-px bg-vedic-gold/30" />
+          </form>
+        ) : (
+          <form onSubmit={confirm} className="mt-5 space-y-3.5 text-xs">
+            <div>
+              <label className="block font-semibold text-vedic-dark mb-1">One-Time Password</label>
+              <div className="relative">
+                <KeyRound className="w-4 h-4 text-vedic-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={8}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  placeholder="Enter OTP"
+                  autoFocus
+                  className={`${inputCls} tracking-[0.3em]`}
+                />
+              </div>
             </div>
-
             <button
-              type="button"
-              onClick={moreOptions}
+              type="submit"
               disabled={isSubmitting}
-              className="w-full bg-white py-3 rounded-xl border border-vedic-gold/30 text-sm font-semibold text-vedic-dark hover:border-vedic-maroon transition-colors disabled:opacity-60"
+              className="w-full bg-vedic-maroon text-white py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              Continue with Google / Apple / Facebook
+              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              Verify & Log In
+            </button>
+            <button type="button" onClick={() => void sendOtp()} disabled={isSubmitting} className="w-full text-center font-bold text-vedic-maroon hover:underline disabled:opacity-60">
+              Resend OTP
             </button>
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs text-vedic-dark">
-          {isLogin ? "Don't have an account? " : 'Already have an account? '}
-          <button
-            onClick={() => switchTab(isLogin ? 'register' : 'login')}
-            className="font-bold text-vedic-maroon hover:underline"
-          >
-            {isLogin ? 'Create Account' : 'Sign In'}
-          </button>
+        <p className="mt-5 text-center text-[11px] text-vedic-muted leading-relaxed">
+          New here? No sign-up needed — just add items and check out. You are registered automatically with a mobile OTP
+          at checkout, and can log in here with the same number afterwards.
         </p>
       </div>
     </div>

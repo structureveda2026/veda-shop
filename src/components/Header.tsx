@@ -180,7 +180,7 @@ export const Header: React.FC = () => {
               <button
                 onClick={() => openAuthModal()}
                 className="hidden sm:flex flex-col items-center text-vedic-dark hover:text-vedic-maroon transition-colors"
-                title="Login / Register"
+                title="Login"
               >
                 <User className="w-5 h-5" />
                 <span className="text-[10px] font-medium mt-0.5">Login</span>

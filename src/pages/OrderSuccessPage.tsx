@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { CheckCircle2, Sparkles, Package, ArrowLeft, Loader2 } from 'lucide-react';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { CheckCircle2, Sparkles, Package, ArrowLeft, Loader2, XCircle } from 'lucide-react';
 import { describeReturnPath, getReturnPath } from '../lib/returnPath';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { listOrders } from '../lib/ordersApi';
 import { formatMoney, PaymentBadge } from '../components/orders/OrderParts';
 import type { ShopifyOrder } from '../types/orders';
@@ -11,35 +12,49 @@ import type { ShopifyOrder } from '../types/orders';
 const REDIRECT_SECONDS = 20;
 
 /**
- * Two ways in:
- *  • Shopify checkout finished (CheckoutReturnWatcher → state.fromCheckout): shows the REAL order Shopify just created.
- *  • Demo mode (no Shopify configured): the original local confirmation.
+ * Shiprocket checkout sends the shopper back here as /order-success?oid=<order id>&ost=<SUCCESS|FAILED>.
+ *  • SUCCESS → cart is emptied; a logged-in shopper sees the real order (created by the Shiprocket webhook),
+ *    a guest sees the reference and is told to log in with the same mobile number for order history.
+ *  • FAILED  → nothing was charged / placed; the cart is kept and the shopper can retry.
  */
 export const OrderSuccessPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { shopifyAuth, isAuthenticated, authLoading } = useAuth();
+  const [params] = useSearchParams();
+  const { clearCart } = useCart();
+  const oid = params.get('oid') || '';
+  const failed = (params.get('ost') || '').toUpperCase() === 'FAILED';
   const state = (location.state || {}) as { orderId?: string; grandTotal?: number; fromCheckout?: boolean; since?: number; cod?: boolean; orderName?: string };
 
-  const live = Boolean(state.fromCheckout);
+  const live = Boolean(state.fromCheckout) || (Boolean(oid) && !failed);
   const [order, setOrder] = useState<ShopifyOrder | null>(null);
   const [phase, setPhase] = useState<'loading' | 'found' | 'delayed'>(live ? 'loading' : 'found');
   const isCod = Boolean(state.cod) || Boolean(order?.payment.cod);
 
+  // Payment succeeded on Shiprocket → the cart has been paid for.
+  useEffect(() => {
+    if (live) clearCart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
+
   // Direct visits with nothing to show go to My Orders instead of faking a receipt.
   useEffect(() => {
-    if (!live && !state.orderId) navigate(shopifyAuth ? '/account/orders' : '/', { replace: true });
-  }, [live, state.orderId, shopifyAuth, navigate]);
+    if (!live && !failed && !state.orderId) navigate(shopifyAuth ? '/account/orders' : '/', { replace: true });
+  }, [live, failed, state.orderId, shopifyAuth, navigate]);
 
   // Shopify creates the order a moment after payment — look for it (newest order placed since checkout began).
   useEffect(() => {
-    if (!live || authLoading || !isAuthenticated) return;
+    if (!live || authLoading || !isAuthenticated) {
+      if (live && !authLoading) setPhase('found'); // guest: nothing to look up
+      return;
+    }
     let alive = true;
     (async () => {
       for (let attempt = 0; attempt < 8 && alive; attempt++) {
         try {
           const { orders } = await listOrders();
-          const fresh = orders.find((o) => new Date(o.createdAt).getTime() >= (state.since ?? 0) - 5 * 60 * 1000);
+          const fresh = orders.find((o) => new Date(o.createdAt).getTime() >= (state.since ?? Date.now() - 15 * 60 * 1000) - 5 * 60 * 1000);
           if (fresh) {
             if (alive) {
               setOrder(fresh);
@@ -75,9 +90,24 @@ export const OrderSuccessPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [secondsLeft, navigate, returnPath, phase]);
 
+  if (failed) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto">
+          <XCircle className="w-12 h-12" />
+        </div>
+        <h1 className="font-serif font-extrabold text-2xl text-vedic-maroon">Payment was not completed</h1>
+        <p className="text-xs text-vedic-muted">No order was placed and your cart is saved. You can try again any time.</p>
+        <Link to="/checkout" className="inline-block bg-vedic-maroon text-vedic-ivory px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors">
+          Try Again
+        </Link>
+      </div>
+    );
+  }
+
   if (!live && !state.orderId) return null;
 
-  const orderLabel = order?.name ?? state.orderName ?? state.orderId;
+  const orderLabel = order?.name ?? state.orderName ?? state.orderId ?? (oid || undefined);
   const trackTo = order ? `/account/orders/${order.id}` : live ? '/account/orders' : `/track-order?id=${state.orderId}`;
 
   return (
@@ -99,6 +129,12 @@ export const OrderSuccessPage: React.FC = () => {
             : 'Your order has been registered and is being prepared for traditional Prana Pratishtha ritual before dispatch.'}
         </p>
       </div>
+
+      {phase !== 'loading' && !order && live && !isAuthenticated && (
+        <p className="text-xs text-vedic-dark bg-vedic-gold/10 border border-vedic-gold/30 rounded-xl px-4 py-3 max-w-lg mx-auto">
+          Your profile was created with your mobile number. Log in with the same number (OTP) any time to see your order history.
+        </p>
+      )}
 
       {phase !== 'loading' && (
         <div className="bg-white rounded-3xl p-6 border border-vedic-gold/30 shadow-card text-left space-y-4 max-w-lg mx-auto">
@@ -145,7 +181,7 @@ export const OrderSuccessPage: React.FC = () => {
                 )}
               </>
             ) : (
-              <p className="text-vedic-muted">We'll email you a confirmation as soon as it's registered.</p>
+              <p className="text-vedic-muted">We'll send you a confirmation as soon as it's registered.</p>
             )}
           </div>
         </div>

@@ -230,7 +230,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 }}
                 className="flex items-center gap-2 p-2 rounded bg-white/10"
               >
-                <User className="w-4 h-4 text-vedic-gold" /> Login / Register
+                <User className="w-4 h-4 text-vedic-gold" /> Login
               </button>
             )}
             <Link to="/track-order" onClick={onClose} className="flex items-center gap-2 p-2 rounded bg-white/10">

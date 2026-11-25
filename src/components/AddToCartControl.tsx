@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Minus, Plus, ShoppingBag, Lock, Trash2 } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { Product, ProductVariant } from '../types/ecommerce';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 
 export interface AddToCartControlProps {
   product: Product;
@@ -107,7 +106,6 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
   buttonClassName,
 }) => {
   const { addToCart, updateQuantity, removeFromCart, getCartLine } = useCart();
-  const { isAuthenticated, openAuthModal } = useAuth();
   const [isSelecting, setIsSelecting] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
@@ -126,11 +124,6 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
 
   const openSelector = (e: React.MouseEvent) => {
     swallow(e);
-    // Not signed in — show the login/register popup instead of the quantity picker.
-    if (!isAuthenticated) {
-      openAuthModal('Please sign in or create an account to add items to your cart.');
-      return;
-    }
     if (beforeAdd && !beforeAdd()) return;
     if (fixedQuantity !== undefined) {
       addToCart(product, fixedQuantity, selectedVariant, selectedSize);
@@ -269,21 +262,16 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
     <button
       onClick={openSelector}
       disabled={disabled}
-      title={disabled ? 'Out of Stock' : !isAuthenticated ? 'Sign in to Add to Cart' : 'Add to Cart'}
+      title={disabled ? 'Out of Stock' : 'Add to Cart'}
       className={twMerge(
         'flex items-center gap-1 p-2 rounded-xl text-xs font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed',
         size === 'cta' && 'justify-center',
-        !isAuthenticated && !disabled && 'opacity-70',
         theme.idle,
         buttonClassName,
         className
       )}
     >
-      {!isAuthenticated && !disabled ? (
-        <Lock className="w-3.5 h-3.5 shrink-0" />
-      ) : (
-        <ShoppingBag className="w-4 h-4 shrink-0" />
-      )}
+      <ShoppingBag className="w-4 h-4 shrink-0" />
       <span className={size === 'compact' ? 'hidden sm:inline' : undefined}>{idleText}</span>
     </button>
   );

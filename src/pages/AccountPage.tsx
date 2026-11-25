@@ -54,13 +54,13 @@ export const AccountPage: React.FC = () => {
         </div>
         <h2 className="font-serif font-bold text-xl text-vedic-maroon">Sign In to View Your Account</h2>
         <p className="text-xs text-vedic-muted">
-          Create an account or sign in to manage your profile, track orders and save delivery addresses.
+          Log in with your mobile number to manage your profile, track orders and save delivery addresses.
         </p>
         <button
           onClick={() => openAuthModal()}
           className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
         >
-          Sign In / Register
+          Log In
         </button>
       </div>
     );

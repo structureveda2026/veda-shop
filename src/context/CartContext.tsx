@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product, CartItem, ProductVariant } from '../types/ecommerce';
-import { useAuth } from './AuthContext';
 import {
   ShopifyCartSnapshot,
   ShopifyError,
@@ -10,27 +9,11 @@ import {
   isShopifyEnabled,
   removeCartLines,
   resolveMerchandiseId,
-  updateCartBuyer,
-  updateCartDiscountCodes,
   updateCartLines,
-  CartBuyerInput,
 } from '../lib/shopify';
-import { hasPendingCheckout, markCheckoutStarted } from '../lib/checkoutSession';
 
-export interface UnavailableLine {
-  productId: string;
-  selectedSize?: string;
-  title: string;
-}
-
-export type BeginCheckoutResult =
-  | { ok: true; url: string }
-  | {
-      ok: false;
-      code: 'not_configured' | 'unavailable' | 'sync_failed' | 'coupon' | 'error';
-      message: string;
-      unavailable?: UnavailableLine[];
-    };
+// Checkout itself is Shiprocket's (src/lib/shiprocket.ts, opened from CheckoutPage) — not part of the cart.
+export type { UnavailableLine } from '../lib/shiprocket';
 
 interface CartContextType {
   cart: CartItem[];
@@ -58,13 +41,6 @@ interface CartContextType {
    *  (CartAddedToast.tsx) instead of force-opening the cart drawer on every add. */
   justAdded: { product: Product; quantity: number } | null;
   dismissJustAdded: () => void;
-  /** Shopify-hosted checkout for the synced cart — null until Shopify is enabled and the cart has synced. */
-  checkoutUrl: string | null;
-  /**
-   * Hands the cart to Shopify checkout (payment + order creation happen there). Syncs the cart, checks every
-   * line is really buyable on Shopify, passes the buyer / address / coupon, then returns Shopify's checkout URL.
-   */
-  beginCheckout: (buyer: Omit<CartBuyerInput, 'customerAccessToken'>, options?: { acceptCouponIssue?: boolean }) => Promise<BeginCheckoutResult>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -86,7 +62,6 @@ const readStoredShopifyCartId = (): string | null => {
 };
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated, openAuthModal, getAccessToken } = useAuth();
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem('vedic_cart');
@@ -120,7 +95,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // time — so rapid +/- taps collapse into a single request instead of racing each other.
   // Fully inert unless Shopify is configured (see src/lib/shopify.ts).
   // -------------------------------------------------------------------------
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const cartRef = useRef<CartItem[]>(cart);
   cartRef.current = cart;
   const shopifyCartIdRef = useRef<string | null>(readStoredShopifyCartId());
@@ -135,7 +109,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     remoteLinesRef.current = new Map(
       snapshot.lines.map((l) => [l.variantId, { lineId: l.id, quantity: l.quantity }])
     );
-    setCheckoutUrl(snapshot.checkoutUrl);
     try {
       localStorage.setItem(SHOPIFY_CART_ID_KEY, snapshot.id);
     } catch {
@@ -146,7 +119,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetRemoteCart = () => {
     shopifyCartIdRef.current = null;
     remoteLinesRef.current = new Map();
-    setCheckoutUrl(null);
     try {
       localStorage.removeItem(SHOPIFY_CART_ID_KEY);
     } catch {
@@ -235,9 +207,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const runShopifySync = async () => {
     if (!isShopifyEnabled()) return;
-    // Visitor is out at Shopify checkout (or just back): CheckoutReturnWatcher decides what happened to the Shopify
-    // cart first — syncing now would re-create the cart of an order that was just placed.
-    if (hasPendingCheckout()) return;
     if (syncRunningRef.current) {
       syncQueuedRef.current = true; // picked up as soon as the running sync finishes
       return;
@@ -280,73 +249,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const beginCheckout: CartContextType['beginCheckout'] = async (buyer, options) => {
-    if (!isShopifyEnabled()) {
-      return { ok: false, code: 'not_configured', message: 'Online payment is not enabled for this store yet.' };
-    }
-    try {
-      // 1) Make Shopify's cart match the local one right now (no waiting for the debounce).
-      if (syncTimerRef.current) {
-        clearTimeout(syncTimerRef.current);
-        syncTimerRef.current = null;
-      }
-      await runShopifySync();
-      for (let i = 0; i < 100 && syncRunningRef.current; i++) await new Promise((r) => setTimeout(r, 100));
-
-      // 2) Every line must be a real, in-stock Shopify line in the requested quantity.
-      const wanted = new Map<string, number>();
-      const lineVariant = new Map<string, string | null>();
-      for (const item of cartRef.current) {
-        const variantId = await resolveMerchandiseId(item);
-        lineVariant.set(lineKey(item), variantId);
-        if (variantId) wanted.set(variantId, (wanted.get(variantId) ?? 0) + item.quantity);
-      }
-      const unavailable: UnavailableLine[] = [];
-      for (const item of cartRef.current) {
-        const variantId = lineVariant.get(lineKey(item));
-        const held = variantId ? remoteLinesRef.current.get(variantId)?.quantity ?? 0 : 0;
-        if (!variantId || held < (wanted.get(variantId) ?? 0)) {
-          unavailable.push({ productId: item.product.id, selectedSize: item.selectedSize, title: item.product.title });
-        }
-      }
-      if (unavailable.length) {
-        return {
-          ok: false,
-          code: 'unavailable',
-          message: 'Some items are sold out or not available for online purchase in the quantity you chose.',
-          unavailable,
-        };
-      }
-      const cartId = shopifyCartIdRef.current;
-      if (!cartId) {
-        return { ok: false, code: 'sync_failed', message: 'We could not reach the store to prepare your order. Please try again.' };
-      }
-
-      // 3) Buyer, address and coupon — Shopify validates all of it.
-      applyRemoteCart(await updateCartBuyer(cartId, { ...buyer, customerAccessToken: await getAccessToken() }));
-      const snapshot = await updateCartDiscountCodes(cartId, appliedCoupon ? [appliedCoupon] : []);
-      applyRemoteCart(snapshot);
-      const rejected = snapshot.discountCodes.find((d) => !d.applicable);
-      if (rejected && !options?.acceptCouponIssue) {
-        return {
-          ok: false,
-          code: 'coupon',
-          message: `The coupon ${rejected.code} isn't active on the store, so it won't reduce your total at payment.`,
-        };
-      }
-
-      markCheckoutStarted(cartId);
-      return { ok: true, url: snapshot.checkoutUrl };
-    } catch (err) {
-      console.warn('[Shopify] beginCheckout failed', err);
-      return {
-        ok: false,
-        code: 'error',
-        message: err instanceof ShopifyError && err.kind === 'user' ? err.message : 'Something went wrong while preparing your payment. Please try again.',
-      };
-    }
-  };
-
   const dismissJustAdded = () => {
     if (justAddedTimerRef.current) {
       clearTimeout(justAddedTimerRef.current);
@@ -356,11 +258,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addToCart = (product: Product, quantity = 1, selectedVariant?: ProductVariant, selectedSize?: string) => {
-    // Cart is a signed-in feature — anyone not logged in gets the login/register popup instead.
-    if (!isAuthenticated) {
-      openAuthModal('Please sign in or create an account to add items to your cart.');
-      return;
-    }
     setCart((prev) => {
       const existingIndex = prev.findIndex(
         (item) => item.product.id === product.id && item.selectedSize === selectedSize
@@ -474,8 +371,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         grandTotal,
         justAdded,
         dismissJustAdded,
-        checkoutUrl,
-        beginCheckout,
       }}
     >
       {children}

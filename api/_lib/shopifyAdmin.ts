@@ -1,13 +1,13 @@
-import { ApiError, ApiRequest, siteOrigin, sleep } from './http.js';
+import { ApiError, ApiRequest, sleep } from './http.js';
+import { readSession } from './session.js';
 
 /**
  * Server-only Shopify access.
  *
  *  • Admin API  — reads orders / returns / refunds and performs cancel + return requests.
  *    Needs a token with: read_orders, write_orders, read_returns, write_returns, read_products,
- *    read_customers, read_fulfillments (+ read_all_orders to see orders older than 60 days).
- *  • Customer Account API — only used to prove WHO the caller is (the buyer's own access token
- *    is checked against Shopify on every request; the Admin token is never reachable from the browser).
+ *    read_customers, write_customers, write_draft_orders, read_fulfillments (+ read_all_orders to see orders older than 60 days).
+ *  • Who the caller is comes from our own signed session (api/_lib/session.ts), created after a mobile OTP.
  *
  * Env (set in Vercel → Project → Settings → Environment Variables, NOT prefixed with VITE_):
  *   SHOPIFY_STORE_DOMAIN          your-store.myshopify.com
@@ -115,122 +115,71 @@ export class ShopifyGraphQLError extends ApiError {
 }
 
 // ---------------------------------------------------------------------------
-// Customer Account API — identity only
+// Caller identity (mobile-OTP session) + phone → Shopify lookups
 // ---------------------------------------------------------------------------
-
-interface Discovery {
-  graphql_api?: string;
-}
-
-const DISCOVERY_TTL = 60 * 60 * 1000;
-let customerApi: { url: string; at: number } | null = null;
-
-async function customerApiUrl(): Promise<string> {
-  if (customerApi && Date.now() - customerApi.at < DISCOVERY_TTL) return customerApi.url;
-  const res = await fetch(`https://${shopDomain()}/.well-known/customer-account-api`);
-  if (!res.ok) throw new ApiError(503, 'customer_accounts', 'Customer accounts are not enabled on this store.');
-  const json = (await res.json()) as Discovery;
-  if (!json.graphql_api) throw new ApiError(503, 'customer_accounts', 'Customer accounts are not enabled on this store.');
-  customerApi = { url: json.graphql_api, at: Date.now() };
-  return json.graphql_api;
-}
-
-export async function customerAccountQuery<T>(accessToken: string, query: string, origin: string): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(await customerApiUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        // Raw token — the Customer Account API does not take a "Bearer " prefix.
-        Authorization: accessToken,
-        Origin: origin,
-      },
-      body: JSON.stringify({ query }),
-    });
-  } catch (e) {
-    if (e instanceof ApiError) throw e;
-    throw new ApiError(502, 'shopify_unreachable', 'Could not reach the store. Please try again.');
-  }
-  if (res.status === 401 || res.status === 403) {
-    throw new ApiError(401, 'unauthorized', 'Your session has expired. Please sign in again.');
-  }
-  if (!res.ok) throw new ApiError(502, 'shopify_error', 'The store is having trouble right now. Please try again.');
-  const json = (await res.json()) as GraphQLResult<T>;
-  if (json.errors?.length) {
-    console.error('[shopify] Customer Account API errors', JSON.stringify(json.errors));
-    throw new ApiError(502, 'shopify_error', 'The store is having trouble right now. Please try again.');
-  }
-  return json.data as T;
-}
 
 export interface VerifiedCustomer {
-  /** gid://shopify/Customer/… */
+  /** gid://shopify/Customer/… if a Shopify customer exists for this mobile number, else `phone:<10 digits>` */
   id: string;
+  /** numeric Shopify customer id, or '' when there is none yet */
   numericId: string;
+  /** may be '' — Shiprocket orders don't always carry an email */
   email: string;
+  /** 10-digit mobile number */
+  phone: string;
 }
 
-export interface CustomerProfileData {
-  customer: {
-    id: string;
-    firstName?: string | null;
-    lastName?: string | null;
-    emailAddress?: { emailAddress?: string | null } | null;
-    phoneNumber?: { phoneNumber?: string | null } | null;
-  } | null;
-}
-
-export const PROFILE_QUERY = `{ customer { id firstName lastName emailAddress { emailAddress } phoneNumber { phoneNumber } } }`;
-
-const verified = new Map<string, { customer: VerifiedCustomer; expires: number }>();
-
-export const bearerToken = (req: ApiRequest): string => {
-  const h = req.headers['authorization'];
-  const value = Array.isArray(h) ? h[0] : h;
-  const m = value?.match(/^Bearer\s+(.+)$/i);
-  if (!m) throw new ApiError(401, 'unauthorized', 'Please sign in to continue.');
-  return m[1].trim();
-};
-
-/** Proves the caller's identity with Shopify itself. Short-lived in-memory cache keeps page loads to one round-trip. */
+/** Proves the caller's identity from the signed login session (no network call). */
 export async function verifyCustomer(req: ApiRequest): Promise<VerifiedCustomer> {
-  const token = bearerToken(req);
-  const hit = verified.get(token);
-  if (hit && hit.expires > Date.now()) return hit.customer;
-
-  const data = await customerAccountQuery<CustomerProfileData>(token, PROFILE_QUERY, siteOrigin(req));
-  const c = data.customer;
-  const email = c?.emailAddress?.emailAddress;
-  if (!c?.id || !email) throw new ApiError(401, 'unauthorized', 'Your session has expired. Please sign in again.');
-
-  const customer: VerifiedCustomer = { id: c.id, numericId: c.id.split('/').pop() as string, email: email.toLowerCase() };
-  if (verified.size > 500) verified.clear();
-  verified.set(token, { customer, expires: Date.now() + 60_000 });
-  return customer;
+  const s = readSession(req);
+  return {
+    id: s.cid || `phone:${s.phone}`,
+    numericId: s.cid ? s.cid.split('/').pop() || '' : '',
+    email: (s.email || '').toLowerCase(),
+    phone: s.phone,
+  };
 }
 
-// ---------------------------------------------------------------------------
-// OAuth discovery (used by api/auth.ts)
-// ---------------------------------------------------------------------------
+/** Tag every Shiprocket order carries so a customer's orders can be found by mobile number alone. */
+export const phoneTag = (phone10: string): string => `sr-phone-${phone10}`;
 
-export interface OpenIdConfig {
-  authorization_endpoint: string;
-  token_endpoint: string;
-  end_session_endpoint?: string;
+export interface ShopperLookup {
+  customerId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
 }
 
-let openId: { cfg: OpenIdConfig; at: number } | null = null;
-
-export async function openIdConfig(): Promise<OpenIdConfig> {
-  if (openId && Date.now() - openId.at < DISCOVERY_TTL) return openId.cfg;
-  const res = await fetch(`https://${shopDomain()}/.well-known/openid-configuration`);
-  if (!res.ok) throw new ApiError(503, 'customer_accounts', 'Customer accounts are not enabled on this store.');
-  const cfg = (await res.json()) as OpenIdConfig;
-  if (!cfg.authorization_endpoint || !cfg.token_endpoint) {
-    throw new ApiError(503, 'customer_accounts', 'Customer accounts are not enabled on this store.');
-  }
-  openId = { cfg, at: Date.now() };
-  return cfg;
+/**
+ * Has this mobile number ordered through Shiprocket checkout? (= is it a registered account)
+ * A match is either a Shopify customer with that phone or at least one order tagged with the phone.
+ */
+export async function lookupShopper(phone10: string): Promise<ShopperLookup | null> {
+  const data = await adminGraphQL<{
+    customers: { nodes: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null }[] };
+    orders: {
+      nodes: {
+        email?: string | null;
+        customer?: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null } | null;
+        shippingAddress?: { firstName?: string | null; lastName?: string | null } | null;
+      }[];
+    };
+  }>(
+    `query Shopper($c: String!, $o: String!) {
+       customers(first: 1, query: $c) { nodes { id firstName lastName email } }
+       orders(first: 1, sortKey: CREATED_AT, reverse: true, query: $o) {
+         nodes { email customer { id firstName lastName email } shippingAddress { firstName lastName } }
+       }
+     }`,
+    { c: `phone:+91${phone10}`, o: `tag:${phoneTag(phone10)}` }
+  );
+  const customer = data.customers.nodes[0] ?? data.orders.nodes[0]?.customer ?? null;
+  const order = data.orders.nodes[0] ?? null;
+  if (!customer && !order) return null;
+  return {
+    customerId: customer?.id ?? '',
+    email: (customer?.email || order?.email || '').toLowerCase(),
+    firstName: customer?.firstName || order?.shippingAddress?.firstName || '',
+    lastName: customer?.lastName || order?.shippingAddress?.lastName || '',
+  };
 }

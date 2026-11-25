@@ -1,12 +1,12 @@
 import { ApiError, ApiRequest, ApiResponse, bodyObject, noStore, queryParam, sendError, sleep } from './_lib/http.js';
-import { adminConfigured, adminGraphQL, ShopifyGraphQLError, verifyCustomer, VerifiedCustomer } from './_lib/shopifyAdmin.js';
+import { adminConfigured, adminGraphQL, phoneTag, ShopifyGraphQLError, verifyCustomer, VerifiedCustomer } from './_lib/shopifyAdmin.js';
 import { mapOrder, MapOptions, RawOrder, returnAllocation } from './_lib/orderMapper.js';
 import type { OrdersPage, ShopifyOrder } from '../src/types/orders';
 
 /**
  * One serverless function for the whole post-purchase lifecycle. Shopify is the source of truth —
  * nothing is stored here. Every request:
- *   1. proves the caller's identity against Shopify (their own customer-account access token),
+ *   1. proves the caller's identity (our signed mobile-OTP session — api/auth.ts),
  *   2. loads the order from the Shopify Admin API and checks it belongs to that customer,
  *   3. validates eligibility from Shopify's own state, then performs the action through Shopify.
  *
@@ -115,8 +115,12 @@ const orderGid = (id: string): string => {
   return `gid://shopify/Order/${id}`;
 };
 
+// An order is the caller's if it belongs to their Shopify customer, carries their mobile-number tag (set for every
+// Shiprocket order), or has their email. An empty email must never match (many orders have none).
 const owns = (raw: RawOrder, customer: VerifiedCustomer): boolean =>
-  raw.customer?.id === customer.id || (raw.email ?? '').toLowerCase() === customer.email;
+  raw.customer?.id === customer.id ||
+  (raw.tags ?? []).includes(phoneTag(customer.phone)) ||
+  (customer.email !== '' && (raw.email ?? '').toLowerCase() === customer.email);
 
 async function loadOrder(id: string, customer: VerifiedCustomer): Promise<RawOrder> {
   const data = await adminGraphQL<{ order: RawOrder | null }>(
@@ -130,7 +134,13 @@ async function loadOrder(id: string, customer: VerifiedCustomer): Promise<RawOrd
 
 async function listOrders(customer: VerifiedCustomer, after: string): Promise<OrdersPage> {
   const email = customer.email.replace(/"/g, '');
-  const query = `customer_id:${customer.numericId} OR email:"${email}"`;
+  const query = [
+    `tag:${phoneTag(customer.phone)}`,
+    customer.numericId && `customer_id:${customer.numericId}`,
+    email && `email:"${email}"`,
+  ]
+    .filter(Boolean)
+    .join(' OR ');
   const data = await adminGraphQL<{
     orders: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: RawOrder[] };
   }>(

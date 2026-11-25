@@ -84,7 +84,7 @@ export const TrackOrderPage: React.FC = () => {
           <User className="w-7 h-7 text-vedic-gold mx-auto" />
           <p className="text-xs text-vedic-muted">Sign in to the account you ordered with to track this order.</p>
           <button onClick={() => openAuthModal('Sign in to track your order.')} className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold">
-            Sign In / Register
+            Log In
           </button>
         </div>
       )}
