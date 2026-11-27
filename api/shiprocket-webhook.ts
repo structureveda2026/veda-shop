@@ -238,7 +238,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     if (!srConfigured()) throw new ApiError(503, 'not_configured', 'Not configured.');
 
     const raw = await rawBody(req);
-    if (!signatureOk(raw, req)) throw new ApiError(401, 'bad_signature', 'Invalid signature.');
+    const authed = signatureOk(raw, req);
+    console.log('[shiprocket-webhook] received', JSON.stringify({
+      authed,
+      hasHmacHeader: Boolean(header(req, 'x-api-hmac-sha256')),
+      hasTokenHeader: Boolean(header(req, 'x-webhook-token')),
+      createOrders: (process.env.SHIPROCKET_CREATE_SHOPIFY_ORDER ?? 'true').toLowerCase() !== 'false',
+      adminConfigured: adminConfigured(),
+      bodyKeys: (() => { try { return Object.keys(JSON.parse(raw) as object).slice(0, 15); } catch { return 'not-json'; } })(),
+    }));
+    if (!authed) throw new ApiError(401, 'bad_signature', 'Invalid signature.');
 
     let body: Json = {};
     try {
@@ -255,6 +264,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const details = normalise(orderId, await srPost(SR_PATHS.orderDetails(), { order_id: orderId, timestamp: new Date().toISOString() }));
+    console.log('[shiprocket-webhook] order details', JSON.stringify({ ok: details.ok, lines: details.lines.length, hasPhone: /^[6-9]\d{9}$/.test(details.phone), cod: details.cod, total: details.total }));
     if (!details.ok) {
       res.status(200).json({ ok: true, skipped: 'order not successful' });
       return;
