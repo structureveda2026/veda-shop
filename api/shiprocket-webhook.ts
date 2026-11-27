@@ -29,13 +29,23 @@ async function rawBody(req: ApiRequest): Promise<string> {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+const sameText = (x: string, y: string): boolean => {
+  const a = Buffer.from(x);
+  const b = Buffer.from(y);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
+/**
+ * The call is accepted when EITHER Shiprocket's HMAC signature header is valid, OR the request carries the shared
+ * token we set in the Shiprocket webhook "Headers" box (header `x-webhook-token`, value = WEBHOOK_TOKEN env var).
+ * Either way the body is never trusted for order contents: the order is re-read from Shiprocket with a signed call.
+ */
 function signatureOk(raw: string, req: ApiRequest): boolean {
   const given = header(req, 'x-api-hmac-sha256');
-  if (!given) return false;
-  const expected = hmacBase64(raw);
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (given && sameText(given, hmacBase64(raw))) return true;
+  const token = process.env.WEBHOOK_TOKEN || '';
+  const sent = header(req, 'x-webhook-token');
+  return token.length >= 16 && Boolean(sent) && sameText(sent as string, token);
 }
 
 const asArray = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
