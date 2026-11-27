@@ -308,14 +308,13 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* Main Product Hero Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left Column: Image Gallery (6 Cols) — on desktop it stretches to the height of the info card
-            beside it, so there's no empty space left under the picture. */}
-        <div className="lg:col-span-6 space-y-4 lg:self-stretch lg:flex lg:flex-col">
+        {/* Left Column: Image Gallery (6 Cols) — the card keeps the picture's own square size (it no longer
+            stretches down to the height of the info card beside it). */}
+        <div className="lg:col-span-6 space-y-4">
           {/* Thumbnails (left, vertical) + main image/video. Images & videos come from the product's
               Shopify media when Shopify is enabled; each one can be opened in full view. */}
           <ProductGallery
             key={product.id}
-            className="lg:flex-1 lg:min-h-0"
             title={product.title}
             handle={product.slug}
             images={product.images}
