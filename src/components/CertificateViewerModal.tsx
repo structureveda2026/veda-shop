@@ -35,15 +35,15 @@ export const CertificateViewerModal: React.FC<CertificateViewerModalProps> = ({
       <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-vedic-gold/40 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="bg-vedic-brown text-vedic-ivory p-4 flex items-center justify-between border-b border-vedic-gold/30">
+        <div className="bg-vedic-gold text-vedic-dark p-4 flex items-center justify-between border-b border-vedic-gold/30">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-vedic-gold" />
+            <ShieldCheck className="w-5 h-5 text-vedic-maroon" />
             <div>
-              <h3 className="font-serif font-bold text-base text-vedic-goldLight">Official Gemstone Lab Certificate</h3>
-              <p className="text-[10px] text-vedic-gold/80">Government Authorized Laboratory Verification</p>
+              <h3 className="font-serif font-bold text-base text-vedic-dark">Official Gemstone Lab Certificate</h3>
+              <p className="text-[10px] text-vedic-maroon/80">Government Authorized Laboratory Verification</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-vedic-maroonDark rounded-full text-vedic-gold">
+          <button onClick={onClose} className="p-1 hover:bg-vedic-maroonDark rounded-full text-vedic-maroon">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -60,7 +60,7 @@ export const CertificateViewerModal: React.FC<CertificateViewerModalProps> = ({
 
           {/* Certificate Data Sheet Table */}
           <div className="bg-vedic-ivory rounded-2xl p-4 border border-vedic-gold/20 space-y-2 text-xs">
-            <h4 className="font-serif font-bold text-sm text-vedic-brown border-b border-vedic-gold/20 pb-1">
+            <h4 className="font-serif font-bold text-sm text-vedic-goldDeep border-b border-vedic-gold/20 pb-1">
               Report Data Breakdown
             </h4>
 

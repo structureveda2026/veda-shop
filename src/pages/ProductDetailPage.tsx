@@ -343,7 +343,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-vedic-gold shrink-0" />
                 <div>
-                  <h4 className="font-serif font-bold text-xs text-vedic-brown">Government Approved Lab Report</h4>
+                  <h4 className="font-serif font-bold text-xs text-vedic-goldDeep">Government Approved Lab Report</h4>
                   <p className="text-[10px] text-vedic-muted">Species, Carat Weight & Treatment Verified</p>
                 </div>
               </div>
@@ -416,7 +416,7 @@ export const ProductDetailPage: React.FC = () => {
           {isPujaKit && (
             <div className="flex flex-wrap gap-2 pt-1">
               {[kitMeta?.deity, kitMeta?.serves, product.weight && `Net ${product.weight}`, 'Vidhi Guide Included'].filter(Boolean).map((chip) => (
-                <span key={chip as string} className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+                <span key={chip as string} className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                   {chip}
                 </span>
               ))}
@@ -430,7 +430,7 @@ export const ProductDetailPage: React.FC = () => {
           {isYantra && (
             <div className="flex flex-wrap gap-2 pt-1">
               {[yantraMeta?.deity, getMaterialName(yantraMeta?.material ?? '', product.material ?? ''), yantraMeta?.size || product.dimensions].filter(Boolean).map((chip) => (
-                <span key={chip as string} className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+                <span key={chip as string} className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                   {chip}
                 </span>
               ))}
@@ -443,16 +443,16 @@ export const ProductDetailPage: React.FC = () => {
           {/* Stone attribute chips — gemstones only; Rudraksha has its options under the buy buttons instead. */}
           {!isRudraksha && !isPujaKit && !isYantra && (
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                 Natural Mined
               </span>
-              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                 {product.origin || 'Ceylon (Sri Lanka)'}
               </span>
-              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                 {product.carat || 2.25} Carat
               </span>
-              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+              <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
                 {product.shape || 'Oval Cut'}
               </span>
               <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-xs font-bold">
@@ -477,7 +477,7 @@ export const ProductDetailPage: React.FC = () => {
                   onClick={() => setGemOption(opt)}
                   className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all ${
                     gemOption === opt
-                      ? 'bg-vedic-brown text-vedic-goldLight border-vedic-brown shadow-md'
+                      ? 'bg-vedic-gold text-vedic-dark border-vedic-gold shadow-md'
                       : 'bg-vedic-ivory text-vedic-dark border-vedic-gold/30 hover:border-vedic-gold'
                   }`}
                 >
@@ -639,21 +639,21 @@ export const ProductDetailPage: React.FC = () => {
             <p>{product.description}</p>
             {isYantra ? (
               <>
-                <h4 className="font-serif font-bold text-base text-vedic-brown pt-2">Traditional Association</h4>
+                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Association</h4>
                 <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
                   "A yantra is a sacred geometric form, traditionally worshipped with its own mantra in the home or workplace. Devotees associate each yantra with the intentions of the deity it is dedicated to. It is a devotional object — not a medical, legal or financial remedy."
                 </p>
               </>
             ) : isPujaKit ? (
               <>
-                <h4 className="font-serif font-bold text-base text-vedic-brown pt-2">Why a complete kit</h4>
+                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Why a complete kit</h4>
                 <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
                   "Puja is traditionally performed with sincerity and the right samagri at hand. This kit brings the dry samagri together with a simple vidhi guide, so nothing is missed on the day."
                 </p>
               </>
             ) : (
               <>
-                <h4 className="font-serif font-bold text-base text-vedic-brown pt-2">Traditional Vedic Association</h4>
+                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Vedic Association</h4>
                 <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
                   "In Vedic astrological tradition, this gemstone is traditionally associated with balancing planetary frequencies and inviting divine grace."
                 </p>
@@ -689,7 +689,7 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
                 {kitContents.length > 0 && (
                   <div className="space-y-2">
-                    <h4 className="font-serif font-bold text-base text-vedic-brown">Complete samagri list</h4>
+                    <h4 className="font-serif font-bold text-base text-vedic-goldDeep">Complete samagri list</h4>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-xs md:text-sm text-vedic-charcoal">
                       {kitContents.map((item) => (
                         <li key={item} className="flex items-start gap-2">

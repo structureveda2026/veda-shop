@@ -489,7 +489,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
               <div className="flex items-center gap-2 min-w-0">
                 <FileText className="w-5 h-5 text-vedic-gold shrink-0" />
                 <div className="min-w-0">
-                  <h4 className="font-serif font-bold text-xs text-vedic-brown">Government Approved Lab Report</h4>
+                  <h4 className="font-serif font-bold text-xs text-vedic-goldDeep">Government Approved Lab Report</h4>
                   <p className="text-[10px] text-vedic-muted">Species, Carat Weight & Treatment Verified</p>
                 </div>
               </div>
@@ -657,7 +657,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                       onClick={() => handleSelectFitting(opt.key)}
                       className={`flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-xl border text-center transition-all ${
                         fitting === opt.key
-                          ? 'bg-vedic-brown text-vedic-goldLight border-vedic-brown shadow-md'
+                          ? 'bg-vedic-gold text-vedic-dark border-vedic-gold shadow-md'
                           : 'bg-vedic-ivory text-vedic-dark border-vedic-gold/30 hover:border-vedic-gold'
                       }`}
                     >
@@ -680,7 +680,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditingFitting(true)}
-                      className="text-vedic-maroon font-bold underline underline-offset-2 hover:text-vedic-brown"
+                      className="text-vedic-maroon font-bold underline underline-offset-2 hover:text-vedic-goldDeep"
                     >
                       here
                     </button>{' '}
@@ -845,13 +845,13 @@ export const GemstoneListingDetailPage: React.FC = () => {
         {/* Gemological Specification Chips + Description */}
         <div className="bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card space-y-5 mb-12">
           <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
               Natural Mined
             </span>
-            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
               {gem.origin}
             </span>
-            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-brown">
+            <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
               {gem.hardness} Hardness
             </span>
             <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-full text-xs font-bold">

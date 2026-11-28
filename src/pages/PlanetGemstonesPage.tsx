@@ -71,7 +71,7 @@ export const PlanetGemstonesPage: React.FC = () => {
         />
       </div>
 
-      <section className="relative bg-vedic-brown text-vedic-ivory py-20 overflow-hidden">
+      <section className="relative bg-vedic-gold text-vedic-dark py-20 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={planet.bannerImage}
@@ -79,22 +79,22 @@ export const PlanetGemstonesPage: React.FC = () => {
             className="w-full h-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-vedic-brown/80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-vedic-brown via-transparent to-vedic-brown/40" />
+          <div className="absolute inset-0 bg-vedic-gold/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-vedic-gold via-transparent to-vedic-gold/40" />
         </div>
 
         <div className="relative max-w-4xl mx-auto px-4 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-vedic-gold/15 text-vedic-gold flex items-center justify-center text-3xl mx-auto border border-vedic-gold/40 shadow-xl backdrop-blur-sm">
+          <div className="w-16 h-16 rounded-full bg-vedic-gold/15 text-vedic-maroon flex items-center justify-center text-3xl mx-auto border border-vedic-gold/40 shadow-xl backdrop-blur-sm">
             {planet.symbol}
           </div>
-          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-maroon border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <Sparkles className="w-3.5 h-3.5" />
             {isRudraksha ? 'Planetary Rudraksha Architecture' : 'Planetary Gemstone Architecture'}
           </span>
-          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-goldLight">
+          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-dark">
             {isRudraksha ? 'Rudraksha Associated with' : 'Gemstones Associated with'} {planet.planetName}
           </h1>
-          <p className="text-xs md:text-sm text-gray-200 font-light max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs md:text-sm text-vedic-charcoal font-light max-w-xl mx-auto leading-relaxed">
             {planet.description}
           </p>
         </div>
@@ -122,7 +122,7 @@ export const PlanetGemstonesPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="p-4 bg-vedic-ivory rounded-2xl border border-vedic-gold/20 space-y-1">
                 <span className="text-[10px] font-bold text-vedic-goldDark uppercase">Primary Prescribed Gemstone</span>
-                <h3 className="font-serif font-bold text-base text-vedic-brown">{planet.primaryGemstone}</h3>
+                <h3 className="font-serif font-bold text-base text-vedic-goldDeep">{planet.primaryGemstone}</h3>
                 <Link
                   to={`/gemstones/${planet.primaryGemstoneSlug}`}
                   className="text-xs font-bold text-vedic-maroon hover:underline block pt-1"
@@ -162,15 +162,15 @@ export const PlanetGemstonesPage: React.FC = () => {
       </section>
 
       <section className="max-w-7xl mx-auto px-4">
-        <div className="bg-vedic-brown text-vedic-ivory rounded-3xl p-8 md:p-12 border border-vedic-gold/40 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="bg-vedic-gold text-vedic-dark rounded-3xl p-8 md:p-12 border border-vedic-gold/40 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl text-center md:text-left">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-gold uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-maroon uppercase tracking-widest">
               <ShieldCheck className="w-4 h-4" /> Check with Your Birth Chart
             </span>
-            <h3 className="font-serif font-extrabold text-2xl md:text-4xl text-vedic-goldLight">
+            <h3 className="font-serif font-extrabold text-2xl md:text-4xl text-vedic-dark">
               Get Personalized Astrological Validation
             </h3>
-            <p className="text-xs md:text-sm text-gray-300 font-light leading-relaxed">
+            <p className="text-xs md:text-sm text-vedic-charcoal font-light leading-relaxed">
               {planet.planetName} remedies work best when confirmed against your own birth chart.
               Consult a Vedic astrologer before wearing planetary {isRudraksha ? 'Rudraksha' : 'gemstones'}.
             </p>
@@ -179,7 +179,7 @@ export const PlanetGemstonesPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               to={`/contact?subject=Planetary%20${isRudraksha ? 'Rudraksha' : 'Gemstone'}%20Consultation`}
-              className="bg-gold-gradient text-vedic-dark font-serif font-bold text-xs px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2"
+              className="bg-vedic-dark text-vedic-goldLight font-serif font-bold text-xs px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4" /> CONSULT AN ASTROLOGER
             </Link>

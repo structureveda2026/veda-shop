@@ -69,24 +69,24 @@ export const FindMyProductModal: React.FC<FindMyProductModalProps> = ({ isOpen, 
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-vedic-gold/40 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="bg-vedic-brown text-vedic-ivory p-5 flex items-center justify-between border-b border-vedic-gold/30">
+        <div className="bg-vedic-gold text-vedic-dark p-5 flex items-center justify-between border-b border-vedic-gold/30">
           <div className="flex items-center gap-2">
-            <Compass className="w-6 h-6 text-vedic-gold animate-spin-slow" />
+            <Compass className="w-6 h-6 text-vedic-maroon animate-spin-slow" />
             <div>
-              <h3 className="font-serif font-bold text-lg text-vedic-goldLight">Find Your Sacred Product</h3>
-              <p className="text-[11px] text-vedic-gold/80">Vedic Recommendation Engine • Kashi Heritage</p>
+              <h3 className="font-serif font-bold text-lg text-vedic-dark">Find Your Sacred Product</h3>
+              <p className="text-[11px] text-vedic-maroon/80">Vedic Recommendation Engine • Kashi Heritage</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-vedic-maroonDark rounded-full text-vedic-gold transition-colors"
+            className="p-1.5 hover:bg-vedic-maroonDark rounded-full text-vedic-maroon transition-colors"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Progress Bar */}
-        <div className="bg-vedic-beige/60 px-6 py-2 border-b border-vedic-gold/20 flex items-center justify-between text-xs font-semibold text-vedic-brown">
+        <div className="bg-vedic-beige/60 px-6 py-2 border-b border-vedic-gold/20 flex items-center justify-between text-xs font-semibold text-vedic-goldDeep">
           <span>Step {step} of 4</span>
           <div className="flex gap-1.5">
             {[1, 2, 3, 4].map((s) => (

@@ -15,15 +15,15 @@ export const CustomJewelleryPage: React.FC = () => {
         <Breadcrumb items={[{ label: 'Custom Gemstone Jewellery' }]} />
       </div>
 
-      <section className="bg-vedic-brown text-vedic-ivory py-14 text-center">
+      <section className="bg-vedic-gold text-vedic-dark py-14 text-center">
         <div className="max-w-4xl mx-auto px-4 space-y-3">
-          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-maroon border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <Sparkles className="w-3.5 h-3.5" /> Bespoke Craftsmen Workshop
           </span>
-          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-goldLight">
+          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-dark">
             Custom Gemstone Jewellery Configurator
           </h1>
-          <p className="text-xs md:text-sm text-gray-200 font-light max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xs md:text-sm text-vedic-charcoal font-light max-w-2xl mx-auto leading-relaxed">
             Craft your certified natural gemstone into a bespoke 18K/22K Gold, Sterling Silver, or Panchdhatu ring, pendant, or bracelet.
           </p>
         </div>
@@ -68,7 +68,7 @@ export const CustomJewelleryPage: React.FC = () => {
                       onClick={() => setJewelleryType(t)}
                       className={`p-3 rounded-xl border text-center font-serif font-bold transition-all ${
                         jewelleryType === t
-                          ? 'border-2 border-vedic-gold bg-vedic-goldLight text-vedic-brown'
+                          ? 'border-2 border-vedic-gold bg-vedic-goldLight text-vedic-goldDeep'
                           : 'border-vedic-gold/30 bg-vedic-ivory text-vedic-dark'
                       }`}
                     >
@@ -88,7 +88,7 @@ export const CustomJewelleryPage: React.FC = () => {
                       onClick={() => setMetal(m)}
                       className={`p-2.5 rounded-xl border text-center text-[11px] font-semibold transition-all ${
                         metal === m
-                          ? 'border-2 border-vedic-gold bg-vedic-goldLight text-vedic-brown font-bold'
+                          ? 'border-2 border-vedic-gold bg-vedic-goldLight text-vedic-goldDeep font-bold'
                           : 'border-vedic-gold/30 bg-vedic-ivory text-vedic-dark'
                       }`}
                     >

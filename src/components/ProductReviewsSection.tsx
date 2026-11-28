@@ -167,7 +167,7 @@ export const ProductReviewsSection: React.FC<{ product: Product }> = ({ product 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between border-b border-vedic-beige pb-3">
-        <span className="font-serif font-bold text-sm text-vedic-brown">Customer Reviews</span>
+        <span className="font-serif font-bold text-sm text-vedic-goldDeep">Customer Reviews</span>
         <span className="text-xs text-vedic-goldDark font-bold">
           {averageRating.toFixed(1)} Star Rating · {reviews.length} Review{reviews.length === 1 ? '' : 's'}
         </span>
@@ -252,7 +252,7 @@ export const ProductReviewsSection: React.FC<{ product: Product }> = ({ product 
                 <button
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
-                  className="w-14 h-14 rounded-lg border border-dashed border-vedic-gold/40 flex flex-col items-center justify-center text-vedic-muted hover:border-vedic-gold hover:text-vedic-brown transition-colors"
+                  className="w-14 h-14 rounded-lg border border-dashed border-vedic-gold/40 flex flex-col items-center justify-center text-vedic-muted hover:border-vedic-gold hover:text-vedic-goldDeep transition-colors"
                 >
                   <ImagePlus className="w-4 h-4" />
                   <span className="text-[9px] mt-0.5">Photo</span>
@@ -262,7 +262,7 @@ export const ProductReviewsSection: React.FC<{ product: Product }> = ({ product 
                 <button
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
-                  className="w-14 h-14 rounded-lg border border-dashed border-vedic-gold/40 flex flex-col items-center justify-center text-vedic-muted hover:border-vedic-gold hover:text-vedic-brown transition-colors"
+                  className="w-14 h-14 rounded-lg border border-dashed border-vedic-gold/40 flex flex-col items-center justify-center text-vedic-muted hover:border-vedic-gold hover:text-vedic-goldDeep transition-colors"
                 >
                   <Video className="w-4 h-4" />
                   <span className="text-[9px] mt-0.5">Video</span>

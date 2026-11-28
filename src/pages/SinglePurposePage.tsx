@@ -32,22 +32,22 @@ export const SinglePurposePage: React.FC = () => {
       </div>
 
       {/* Purpose Hero Section */}
-      <section className="relative bg-vedic-brown text-vedic-ivory py-20 overflow-hidden">
+      <section className="relative bg-vedic-gold text-vedic-dark py-20 overflow-hidden">
         <div className="absolute inset-0">
           <img src={purpose.heroImage} alt={purpose.name} className="w-full h-full object-cover" loading="eager" />
-          <div className="absolute inset-0 bg-vedic-brown/80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-vedic-brown via-transparent to-vedic-brown/40" />
+          <div className="absolute inset-0 bg-vedic-gold/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-vedic-gold via-transparent to-vedic-gold/40" />
         </div>
         <div className="relative max-w-4xl mx-auto px-4 text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-maroon border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <Sparkles className="w-3.5 h-3.5" /> Intentional Vedic Remedy
           </span>
 
-          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-goldLight">
+          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-dark">
             {purpose.name} ({purpose.hindiName})
           </h1>
 
-          <p className="text-sm md:text-base text-gray-200 max-w-2xl mx-auto font-light leading-relaxed">
+          <p className="text-sm md:text-base text-vedic-charcoal max-w-2xl mx-auto font-light leading-relaxed">
             {purpose.tagline}
           </p>
         </div>
@@ -57,7 +57,7 @@ export const SinglePurposePage: React.FC = () => {
       <section className="max-w-5xl mx-auto px-4">
         <div className="bg-white rounded-3xl p-8 border border-vedic-gold/30 shadow-card space-y-4 text-center md:text-left">
           <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="w-16 h-16 rounded-2xl bg-vedic-gold/20 text-vedic-brown flex items-center justify-center shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-vedic-gold/20 text-vedic-goldDeep flex items-center justify-center shrink-0">
               <Compass className="w-8 h-8 text-vedic-goldDark" />
             </div>
             <div className="space-y-2 flex-1">
@@ -98,15 +98,15 @@ export const SinglePurposePage: React.FC = () => {
 
       {/* Astrologer Recommendation CTA */}
       <section className="max-w-7xl mx-auto px-4">
-        <div className="bg-vedic-brown text-vedic-ivory rounded-3xl p-8 md:p-12 border border-vedic-gold/40 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="bg-vedic-gold text-vedic-dark rounded-3xl p-8 md:p-12 border border-vedic-gold/40 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl text-center md:text-left">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-gold uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-maroon uppercase tracking-widest">
               <ShieldCheck className="w-4 h-4" /> Need Personalized Guidance?
             </span>
-            <h3 className="font-serif font-extrabold text-2xl md:text-4xl text-vedic-goldLight">
+            <h3 className="font-serif font-extrabold text-2xl md:text-4xl text-vedic-dark">
               Consult a Vedic Astrologer Before Selecting
             </h3>
-            <p className="text-xs md:text-sm text-gray-300 font-light leading-relaxed">
+            <p className="text-xs md:text-sm text-vedic-charcoal font-light leading-relaxed">
               Your Rashi and intention are part of Vedic analysis. Get personalized guidance based on your Kundli before choosing a gemstone, Rudraksha, or Puja kit.
             </p>
           </div>
@@ -114,7 +114,7 @@ export const SinglePurposePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               to="/contact?subject=Kundli%20Astrology%20Consultation"
-              className="bg-gold-gradient text-vedic-dark font-serif font-bold text-xs px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2"
+              className="bg-vedic-dark text-vedic-goldLight font-serif font-bold text-xs px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4" /> CONSULT AN ASTROLOGER
             </Link>

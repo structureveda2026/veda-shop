@@ -40,15 +40,15 @@ export const BlogPage: React.FC = () => {
         <Breadcrumb items={[{ label: 'Blog & Vedic Knowledge' }]} />
       </div>
 
-      <section className="bg-vedic-brown text-vedic-ivory py-14 text-center">
+      <section className="bg-vedic-gold text-vedic-dark py-14 text-center">
         <div className="max-w-4xl mx-auto px-4 space-y-3">
-          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-maroon border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <BookOpen className="w-3.5 h-3.5" /> Content to Commerce
           </span>
-          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-goldLight">
+          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-dark">
             Vedic Knowledge & Spiritual Insights
           </h1>
-          <p className="text-xs md:text-sm text-gray-200 font-light leading-relaxed max-w-2xl mx-auto">
+          <p className="text-xs md:text-sm text-vedic-charcoal font-light leading-relaxed max-w-2xl mx-auto">
             Authentic guidance on Rudraksha, Vedic astrology, natural gemstones, and sacred rituals from Kashi experts.
           </p>
         </div>

@@ -106,7 +106,7 @@ export const CartDrawer: React.FC = () => {
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-vedic-gold shrink-0" />
               <div>
-                <div className="font-bold text-vedic-brown">Kashi Gangajal & Energization</div>
+                <div className="font-bold text-vedic-goldDeep">Kashi Gangajal & Energization</div>
                 <div className="text-[10px] text-vedic-muted">Sacred blessing package (₹199)</div>
               </div>
             </div>

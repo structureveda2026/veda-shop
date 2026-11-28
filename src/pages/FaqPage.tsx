@@ -30,12 +30,12 @@ export const FaqPage: React.FC = () => {
         <Breadcrumb items={[{ label: 'FAQs' }]} />
       </div>
 
-      <section className="bg-vedic-brown text-vedic-ivory py-14 text-center">
+      <section className="bg-vedic-gold text-vedic-dark py-14 text-center">
         <div className="max-w-4xl mx-auto px-4 space-y-3">
-          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-maroon border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <HelpCircle className="w-3.5 h-3.5" /> Support & Clarity
           </span>
-          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-goldLight">
+          <h1 className="font-serif font-extrabold text-3xl md:text-5xl text-vedic-dark">
             Frequently Asked Questions
           </h1>
         </div>

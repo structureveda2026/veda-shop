@@ -40,7 +40,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         <div className="p-4 border-b border-vedic-gold/20 flex items-center justify-between bg-white sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <img src="/logo.png" alt="Veda Store" className="h-8 w-auto" />
-            <span className="font-serif font-bold text-sm text-vedic-brown">VEDA STORE</span>
+            <span className="font-serif font-bold text-sm text-vedic-goldDeep">VEDA STORE</span>
           </div>
           <button
             onClick={onClose}
@@ -123,7 +123,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
             {openSection === 'gemstones' && (
               <div className="p-3 space-y-1.5 border-t border-vedic-beige text-xs font-medium text-vedic-charcoal">
                 <Link to="/gemstones" onClick={onClose} className="block py-1 font-semibold text-vedic-maroon">All Gemstones & Navratna</Link>
-                <Link to="/gemstones#find-my-gemstone" onClick={onClose} className="block py-1 font-semibold text-vedic-brown">Find My Gemstone</Link>
+                <Link to="/gemstones#find-my-gemstone" onClick={onClose} className="block py-1 font-semibold text-vedic-goldDeep">Find My Gemstone</Link>
                 <Link to="/custom-gemstone-jewellery" onClick={onClose} className="block py-1">Custom Jewellery Builder</Link>
                 <Link to="/guides/gemstone" onClick={onClose} className="block py-1">Gemstone Buying Guide</Link>
                 <Link to="/contact?subject=Gemstone%20Consultation" onClick={onClose} className="block py-1 text-vedic-goldDark font-bold">Astrology Consultation →</Link>
@@ -216,11 +216,11 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Bottom Utility Footer */}
-        <div className="p-4 border-t border-vedic-gold/30 bg-vedic-brown text-vedic-ivory space-y-3">
+        <div className="p-4 border-t border-vedic-gold/30 bg-vedic-gold text-vedic-dark space-y-3">
           <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
             {isAuthenticated ? (
               <Link to="/account" onClick={onClose} className="flex items-center gap-2 p-2 rounded bg-white/10">
-                <User className="w-4 h-4 text-vedic-gold" /> {(user?.fullName || 'Account').split(' ')[0]}
+                <User className="w-4 h-4 text-vedic-maroon" /> {(user?.fullName || 'Account').split(' ')[0]}
               </Link>
             ) : (
               <button
@@ -230,18 +230,18 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 }}
                 className="flex items-center gap-2 p-2 rounded bg-white/10"
               >
-                <User className="w-4 h-4 text-vedic-gold" /> Login
+                <User className="w-4 h-4 text-vedic-maroon" /> Login
               </button>
             )}
             <Link to="/track-order" onClick={onClose} className="flex items-center gap-2 p-2 rounded bg-white/10">
-              <ShieldCheck className="w-4 h-4 text-vedic-gold" /> Track Order
+              <ShieldCheck className="w-4 h-4 text-vedic-maroon" /> Track Order
             </Link>
           </div>
 
           <Link
             to="/contact?subject=Vedic%20Astrology%20Consultation"
             onClick={onClose}
-            className="w-full py-2.5 bg-vedic-gold text-vedic-dark font-serif font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow"
+            className="w-full py-2.5 bg-vedic-dark text-vedic-goldLight font-serif font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow"
           >
             <Phone className="w-4 h-4" /> CONSULT AN ASTROLOGER
           </Link>

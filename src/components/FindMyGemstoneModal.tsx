@@ -63,24 +63,24 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-vedic-gold/40 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="bg-vedic-brown text-vedic-ivory p-5 flex items-center justify-between border-b border-vedic-gold/30">
+        <div className="bg-vedic-gold text-vedic-dark p-5 flex items-center justify-between border-b border-vedic-gold/30">
           <div className="flex items-center gap-2">
-            <Compass className="w-6 h-6 text-vedic-gold animate-spin-slow" />
+            <Compass className="w-6 h-6 text-vedic-maroon animate-spin-slow" />
             <div>
-              <h3 className="font-serif font-bold text-lg text-vedic-goldLight">Find My Gemstone</h3>
-              <p className="text-[11px] text-vedic-gold/80">Vedic Recommendation Engine 2.0</p>
+              <h3 className="font-serif font-bold text-lg text-vedic-dark">Find My Gemstone</h3>
+              <p className="text-[11px] text-vedic-maroon/80">Vedic Recommendation Engine 2.0</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-vedic-maroonDark rounded-full text-vedic-gold transition-colors"
+            className="p-1.5 hover:bg-vedic-maroonDark rounded-full text-vedic-maroon transition-colors"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Progress Bar */}
-        <div className="bg-vedic-beige/60 px-6 py-2 border-b border-vedic-gold/20 flex items-center justify-between text-xs font-semibold text-vedic-brown">
+        <div className="bg-vedic-beige/60 px-6 py-2 border-b border-vedic-gold/20 flex items-center justify-between text-xs font-semibold text-vedic-goldDeep">
           <span>Step {Math.min(step, 5)} of 5</span>
           <div className="flex gap-1.5">
             {[1, 2, 3, 4, 5].map((s) => (
@@ -149,7 +149,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
                     setKnowBirthDetails(true);
                     setStep(3);
                   }}
-                  className="p-5 rounded-2xl border-2 border-vedic-gold bg-vedic-goldLight text-vedic-brown font-serif font-bold text-base hover:scale-105 transition-transform"
+                  className="p-5 rounded-2xl border-2 border-vedic-gold bg-vedic-goldLight text-vedic-goldDeep font-serif font-bold text-base hover:scale-105 transition-transform"
                 >
                   Yes, I know
                 </button>
@@ -354,7 +354,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
                   className="w-20 h-20 object-cover rounded-xl border border-vedic-gold/20 shrink-0"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h5 className="font-serif font-bold text-base text-vedic-brown">
+                  <h5 className="font-serif font-bold text-base text-vedic-goldDeep">
                     Natural {recommendationResult.name} ({recommendationResult.sanskritName})
                   </h5>
                   <p className="text-xs text-vedic-charcoal line-clamp-2">{recommendationResult.shortDescription}</p>
