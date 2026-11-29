@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { MOCK_PRODUCTS } from '../data/products';
 import { Product, ProductVariant } from '../types/ecommerce';
@@ -172,6 +172,26 @@ export const ProductDetailPage: React.FC = () => {
 
   const isLiked = isInWishlist(product.id);
 
+  // Laptop: once the price has scrolled up out of sight, a pill bar with price + Add / Buy appears at the bottom;
+  // it goes away again as soon as the price is back in view.
+  const priceRef = useRef<HTMLDivElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const el = priceRef.current;
+      if (!el) return setShowStickyBar(false);
+      // price has scrolled up under the sticky header → show the bar; it is back in view → hide it
+      setShowStickyBar(el.getBoundingClientRect().bottom < 180);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  });
+
   // The line this page's Add control works on: for Rudraksha each option combination is its own line,
   // for gemstones each setting/fitting is.
   const cartLineOption = purchase ? optionLabel || undefined : isGemstone ? gemOption : undefined;
@@ -310,7 +330,7 @@ export const ProductDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Column: Image Gallery (6 Cols) — the card keeps the picture's own square size (it no longer
             stretches down to the height of the info card beside it). */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-[12.5rem] lg:self-start">
           {/* Thumbnails (left, vertical) + main image/video. Images & videos come from the product's
               Shopify media when Shopify is enabled; each one can be opened in full view. */}
           <ProductGallery
@@ -357,59 +377,61 @@ export const ProductDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Right Column: Information & CTAs (6 Cols) */}
-        <div className="lg:col-span-6 space-y-6 bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-vedic-goldDark bg-vedic-ivory px-3 py-1 rounded-full border border-vedic-gold/30">
-                SKU: {product.sku}
-              </span>
-              {product.labCertified && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> Lab Certified
+        {/* Right Column (6 Cols): on laptop it scrolls with the page while the picture on the left stays in view.
+            Information & CTAs first, then the details tabs. Below lg it simply stacks as before. */}
+        <div className="lg:col-span-6 min-w-0 space-y-12 lg:space-y-6">
+        <div className="space-y-6 bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card">
+          {/* Title + rating; on laptop the price box sits to the LEFT of the title */}
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-5">
+            <div ref={priceRef} className="order-2 lg:shrink-0 space-y-1.5 lg:text-right lg:flex lg:flex-col lg:items-end">
+              {isSyncing ? (
+                <div className="h-9 w-40 rounded-lg bg-vedic-beige animate-pulse" aria-busy="true" />
+              ) : (
+                <>
+                  {product.discount > 0 && (
+                    <span className="inline-block text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      {product.discount}% OFF
+                    </span>
+                  )}
+                  <div className="flex items-baseline gap-3">
+                    <span className="text-3xl font-extrabold text-vedic-maroon">
+                      ₹{product.price.toLocaleString('en-IN')}
+                    </span>
+                    {product.compareAtPrice > product.price && (
+                      <span className="text-base text-vedic-muted line-through">
+                        ₹{product.compareAtPrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+              <p className="text-[10px] text-emerald-700 font-semibold">Taxes included. EMI options available.</p>
+            </div>
+
+            <div className="order-1 min-w-0 lg:flex-1">
+              <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-maroon leading-snug">
+                {product.title}
+              </h1>
+
+              <div className="flex items-center gap-3 mt-2">
+                <div className="flex text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>
+                <span className="text-xs text-vedic-muted border-l border-vedic-beige pl-3">
+                  {product.reviewCount} Devotee Reviews
                 </span>
+              </div>
+              {product.labCertified && (
+                <div className="mt-2">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" /> Lab Certified
+                  </span>
+                </div>
               )}
             </div>
-
-            <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-maroon leading-snug">
-              {product.title}
-            </h1>
-
-            <div className="flex items-center gap-3 mt-2">
-              <div className="flex text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
-              </div>
-              <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>
-              <span className="text-xs text-vedic-muted border-l border-vedic-beige pl-3">
-                {product.reviewCount} Devotee Reviews
-              </span>
-            </div>
-          </div>
-
-          {/* Price Box */}
-          <div className="p-4 bg-vedic-ivory rounded-2xl border border-vedic-gold/30 space-y-1">
-            {isSyncing ? (
-              <div className="h-9 w-40 rounded-lg bg-vedic-beige animate-pulse" aria-busy="true" />
-            ) : (
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-extrabold text-vedic-maroon">
-                  ₹{product.price.toLocaleString('en-IN')}
-                </span>
-                {product.compareAtPrice > product.price && (
-                  <span className="text-base text-vedic-muted line-through">
-                    ₹{product.compareAtPrice.toLocaleString('en-IN')}
-                  </span>
-                )}
-                {product.discount > 0 && (
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                    {product.discount}% OFF
-                  </span>
-                )}
-              </div>
-            )}
-            <p className="text-[10px] text-emerald-700 font-semibold">Taxes included. EMI options available.</p>
           </div>
 
           {/* Puja kit facts — who it's for, how much it serves, weight. (No stone attributes on a puja kit.) */}
@@ -606,9 +628,8 @@ export const ProductDetailPage: React.FC = () => {
 
           {(isRudraksha || isPujaKit || isYantra) && guidanceBox}
         </div>
-      </div>
 
-      {/* Structured Details Tabs Below Fold */}
+      {/* Structured Details Tabs — under the info card, in the scrolling column */}
       <div className="bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card space-y-6">
         <div className="flex border-b border-vedic-gold/20 space-x-6 overflow-x-auto no-scrollbar">
           {[
@@ -663,7 +684,7 @@ export const ProductDetailPage: React.FC = () => {
         )}
 
         {activeTab === 'specifications' && (
-          <div className={isPujaKit && !isYantra ? 'space-y-5' : 'grid grid-cols-2 md:grid-cols-4 gap-4 text-xs'}>
+          <div className={isPujaKit && !isYantra ? 'space-y-5' : 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 text-xs'}>
             {isYantra ? (
               <>
                 <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Yantra</span><strong>{getYantraTypeName(product.subcategory)}</strong></div>
@@ -787,6 +808,50 @@ export const ProductDetailPage: React.FC = () => {
         )}
 
         {activeTab === 'reviews' && <ProductReviewsSection product={product} />}
+      </div>
+        </div>
+      </div>
+
+      {/* Laptop-only sticky buy bar (see priceRef above) */}
+      <div
+        aria-hidden={!showStickyBar}
+        className={`hidden lg:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-40 items-center gap-4 pl-3 pr-3 py-2.5 rounded-full bg-white border border-vedic-gold/40 shadow-[0_8px_30px_rgba(61,12,16,0.22)] transition-all duration-300 ${
+          showStickyBar ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
+        }`}
+      >
+        {product.images?.[0] && (
+          <img src={product.images[0]} alt="" className="w-11 h-11 rounded-full object-cover border border-vedic-gold/30" draggable={false} />
+        )}
+        <div className="min-w-0 max-w-[260px]">
+          <p className="font-serif font-bold text-sm text-vedic-maroon truncate">{product.title}</p>
+          <p className="text-xs">
+            <span className="font-extrabold text-vedic-maroon">₹{product.price.toLocaleString('en-IN')}</span>
+            {product.compareAtPrice > product.price && (
+              <span className="ml-1.5 text-vedic-muted line-through">₹{product.compareAtPrice.toLocaleString('en-IN')}</span>
+            )}
+          </p>
+        </div>
+        <AddToCartControl
+          product={product}
+          size="cta"
+          appearance="solid"
+          label="ADD TO CART"
+          disabled={cannotBuy}
+          disabledLabel={isSoldOut ? unavailableLabel : undefined}
+          selectedSize={cartLineOption}
+          selectedVariant={cartVariant}
+          fixedQuantity={purchase ? quantity : undefined}
+          className="w-44"
+          buttonClassName="py-2.5 rounded-full font-serif shadow-md gap-2"
+        />
+        <button
+          onClick={handleBuyNow}
+          disabled={cannotBuy}
+          tabIndex={showStickyBar ? 0 : -1}
+          className="w-40 bg-gold-gradient text-vedic-dark py-2.5 rounded-full font-serif font-bold text-xs shadow-md hover:brightness-105 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          BUY NOW <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Related Products */}

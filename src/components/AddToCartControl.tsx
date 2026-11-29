@@ -105,7 +105,13 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
   className,
   buttonClassName,
 }) => {
-  const { addToCart, updateQuantity, removeFromCart, getCartLine } = useCart();
+  const { addToCart, updateQuantity, removeFromCart, getCartLine, setIsCartOpen, dismissJustAdded } = useCart();
+  // Every Add to Cart click slides the cart drawer open (so the small "added" toast isn't needed).
+  const addAndOpenCart = (qty: number) => {
+    addToCart(product, qty, selectedVariant, selectedSize);
+    dismissJustAdded();
+    setIsCartOpen(true);
+  };
   const [isSelecting, setIsSelecting] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
@@ -126,7 +132,7 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
     swallow(e);
     if (beforeAdd && !beforeAdd()) return;
     if (fixedQuantity !== undefined) {
-      addToCart(product, fixedQuantity, selectedVariant, selectedSize);
+      addAndOpenCart(fixedQuantity);
       return;
     }
     setQuantity(1);
@@ -146,7 +152,7 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
   const confirmAdd = (e: React.MouseEvent) => {
     swallow(e);
     if (beforeAdd && !beforeAdd()) return;
-    addToCart(product, quantity, selectedVariant, selectedSize);
+    addAndOpenCart(quantity);
     setIsSelecting(false);
   };
 
