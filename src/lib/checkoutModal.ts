@@ -68,8 +68,9 @@ function reshape(root: HTMLElement) {
   });
 }
 
-/** Call right after Shiprocket's checkout was started. `onClosed` runs once it has been closed (or never showed up). */
-export function watchCheckoutModal(onClosed: () => void): () => void {
+/** Call right after Shiprocket's checkout was started. `onOpened` runs the moment it is on screen (already reshaped);
+ *  `onClosed` runs once it has been closed (or never showed up). */
+export function watchCheckoutModal(onOpened: () => void, onClosed: () => void): () => void {
   const startedAt = Date.now();
   let seen = false;
   let lastRoot: HTMLElement | null = null;
@@ -83,6 +84,7 @@ export function watchCheckoutModal(onClosed: () => void): () => void {
         reshape(root);
       }
       root.dataset.vedaShaped = '1';
+      if (!seen) onOpened();
       seen = true;
       return;
     }
@@ -90,6 +92,6 @@ export function watchCheckoutModal(onClosed: () => void): () => void {
       window.clearInterval(timer);
       onClosed();
     }
-  }, 250);
+  }, 40);
   return () => window.clearInterval(timer);
 }

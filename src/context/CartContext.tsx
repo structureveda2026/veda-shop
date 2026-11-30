@@ -49,6 +49,8 @@ interface CartContextType {
   buyNow: (product: Product, quantity: number, selectedVariant: ProductVariant | undefined, selectedSize: string | undefined, event: unknown) => void;
   /** True while Shiprocket's checkout is on screen — the cart drawer is then shown but locked. */
   checkoutActive: boolean;
+  /** True from the click until Shiprocket's checkout is on screen — drives the "Proceed to checkout" loader. */
+  checkoutStarting: boolean;
   checkoutError: string | null;
   dismissCheckoutError: () => void;
 }
@@ -83,6 +85,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [checkoutActive, setCheckoutActive] = useState(false);
+  const [checkoutStarting, setCheckoutStarting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const checkoutBusyRef = useRef(false);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
@@ -301,19 +304,28 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (lines.length === 0 || checkoutBusyRef.current) return;
     checkoutBusyRef.current = true;
     setCheckoutError(null);
-    setIsCartOpen(true);
-    setCheckoutActive(true);
+    setCheckoutStarting(true);
     const result = await startShiprocketCheckout(lines, event);
     if (!result.ok) {
-      setCheckoutActive(false);
+      setCheckoutStarting(false);
       checkoutBusyRef.current = false;
       setCheckoutError(result.message);
       return;
     }
-    watchCheckoutModal(() => {
-      setCheckoutActive(false);
-      checkoutBusyRef.current = false;
-    });
+    watchCheckoutModal(
+      // Cart slides in only once the checkout itself is showing, and goes away when it is closed.
+      () => {
+        setIsCartOpen(true);
+        setCheckoutActive(true);
+        setCheckoutStarting(false);
+      },
+      () => {
+        setCheckoutActive(false);
+        setCheckoutStarting(false);
+        setIsCartOpen(false);
+        checkoutBusyRef.current = false;
+      }
+    );
   };
 
   const buyNow = (product: Product, quantity: number, selectedVariant: ProductVariant | undefined, selectedSize: string | undefined, event: unknown) => {
@@ -415,6 +427,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         startCheckout,
         buyNow,
         checkoutActive,
+        checkoutStarting,
         checkoutError,
         dismissCheckoutError: () => setCheckoutError(null),
       }}

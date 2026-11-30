@@ -13,6 +13,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { CartAddedToast } from './components/CartAddedToast';
+import { CheckoutLoader } from './components/CheckoutLoader';
 import { StickyBottomNav } from './components/StickyBottomNav';
 import { AuthModal } from './components/AuthModal';
 
@@ -197,6 +198,7 @@ export const App: React.FC = () => {
                 <Footer />
                 <CartDrawer />
                 <CartAddedToast />
+                <CheckoutLoader />
                 <StickyBottomNav />
                 <AuthModal />
               </div>
