@@ -1,7 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { Phone, Mail, MapPin, Instagram, Youtube, Facebook, Linkedin } from 'lucide-react';
 import { FooterNewsletter } from './FooterNewsletter';
+
+// Each icon is neutral until hovered, then fills with that network's own brand colour.
+const SOCIALS = [
+  { label: 'Instagram', href: 'https://www.instagram.com/vedastructure.official/', Icon: Instagram,
+    hover: 'hover:bg-[linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)] hover:border-[#DD2A7B]' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/veda-structure-ba7517355/', Icon: Linkedin,
+    hover: 'hover:bg-[#0A66C2] hover:border-[#0A66C2]' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@vedastructure', Icon: Youtube,
+    hover: 'hover:bg-[#FF0000] hover:border-[#FF0000]' },
+  { label: 'Facebook', href: 'https://www.facebook.com/vedastructure', Icon: Facebook,
+    hover: 'hover:bg-[#1877F2] hover:border-[#1877F2]' },
+];
 
 const heading = 'font-serif font-bold text-sm text-vedic-maroon tracking-wider uppercase pb-2 mb-3 border-b border-vedic-gold/40 inline-block';
 const link = 'text-vedic-charcoal/80 hover:text-vedic-goldDeep transition-colors';
@@ -26,11 +38,11 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs">
               <li className="flex items-start gap-3">
                 <span className="w-8 h-8 rounded-full bg-vedic-gold/20 flex items-center justify-center shrink-0"><Phone className="w-4 h-4 text-vedic-goldDeep" /></span>
-                <span className={`${plain} pt-2`}>+91 96348 76239 / +91 96213 04116</span>
+                <span className={`${plain} pt-2`}>+91 9621340116</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-8 h-8 rounded-full bg-vedic-gold/20 flex items-center justify-center shrink-0"><Mail className="w-4 h-4 text-vedic-goldDeep" /></span>
-                <span className={`${plain} pt-2 break-words min-w-0`}>Support@vedastructure.com / care@vedastructure.com</span>
+                <span className={`${plain} pt-2 break-words min-w-0`}>support@vedastructure.com</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="w-8 h-8 rounded-full bg-vedic-gold/20 flex items-center justify-center shrink-0"><MapPin className="w-4 h-4 text-vedic-goldDeep" /></span>
@@ -39,10 +51,20 @@ export const Footer: React.FC = () => {
             </ul>
 
             <div>
-              <h5 className="text-[11px] font-bold text-vedic-maroon mb-2 uppercase tracking-wider">Safe & Encrypted Payments</h5>
-              <div className="flex items-center gap-2 flex-wrap text-[10px] font-semibold text-vedic-charcoal">
-                {['Razorpay', 'UPI', 'GPay', 'PhonePe', 'COD'].map((m) => (
-                  <span key={m} className="px-2.5 py-1 bg-white rounded-full border border-vedic-gold/40">{m}</span>
+              <h5 className="text-[11px] font-bold text-vedic-maroon mb-2 uppercase tracking-wider">Follow Us</h5>
+              <div className="flex items-center gap-2.5">
+                {SOCIALS.map(({ label, href, Icon, hover }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className={`w-9 h-9 rounded-full bg-white border border-vedic-gold/40 flex items-center justify-center text-vedic-maroon hover:text-white ${hover} transition-colors`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
                 ))}
               </div>
             </div>

@@ -6,7 +6,7 @@ import type { SectionContent } from '../../services/homeService';
 
 /** Closing call-to-action — the one dark band on the page. */
 export const HomeFinalCTA: React.FC<{ content: SectionContent }> = ({ content }) => (
-  <HomeSection id="begin" tone="dark" className="[&>div]:py-16 md:[&>div]:py-24">
+  <HomeSection id="begin" tone="dark" className="[&>div]:py-16 md:[&>div]:py-5">
     <div className="max-w-2xl mx-auto text-center">
       <span className="block w-10 h-px bg-vedic-gold mx-auto mb-8" aria-hidden="true" />
       <h2 className="font-serif font-semibold text-4xl md:text-5xl leading-tight text-white">{content.title}</h2>
