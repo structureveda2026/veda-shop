@@ -24,13 +24,15 @@ interface HomeProductCardProps {
   product: Product;
   /** Badges to leave out (e.g. "Bestseller" inside the Most Loved band, where it's already implied). */
   hideBadges?: string[];
+  /** Shorter card (wider picture, tighter text) for the category bands on the home page. */
+  compact?: boolean;
 }
 
 /**
  * Spec card: image · name · rating · price · Add to Cart, wishlist heart, one relevant badge.
  * The whole card links to the product's own page (/products/:handle).
  */
-export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideBadges }) => {
+export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideBadges, compact = false }) => {
   const { toggleWishlist, isInWishlist } = useWishlist();
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -50,7 +52,7 @@ export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideB
           aria-label={product.title}
           className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vedic-gold"
         >
-          <div className="relative aspect-square overflow-hidden bg-vedic-sand">
+          <div className={`relative overflow-hidden bg-vedic-sand ${compact ? 'aspect-[4/3]' : 'aspect-square'}`}>
             {image && !imageFailed ? (
               <img
                 src={image}
@@ -99,9 +101,9 @@ export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideB
         )}
       </div>
 
-      <div className="flex flex-col flex-1 p-3.5 md:p-5">
+      <div className={`flex flex-col flex-1 ${compact ? 'p-3 md:p-3.5' : 'p-3.5 md:p-5'}`}>
         <Link to={href} onClick={() => track('product_click', { product: product.slug, source: 'home_most_loved' })}>
-          <h3 className="font-serif font-semibold text-[17px] md:text-lg leading-snug text-vedic-dark line-clamp-2 md:min-h-[2.75rem] hover:text-vedic-goldDeep transition-colors">
+          <h3 className={`font-serif font-semibold leading-snug text-vedic-dark line-clamp-2 hover:text-vedic-goldDeep transition-colors ${compact ? 'text-[15px] md:text-base md:min-h-[2.5rem]' : 'text-[17px] md:text-lg md:min-h-[2.75rem]'}`}>
             {product.title}
           </h3>
         </Link>
@@ -124,7 +126,7 @@ export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideB
           )}
         </div>
 
-        <div className="mt-auto pt-4">
+        <div className={`mt-auto ${compact ? 'pt-2.5' : 'pt-4'}`}>
           <AddToCartControl
             product={product}
             disabled={!inStock}
@@ -133,7 +135,7 @@ export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideB
             appearance="dark"
             label="Add to Cart"
             className="w-full"
-            buttonClassName="justify-center rounded-full py-2.5 text-sm opacity-100"
+            buttonClassName={`justify-center rounded-full text-sm opacity-100 ${compact ? 'py-2' : 'py-2.5'}`}
           />
         </div>
       </div>

@@ -6,6 +6,7 @@ import { HomeTrustBar } from '../components/home/HomeTrustBar';
 import { HomeCategoryGrid } from '../components/home/HomeCategoryGrid';
 import { HomeFinder } from '../components/home/HomeFinder';
 import { HomeProductGrid } from '../components/home/HomeProductGrid';
+import { HomeCategoryShowcase } from '../components/home/HomeCategoryShowcase';
 import { HomeEditorial } from '../components/home/HomeEditorial';
 import { HomeRashiGrid } from '../components/home/HomeRashiGrid';
 import { HomePurposeGrid } from '../components/home/HomePurposeGrid';
@@ -14,7 +15,6 @@ import { HomeVideoGrid } from '../components/home/HomeVideoGrid';
 import { HomeLearn } from '../components/home/HomeLearn';
 import { HomeReviews } from '../components/home/HomeReviews';
 import { HomeSocial } from '../components/home/HomeSocial';
-import { HomeNewsletter } from '../components/home/HomeNewsletter';
 import { HomeFinalCTA } from '../components/home/HomeFinalCTA';
 
 const SEO_TITLE = 'Veda Store – Authentic Rudraksha, Gemstones, Yantra & Spiritual Products';
@@ -98,24 +98,26 @@ export const HomePage: React.FC = () => {
       <HomeFinder content={s.finder} options={content.finder} />
       <HomeProductGrid content={s.bestsellers} products={content.products} loading={loading} />
 
-      <HomeEditorial id="discover-rudraksha" content={s.rudraksha} tone="ivory" />
-      <HomeEditorial id="discover-gemstones" content={s.gemstones} tone="sand" imageRight />
-      <HomeEditorial id="shop-bracelets" content={s.bracelets} tone="white" />
-      <HomeEditorial id="discover-yantra" content={s.yantra} tone="ivory" imageRight />
-      <HomeEditorial id="shop-puja-kits" content={s['puja-kits']} tone="sand" />
+      <HomeCategoryShowcase id="discover-rudraksha" content={s.rudraksha} category="rudraksha" tone="ivory" />
+      <HomeCategoryShowcase id="discover-gemstones" content={s.gemstones} category="gemstones" tone="sand" />
+      <HomeCategoryShowcase id="shop-bracelets" content={s.bracelets} category="bracelets" tone="white" />
+      <HomeCategoryShowcase id="discover-yantra" content={s.yantra} category="yantra" tone="ivory" />
+      <HomeCategoryShowcase id="shop-puja-kits" content={s['puja-kits']} category="puja-kits" tone="sand" />
 
       <HomeRashiGrid content={s.rashi} rashi={content.rashi} />
       <HomePurposeGrid content={s.purpose} purposes={content.purposes} />
 
+      {/* Hidden for now — add back later:
       <HomeEditorial id="puja-services" content={s.services} tone="white" />
       <HomeEditorial id="from-kashi" content={s.kashi} tone="ivory" imageRight />
+      */}
 
       <HomeWhy content={s.why} items={content.why} />
       <HomeVideoGrid content={s.video} videos={content.videos} />
       <HomeLearn content={s.learn} cards={content.learn} />
       <HomeReviews content={s.reviews} reviews={content.reviews} />
       <HomeSocial content={s.social} tiles={content.social} />
-      <HomeNewsletter content={s.newsletter} />
+      {/* Newsletter signup now lives in the footer (components/FooterNewsletter.tsx). */}
       <HomeFinalCTA content={s.final} />
     </div>
   );
