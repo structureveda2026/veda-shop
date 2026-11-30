@@ -20,6 +20,7 @@ export const CartPage: React.FC = () => {
     removeCoupon,
     grandTotal,
     totalItems,
+    startCheckout,
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
@@ -266,7 +267,7 @@ export const CartPage: React.FC = () => {
             </div>
 
             <button
-              onClick={() => navigate('/checkout')}
+              onClick={(e) => startCheckout(e.nativeEvent)}
               className="w-full bg-gold-gradient text-vedic-dark py-4 rounded-full font-serif font-bold text-sm shadow-xl hover:brightness-105 transition-all flex items-center justify-center gap-2"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />

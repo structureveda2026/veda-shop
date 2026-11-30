@@ -158,7 +158,7 @@ export const ProductDetailPage: React.FC = () => {
   const [isCertViewerOpen, setIsCertViewerOpen] = useState(false);
   const [isFinderOpen, setIsFinderOpen] = useState(false);
 
-  const { addToCart, getCartLine } = useCart();
+  const { addToCart, getCartLine, buyNow } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { addRecentlyViewed } = useRecentlyViewed();
 
@@ -214,11 +214,10 @@ export const ProductDetailPage: React.FC = () => {
   const cannotBuy = isSoldOut || isSyncing;
   const unavailableLabel = comboMissing ? 'UNAVAILABLE' : 'SOLD OUT';
 
-  const handleBuyNow = () => {
+  const handleBuyNow = (e: React.MouseEvent) => {
     if (cannotBuy) return;
-    // Already in the cart (its stepper is showing) → go straight to checkout instead of adding one more.
-    if (!getCartLine(product.id, cartLineOption)) addToCart(product, quantity, cartVariant, cartLineOption);
-    navigate('/checkout');
+    // Opens Shiprocket's checkout right here (cart drawer beside it); an item already in the cart isn't added twice.
+    buyNow(product, quantity, cartVariant, cartLineOption, e.nativeEvent);
   };
 
   const relatedProducts = MOCK_PRODUCTS.filter(
@@ -416,12 +415,12 @@ export const ProductDetailPage: React.FC = () => {
               <div className="flex items-center gap-3 mt-2">
                 <div className="flex text-amber-400">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
+                    <Star key={i} className={`w-4 h-4 ${i < Math.round(product.rating) ? 'fill-current' : 'text-gray-300'}`} />
                   ))}
                 </div>
-                <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>
-                <span className="text-xs text-vedic-muted border-l border-vedic-beige pl-3">
-                  {product.reviewCount} Devotee Reviews
+                {product.reviewCount > 0 && <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>}
+                <span className={`text-xs text-vedic-muted ${product.reviewCount > 0 ? 'border-l border-vedic-beige pl-3' : ''}`}>
+                  {product.reviewCount > 0 ? `${product.reviewCount} Reviews` : 'No reviews yet'}
                 </span>
               </div>
               {product.labCertified && (

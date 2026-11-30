@@ -1,4 +1,5 @@
 import { CATEGORIES } from '../data/categories';
+import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { RASHI_LIST } from '../data/rashiData';
 import { registerRuntimeProducts } from '../data/products';
 import { fetchCollectionProducts, isShopifyEnabled, type ShopifyCollectionProduct } from '../lib/shopify';
@@ -59,6 +60,7 @@ const METAFIELD_KEYS = [
   'certification_lab',
   'carat',
   'ratti',
+  ...REVIEW_METAFIELD_KEYS,
 ];
 
 /** True for a product that came from Shopify (its id is a Shopify variant gid), false for the built-in demo products. */
@@ -149,9 +151,8 @@ function mapProduct(node: ShopifyCollectionProduct, category: CategorySlug): Pro
     price: node.price,
     compareAtPrice: node.compareAtPrice,
     discount: node.discountPercent,
-    // Shopify holds no reviews — a reviews app can fill these in later. 0 simply means "no reviews yet".
-    rating: 0,
-    reviewCount: 0,
+    // From the product's custom.rating / custom.review_count metafields (0 = no reviews yet).
+    ...reviewsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 20 : 0,
     material: mf.material,

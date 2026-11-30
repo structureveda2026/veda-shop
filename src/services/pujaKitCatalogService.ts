@@ -1,4 +1,5 @@
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
+import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { CATEGORIES } from '../data/categories';
 import { PUJA_KIT_META, registerPujaKitMeta, kitArt, type PujaKitMeta } from '../data/pujaKitData';
 import { resolveKitImages } from '../data/pujaKitImages';
@@ -214,7 +215,7 @@ function localKits(): PujaKitView[] {
 export const PUJA_KIT_COLLECTION_HANDLE = 'puja-kits';
 
 /** Product metafields (namespace `custom`, "Storefront access" ON). All optional — see data/pujaKitData.ts. */
-const KIT_METAFIELD_KEYS = ['kit_type', 'kit_contents', 'kit_deity', 'kit_occasions', 'kit_purposes', 'kit_serves', 'kit_weight'];
+const KIT_METAFIELD_KEYS = ['kit_type', 'kit_contents', 'kit_deity', 'kit_occasions', 'kit_purposes', 'kit_serves', 'kit_weight', ...REVIEW_METAFIELD_KEYS];
 
 const slugifyKit = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
@@ -280,9 +281,7 @@ function mapShopifyKit(node: ShopifyCollectionProduct): PujaKitView {
     price: node.price,
     compareAtPrice: node.compareAtPrice,
     discount: node.discountPercent,
-    // Shopify holds no reviews — a reviews app can fill these in later. 0 simply hides the stars on the cards.
-    rating: 0,
-    reviewCount: 0,
+    ...reviewsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 40 : 0,
     sizes: ['Standard Kit'],

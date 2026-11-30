@@ -111,7 +111,7 @@ function slugify(text: string): string {
 export const SingleGemstonePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addToCart, setIsCartOpen, buyNow } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   // Find gemstone by slug or fallback to first item
@@ -292,9 +292,8 @@ export const SingleGemstonePage: React.FC = () => {
     setIsCartOpen(true);
   };
 
-  const handleBuyNow = () => {
-    addToCart(contextProductPayload as any, 1);
-    navigate('/checkout');
+  const handleBuyNow = (e: React.MouseEvent) => {
+    buyNow(contextProductPayload as any, 1, undefined, undefined, e.nativeEvent);
   };
 
   // The cart line for a specific listing on its "Shop By Variety" card, at the default carat

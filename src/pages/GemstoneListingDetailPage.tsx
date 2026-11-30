@@ -117,7 +117,7 @@ function getExpectedDispatchDate(): string {
 export const GemstoneListingDetailPage: React.FC = () => {
   const { slug, productId } = useParams<{ slug: string; productId: string }>();
   const navigate = useNavigate();
-  const { addToCart, getCartLine } = useCart();
+  const { addToCart, getCartLine, buyNow } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   const gem = useMemo(() => GEMSTONE_CATALOG_DATA.find((g) => g.slug === slug) || null, [slug]);
@@ -300,11 +300,9 @@ export const GemstoneListingDetailPage: React.FC = () => {
     return true;
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = (e: React.MouseEvent) => {
     if (!validateSelections()) return;
-    // Already in the cart (its stepper is showing) → go straight to checkout instead of adding one more.
-    if (!getCartLine(cartPayload.id, fitting)) addToCart(cartPayload as any, 1, undefined, fitting);
-    navigate('/checkout');
+    buyNow(cartPayload as any, 1, undefined, fitting, e.nativeEvent);
   };
 
   const handleSelectFitting = (key: string) => {
@@ -547,7 +545,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
               </div>
               <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>
               <span className="text-xs text-vedic-muted border-l border-vedic-beige pl-2">
-                {product.reviewCount} Devotee Reviews
+                {product.reviewCount > 0 ? `${product.reviewCount} Reviews` : 'No reviews yet'}
               </span>
             </div>
 

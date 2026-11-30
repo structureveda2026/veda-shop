@@ -11,6 +11,8 @@ import {
   resolveMerchandiseId,
   updateCartLines,
 } from '../lib/shopify';
+import { startShiprocketCheckout } from '../lib/shiprocket';
+import { watchCheckoutModal } from '../lib/checkoutModal';
 
 // Checkout itself is Shiprocket's (src/lib/shiprocket.ts, opened from CheckoutPage) — not part of the cart.
 export type { UnavailableLine } from '../lib/shiprocket';
@@ -41,6 +43,14 @@ interface CartContextType {
    *  (CartAddedToast.tsx) instead of force-opening the cart drawer on every add. */
   justAdded: { product: Product; quantity: number } | null;
   dismissJustAdded: () => void;
+  /** Opens Shiprocket's checkout for the cart (or for `items`). The cart drawer opens beside it, view-only. */
+  startCheckout: (event: unknown, items?: CartItem[]) => Promise<void>;
+  /** Book Now: makes sure the item is in the cart, then opens the checkout straight away. */
+  buyNow: (product: Product, quantity: number, selectedVariant: ProductVariant | undefined, selectedSize: string | undefined, event: unknown) => void;
+  /** True while Shiprocket's checkout is on screen — the cart drawer is then shown but locked. */
+  checkoutActive: boolean;
+  checkoutError: string | null;
+  dismissCheckoutError: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -72,6 +82,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [checkoutActive, setCheckoutActive] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const checkoutBusyRef = useRef(false);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState<{ product: Product; quantity: number } | null>(null);
   const justAddedTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -283,6 +296,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 4000);
   };
 
+  const startCheckout = async (event: unknown, items?: CartItem[]) => {
+    const lines = items ?? cart;
+    if (lines.length === 0 || checkoutBusyRef.current) return;
+    checkoutBusyRef.current = true;
+    setCheckoutError(null);
+    setIsCartOpen(true);
+    setCheckoutActive(true);
+    const result = await startShiprocketCheckout(lines, event);
+    if (!result.ok) {
+      setCheckoutActive(false);
+      checkoutBusyRef.current = false;
+      setCheckoutError(result.message);
+      return;
+    }
+    watchCheckoutModal(() => {
+      setCheckoutActive(false);
+      checkoutBusyRef.current = false;
+    });
+  };
+
+  const buyNow = (product: Product, quantity: number, selectedVariant: ProductVariant | undefined, selectedSize: string | undefined, event: unknown) => {
+    const exists = cart.some((item) => item.product.id === product.id && item.selectedSize === selectedSize);
+    // Already in the cart → don't add one more, just check out what is there.
+    const next: CartItem[] = exists ? cart : [...cart, { product, quantity, selectedVariant, selectedSize }];
+    if (!exists) setCart(next);
+    void startCheckout(event, next);
+  };
+
   const removeFromCart = (productId: string, selectedSize?: string | null) => {
     setCart((prev) => prev.filter((item) => !matchesLine(item, productId, selectedSize)));
   };
@@ -371,6 +412,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         grandTotal,
         justAdded,
         dismissJustAdded,
+        startCheckout,
+        buyNow,
+        checkoutActive,
+        checkoutError,
+        dismissCheckoutError: () => setCheckoutError(null),
       }}
     >
       {children}

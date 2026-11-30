@@ -27,7 +27,6 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { SearchPage } from './pages/SearchPage';
 import { CartPage } from './pages/CartPage';
 import { WishlistPage } from './pages/WishlistPage';
-import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
 import { RashiGuidePage } from './pages/RashiGuidePage';
@@ -171,7 +170,8 @@ export const App: React.FC = () => {
                     {/* E-Commerce Flow */}
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/wishlist" element={<WishlistPage />} />
-                    <Route path="/checkout" element={<CheckoutPage />} />
+                    {/* The old review page is gone: Book Now / Proceed to Checkout open Shiprocket's checkout directly. */}
+                    <Route path="/checkout" element={<Navigate to="/cart" replace />} />
                     <Route path="/order-success" element={<OrderSuccessPage />} />
                     <Route path="/track-order" element={<TrackOrderPage />} />
 
@@ -179,6 +179,7 @@ export const App: React.FC = () => {
                     <Route path="/account" element={<AccountPage />} />
                     <Route path="/account/orders" element={<OrdersPage />} />
                     <Route path="/account/orders/:orderId" element={<OrderDetailPage />} />
+                    <Route path="/account/callback" element={<Navigate to="/account" replace />} />
 
                     {/* Brand & Support */}
                     <Route path="/about" element={<AboutPage />} />

@@ -1,4 +1,5 @@
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
+import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { CATEGORIES } from '../data/categories';
 import { YANTRA_META, registerYantraMeta, yantraArt, type YantraAccent, type YantraMeta } from '../data/yantraData';
 import { resolveYantraImages } from '../data/yantraImages';
@@ -50,7 +51,8 @@ const YANTRA_METAFIELD_KEYS = [
   'yantra_direction',
   'yantra_day',
   'yantra_size',
-  'yantra_includes'
+  'yantra_includes',
+  ...REVIEW_METAFIELD_KEYS
 ];
 
 // ---------------------------------------------------------------------------
@@ -317,9 +319,7 @@ function mapShopifyYantra(node: ShopifyCollectionProduct): YantraView {
     price: node.price,
     compareAtPrice: node.compareAtPrice,
     discount: node.discountPercent,
-    // Shopify holds no reviews — a reviews app can fill these in later. 0 simply hides the stars on the cards.
-    rating: 0,
-    reviewCount: 0,
+    ...reviewsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 20 : 0,
     sizes: size ? [size] : undefined,

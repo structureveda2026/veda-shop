@@ -21,6 +21,10 @@ export const CartDrawer: React.FC = () => {
     removeCoupon,
     grandTotal,
     totalItems,
+    startCheckout,
+    checkoutActive,
+    checkoutError,
+    dismissCheckoutError,
   } = useCart();
 
   const [couponCode, setCouponCode] = useState('');
@@ -37,20 +41,25 @@ export const CartDrawer: React.FC = () => {
     if (res.success) setCouponCode('');
   };
 
-  const handleCheckoutProceed = () => {
-    setIsCartOpen(false);
-    navigate('/checkout');
+  const handleCheckoutProceed = (e: React.MouseEvent) => {
+    // Shiprocket's checkout opens in the middle; this drawer stays beside it, view-only.
+    void startCheckout(e.nativeEvent);
   };
 
   const freeShippingNeeded = freeShippingThreshold - subtotal;
   const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    // While Shiprocket's checkout is open in the middle, this drawer is only there to look at: nothing in it can be used.
+    <div
+      className={`fixed inset-0 z-50 flex justify-end ${checkoutActive ? 'pointer-events-none select-none' : ''}`}
+      aria-hidden={checkoutActive || undefined}
+      {...(checkoutActive ? ({ inert: '' } as Record<string, string>) : {})}
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-        onClick={() => setIsCartOpen(false)}
+        onClick={() => !checkoutActive && setIsCartOpen(false)}
       />
 
       {/* Drawer Panel */}
@@ -76,6 +85,13 @@ export const CartDrawer: React.FC = () => {
             <X className="w-6 h-6" />
           </button>
         </div>
+
+        {checkoutError && (
+          <div role="alert" className="flex items-start gap-2 bg-red-50 border-b border-red-200 px-4 py-2.5 text-xs text-red-800">
+            <span className="flex-1">{checkoutError}</span>
+            <button onClick={dismissCheckoutError} aria-label="Dismiss" className="font-bold">×</button>
+          </div>
+        )}
 
         {/* Free Shipping Progress Indicator */}
         <div className="bg-vedic-beige/70 px-4 py-3 border-b border-vedic-gold/20">
