@@ -47,36 +47,46 @@ function findPanel(root: HTMLElement): HTMLElement | null {
   );
 }
 
+/** The element that actually scrolls Shiprocket's content (the deepest tall scroll container), if it has loaded yet. */
+function findScroller(root: HTMLElement): HTMLElement | null {
+  const minH = window.innerHeight * 0.6;
+  const found = Array.from(root.querySelectorAll<HTMLElement>('*')).filter((el) => {
+    const oy = getComputedStyle(el).overflowY;
+    return (oy === 'auto' || oy === 'scroll') && el.clientHeight >= minH && el.scrollHeight > el.clientHeight + 2;
+  });
+  return found.length ? found[found.length - 1] : null;
+}
+
+const CARD = {
+  position: 'relative', inset: 'auto', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto',
+  transform: 'none', margin: '0', 'border-radius': '14px', border: '0',
+  'box-shadow': '0 18px 60px rgba(0, 0, 0, 0.4)',
+  height: 'min(95vh, 940px)', 'max-height': '95vh',
+};
+
+/**
+ * Makes ONE card out of Shiprocket's checkout: the element that really scrolls its content becomes the card (so there is
+ * a single box and a single scrollbar), and every wrapper around it stops drawing a box, scrollbar or background.
+ * Safe to run repeatedly — it is re-applied for a few seconds while Shiprocket's content loads in.
+ */
 function reshape(root: HTMLElement) {
   set(root, {
     position: 'fixed', inset: '0', top: '0', left: '0', right: '0', bottom: '0',
     width: '100vw', height: '100vh', margin: '0', padding: '12px', 'box-sizing': 'border-box',
     display: 'flex', 'align-items': 'center', 'justify-content': 'center',
     background: 'rgba(30, 10, 12, 0.6)', 'backdrop-filter': 'blur(2px)',
-    transform: 'none', 'z-index': '2147483000',
+    transform: 'none', 'z-index': '2147483000', overflow: 'hidden',
   });
-  const panel = findPanel(root);
-  if (!panel) return;
-  // Wrappers between the overlay and the panel stop taking part in layout, so the panel is centred by the overlay.
-  for (let p = panel.parentElement; p && p !== root; p = p.parentElement) set(p, { display: 'contents' });
-  // One scrollbar only: the card itself never scrolls (Shiprocket's own content does), and nothing scrolls sideways.
-  // Wide enough for Shiprocket's ~625px column so its content fits without a horizontal scrollbar.
-  set(panel, {
-    position: 'relative', inset: 'auto', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto',
-    transform: 'none', margin: '0',
-    width: 'min(660px, 96vw)', 'max-width': '96vw', height: 'min(95vh, 940px)', 'max-height': '95vh',
-    'border-radius': '14px', border: '0', background: '#fff',
-    'box-shadow': '0 18px 60px rgba(0, 0, 0, 0.4)', overflow: 'hidden',
+  const iframe = root.querySelector('iframe') as HTMLElement | null;
+  const card = iframe ?? findScroller(root) ?? findPanel(root);
+  if (!card) return;
+  for (let p = card.parentElement; p && p !== root; p = p.parentElement) set(p, { display: 'contents' });
+  set(card, {
+    ...CARD,
+    width: 'min(560px, 96vw)', 'max-width': '96vw', 'box-sizing': 'border-box',
+    'overflow-y': iframe ? 'hidden' : 'auto', 'overflow-x': 'hidden',
+    ...(iframe ? { background: '#fff' } : {}),
   });
-  // Shiprocket's content sits inside the card: fill it exactly (no negative offsets that hide the back arrow).
-  if (panel.tagName !== 'IFRAME') {
-    for (let c = panel.firstElementChild as HTMLElement | null, i = 0; c && i < 4; c = c.childElementCount === 1 ? (c.firstElementChild as HTMLElement | null) : null, i++) {
-      set(c, {
-        position: 'relative', top: '0', left: '0', right: '0', bottom: '0', transform: 'none', margin: '0',
-        width: '100%', 'max-width': '100%', height: '100%', 'max-height': '100%', 'overflow-x': 'hidden', 'box-sizing': 'border-box',
-      });
-    }
-  }
 }
 
 /** Call right after Shiprocket's checkout was started. `onOpened` runs the moment it is on screen (already reshaped);
@@ -85,16 +95,17 @@ export function watchCheckoutModal(onOpened: () => void, onClosed: () => void): 
   const startedAt = Date.now();
   let seen = false;
   let lastRoot: HTMLElement | null = null;
+  let firstSeen = 0;
   const timer = window.setInterval(() => {
     const root = findRoot();
     if (root) {
       if (root !== lastRoot) {
         lastRoot = root;
+        firstSeen = Date.now();
         reshape(root);
-      } else if (!root.dataset.vedaShaped) {
-        reshape(root);
+      } else if (Date.now() - firstSeen < 4000) {
+        reshape(root); // content is still loading in — keep it one card
       }
-      root.dataset.vedaShaped = '1';
       if (!seen) onOpened();
       seen = true;
       return;
