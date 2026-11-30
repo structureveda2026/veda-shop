@@ -50,7 +50,7 @@ function findPanel(root: HTMLElement): HTMLElement | null {
 function reshape(root: HTMLElement) {
   set(root, {
     position: 'fixed', inset: '0', top: '0', left: '0', right: '0', bottom: '0',
-    width: '100vw', height: '100vh', margin: '0', padding: '16px', 'box-sizing': 'border-box',
+    width: '100vw', height: '100vh', margin: '0', padding: '12px', 'box-sizing': 'border-box',
     display: 'flex', 'align-items': 'center', 'justify-content': 'center',
     background: 'rgba(30, 10, 12, 0.6)', 'backdrop-filter': 'blur(2px)',
     transform: 'none', 'z-index': '2147483000',
@@ -59,13 +59,24 @@ function reshape(root: HTMLElement) {
   if (!panel) return;
   // Wrappers between the overlay and the panel stop taking part in layout, so the panel is centred by the overlay.
   for (let p = panel.parentElement; p && p !== root; p = p.parentElement) set(p, { display: 'contents' });
+  // One scrollbar only: the card itself never scrolls (Shiprocket's own content does), and nothing scrolls sideways.
+  // Wide enough for Shiprocket's ~625px column so its content fits without a horizontal scrollbar.
   set(panel, {
     position: 'relative', inset: 'auto', top: 'auto', left: 'auto', right: 'auto', bottom: 'auto',
     transform: 'none', margin: '0',
-    width: 'min(520px, 94vw)', 'max-width': '94vw', height: 'min(92vh, 860px)', 'max-height': '92vh',
-    'border-radius': '18px', border: '0', background: '#fff',
-    'box-shadow': '0 24px 70px rgba(0, 0, 0, 0.45)', overflow: panel.tagName === 'IFRAME' ? 'hidden' : 'auto',
+    width: 'min(660px, 96vw)', 'max-width': '96vw', height: 'min(95vh, 940px)', 'max-height': '95vh',
+    'border-radius': '14px', border: '0', background: '#fff',
+    'box-shadow': '0 18px 60px rgba(0, 0, 0, 0.4)', overflow: 'hidden',
   });
+  // Shiprocket's content sits inside the card: fill it exactly (no negative offsets that hide the back arrow).
+  if (panel.tagName !== 'IFRAME') {
+    for (let c = panel.firstElementChild as HTMLElement | null, i = 0; c && i < 4; c = c.childElementCount === 1 ? (c.firstElementChild as HTMLElement | null) : null, i++) {
+      set(c, {
+        position: 'relative', top: '0', left: '0', right: '0', bottom: '0', transform: 'none', margin: '0',
+        width: '100%', 'max-width': '100%', height: '100%', 'max-height': '100%', 'overflow-x': 'hidden', 'box-sizing': 'border-box',
+      });
+    }
+  }
 }
 
 /** Call right after Shiprocket's checkout was started. `onOpened` runs the moment it is on screen (already reshaped);
