@@ -24,6 +24,8 @@ import { BenefitBadges } from '../components/BenefitBadges';
 import { ProductGallery } from '../components/ProductGallery';
 import { CertificateViewerModal } from '../components/CertificateViewerModal';
 import { ProductReviewsSection } from '../components/ProductReviewsSection';
+import { ProductAccordion, AccordionSection } from '../components/ProductAccordion';
+import { ReviewerAvatars } from '../components/ReviewerAvatars';
 import { FindMyGemstoneModal } from '../components/FindMyGemstoneModal';
 import { FindMyProductModal } from '../components/FindMyProductModal';
 import { PUJA_KIT_META } from '../data/pujaKitData';
@@ -148,8 +150,8 @@ export const ProductDetailPage: React.FC = () => {
     return base;
   }, [baseProduct, remote, activeVariant]);
 
+  const [openSection, setOpenSection] = useState<string | null>('overview');
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'about' | 'specifications' | 'howToWear' | 'care' | 'reviews'>('about');
 
   // Gemstone Option Selection (Section 31 & PDP Spec)
   const [gemOption, setGemOption] = useState<'Loose Stone' | 'Silver Ring' | 'Gold Ring' | 'Pendant' | 'Custom Jewellery'>('Loose Stone');
@@ -299,6 +301,185 @@ export const ProductDetailPage: React.FC = () => {
     </div>
   );
 
+
+  // ---- Detail accordion sections (text comes from Shopify metafields — see lib/productSections.ts) ----
+  const detailText = (t?: string) =>
+    t ? <p className="text-xs md:text-sm text-vedic-charcoal leading-relaxed whitespace-pre-line">{t}</p> : null;
+  const aboutNode1 = (true) ? (
+      <div className="space-y-4 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+                <p>{product.description}</p>
+        {isYantra ? (
+          <>
+            <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Association</h4>
+            <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
+              "A yantra is a sacred geometric form, traditionally worshipped with its own mantra in the home or workplace. Devotees associate each yantra with the intentions of the deity it is dedicated to. It is a devotional object — not a medical, legal or financial remedy."
+            </p>
+          </>
+        ) : isPujaKit ? (
+          <>
+            <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Why a complete kit</h4>
+            <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
+              "Puja is traditionally performed with sincerity and the right samagri at hand. This kit brings the dry samagri together with a simple vidhi guide, so nothing is missed on the day."
+            </p>
+          </>
+        ) : (
+          <>
+            <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Vedic Association</h4>
+            <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
+              "In Vedic astrological tradition, this gemstone is traditionally associated with balancing planetary frequencies and inviting divine grace."
+            </p>
+          </>
+        )}
+      </div>
+  ) : null;
+  const specificationsNode2 = (true) ? (
+      <div className={isPujaKit && !isYantra ? 'space-y-5' : 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 text-xs'}>
+        {isYantra ? (
+          <>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Yantra</span><strong>{getYantraTypeName(product.subcategory)}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Dedicated To</span><strong>{yantraMeta?.deity || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{getMaterialName(yantraMeta?.material ?? '', product.material ?? '') || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Size</span><strong>{yantraMeta?.size || product.dimensions || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Weight</span><strong>{product.weight || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Best Day to Begin</span><strong>{yantraMeta?.day || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Direction</span><strong>{yantraMeta?.direction || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">In the Box</span><strong>{yantraMeta?.includes.join(', ') || 'Yantra, placement guide'}</strong></div>
+          </>
+        ) : isPujaKit ? (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Kit For</span><strong>{kitMeta?.deity || 'Puja'}</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Suitable For</span><strong>{kitMeta?.serves || 'Home puja'}</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Net Weight</span><strong>{product.weight || '—'}</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Items in Kit</span><strong>{kitContents.length > 0 ? kitContents.length : '—'}</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{product.material || 'Pure puja samagri, packed & sealed'}</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Includes</span><strong>Step-by-step vidhi guide</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Packaging</span><strong>Sealed &amp; moisture-safe</strong></div>
+              <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Delivery</span><strong>Ships across India</strong></div>
+            </div>
+            {kitContents.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="font-serif font-bold text-base text-vedic-goldDeep">Complete samagri list</h4>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-xs md:text-sm text-vedic-charcoal">
+                  {kitContents.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-vedic-gold shrink-0 mt-0.5" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[11px] text-vedic-muted pt-1">
+                  Fresh items such as flowers, fruits, milk and curd are best bought fresh on the day of the puja.
+                </p>
+              </div>
+            )}
+          </>
+        ) : isRudraksha ? (
+          // Rudraksha has no carat/mineral-family concept — these fields come from Shopify
+          // product metafields once connected (per-Mukhi origin, bead size, certification…);
+          // demo defaults from the local catalog fill in until then.
+          <>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Mukhi (Faces)</span><strong>{product.mukhi || 'Standard'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Origin</span><strong>{product.origin || 'Nepal (Himalayan Region)'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Bead Size</span><strong>{product.sizes?.[0] || product.dimensions || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Weight</span><strong>{product.weight || '—'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{product.material || '100% Original Authentic Rudraksha'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Certification</span><strong>{product.labCertified ? (product.certificationLab || 'X-Ray Tested & Lab Certified') : 'Not Certified'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Energization</span><strong>{product.energizationNote || 'Traditionally Energized before dispatch'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Recommended Rashi</span><strong>{product.rashi?.join(', ') || 'All Rashis'}</strong></div>
+          </>
+        ) : (
+          <>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Mineral Family</span><strong>{product.material || 'Corundum'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Carat Weight</span><strong>{product.carat || 2.25} Ct</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Origin</span><strong>{product.origin || 'Ceylon'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Treatment</span><strong>{product.treatment || 'Untreated'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Shape & Cut</span><strong>{product.shape || 'Oval'}</strong></div>
+            <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Certification Lab</span><strong>{product.certificationLab || 'GTL Lab'}</strong></div>
+          </>
+        )}
+      </div>
+  ) : null;
+  const howToWearNode3 = (isYantra) ? (
+      <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p><strong>Direction:</strong> {yantraMeta?.direction || 'The North-East or East of your puja space, or as advised by your pandit.'}</p>
+        <p><strong>Best day to begin:</strong> {yantraMeta?.day || 'An auspicious day, as advised by your pandit.'}</p>
+        <p><strong>Installation:</strong> Bathe and keep the space clean. Place the yantra on a clean, raised seat facing the right direction, light a diya and take a sankalp.</p>
+        {yantraMeta?.mantra && (
+          <p><strong>Mantra:</strong> <span className="italic">{yantraMeta.mantra}</span> — chant it after offering a diya and flowers.</p>
+        )}
+        <p><strong>Energization:</strong> {product.energizationNote || 'A pandit can energize your yantra (Pran Pratishtha) on request — contact us before ordering.'}</p>
+        <p className="text-[11px] text-vedic-muted">Practices vary by family and lineage — please confirm with your pandit if you follow a specific tradition.</p>
+      </div>
+  ) : null;
+  const howToWearNode4 = (isPujaKit) ? (
+      <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p><strong>Prepare:</strong> Bathe, wear clean clothes and clean the puja space. Keep the samagri from this kit and fresh items (flowers, fruit, milk) ready.</p>
+        <p><strong>Sankalp &amp; invocation:</strong> Light the diya, take the sankalp and invoke the deity, following the vidhi guide included in the kit.</p>
+        <p><strong>Offerings:</strong> Offer the samagri in the order given in the guide — kumkum, akshat, chandan, flowers, dhoop and aarti.</p>
+        <p><strong>Conclude:</strong> Finish with aarti and prasad. A pandit can guide you over WhatsApp if you have any doubt about the vidhi.</p>
+      </div>
+  ) : null;
+  const howToWearNode5 = (!isPujaKit && !isYantra) ? (
+      <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p><strong>Metal:</strong> Gold, Silver, or Panchdhatu as per birth chart requirement.</p>
+        <p><strong>Finger:</strong> Prescribed finger based on planet (e.g. Ring finger for Sun, Little finger for Mercury, Middle finger for Saturn).</p>
+        <p><strong>Ritual:</strong> Cleanse in Gangajal and energize with Vedic Beeja Mantras on the prescribed weekday morning.</p>
+      </div>
+  ) : null;
+  const careNode6 = (isPujaKit) ? (
+      <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p>• {product.careInstructions || 'Store unused samagri in a cool, dry place.'}</p>
+        <p>• Keep the pouches sealed after opening to keep the fragrance and freshness.</p>
+        <p>• Keep away from direct sunlight, moisture and children.</p>
+      </div>
+  ) : null;
+  const careNode7 = (isYantra) ? (
+      <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p>• {product.careInstructions || 'Wipe gently with a soft dry cloth.'}</p>
+        <p>• Copper and brass naturally darken with time — this is normal and does not affect the yantra.</p>
+        <p>• Keep the yantra on a clean, raised surface in your puja space — not on the floor or near footwear.</p>
+        <p>• Avoid harsh chemicals, abrasive scrubbing and moisture.</p>
+      </div>
+  ) : null;
+  const careNode8 = (!isPujaKit && !isYantra) ? (
+      <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        <p>• Clean gently using warm soapy water and a soft cloth.</p>
+        <p>• Avoid harsh chemicals, household cleaners, and extreme heat.</p>
+        <p>• Store separately in a velvet pouch to prevent scratches.</p>
+      </div>
+  ) : null;
+  const benefitsNode =
+    product.benefits && product.benefits.length > 0 ? (
+      <ul className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+        {product.benefits.map((b, i) => (
+          <li key={i} className="flex gap-2"><span className="text-vedic-gold">•</span><span>{b}</span></li>
+        ))}
+      </ul>
+    ) : null;
+  const returnsNode = product.details?.returns_exchanges ? (
+    detailText(product.details.returns_exchanges)
+  ) : (
+    <p className="text-xs md:text-sm text-vedic-charcoal leading-relaxed">
+      {product.returnInformation || 'Please read our Returns & Refund policy for eligibility.'}{' '}
+      <Link to="/policies/returns" className="text-vedic-maroon font-semibold underline">View policy</Link>
+    </p>
+  );
+  const accordionSections: AccordionSection[] = [
+    { key: 'overview', title: 'Product Overview', content: (aboutNode1) },
+    { key: 'benefits', title: 'Benefits', content: benefitsNode },
+    { key: 'howToWear', title: isYantra ? 'Placement & Worship' : isPujaKit ? 'How to Perform the Puja' : 'How to wear?', content: detailText(product.details?.how_to_wear) || (howToWearNode3 || howToWearNode4 || howToWearNode5) },
+    { key: 'bestDay', title: 'Best day to wear', content: detailText(product.details?.best_day_to_wear) },
+    { key: 'mythology', title: 'The Mythology Behind It', content: detailText(product.details?.mythology) },
+    { key: 'specs', title: 'Product Specifications', content: (specificationsNode2) },
+    { key: 'care', title: 'Care Instructions', content: detailText(product.details?.care_instructions) || (careNode6 || careNode7 || careNode8) },
+    { key: 'packaging', title: 'Packaging', content: detailText(product.details?.packaging) },
+    { key: 'returns', title: 'Returns + Exchanges', content: returnsNode },
+    { key: 'cashback', title: 'Cashback Terms & Conditions', content: detailText(product.details?.cashback_terms) },
+    { key: 'reviews', title: `Reviews (${product.reviewCount})`, content: <ProductReviewsSection product={product} /> },
+  ];
+
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-12 bg-vedic-ivory text-vedic-dark pb-24 md:pb-12">
       {/* Modals */}
@@ -341,7 +522,7 @@ export const ProductDetailPage: React.FC = () => {
             overlay={
               <>
                 {product.discount > 0 && (
-                  <span className="absolute top-4 left-4 bg-vedic-maroon text-vedic-goldLight text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                  <span className="absolute top-4 left-4 bg-vedic-maroon text-vedic-dark text-xs font-bold px-3 py-1 rounded-full shadow-md">
                     {product.discount}% OFF
                   </span>
                 )}
@@ -412,14 +593,15 @@ export const ProductDetailPage: React.FC = () => {
                 {product.title}
               </h1>
 
-              <div className="flex items-center gap-3 mt-2">
+              <div className="flex items-center gap-3 mt-2 flex-wrap">
                 <div className="flex text-amber-400">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className={`w-4 h-4 ${i < Math.round(product.rating) ? 'fill-current' : 'text-gray-300'}`} />
                   ))}
                 </div>
                 {product.reviewCount > 0 && <span className="text-xs font-bold text-vedic-dark">{product.rating}</span>}
-                <span className={`text-xs text-vedic-muted ${product.reviewCount > 0 ? 'border-l border-vedic-beige pl-3' : ''}`}>
+                {product.reviewCount > 0 && <ReviewerAvatars className="border-l border-vedic-beige pl-3" />}
+                <span className="text-xs text-vedic-muted">
                   {product.reviewCount > 0 ? `${product.reviewCount} Reviews` : 'No reviews yet'}
                 </span>
               </div>
@@ -569,7 +751,7 @@ export const ProductDetailPage: React.FC = () => {
                     {kitContents.length > 8 && (
                       <button
                         type="button"
-                        onClick={() => setActiveTab('specifications')}
+                        onClick={() => setOpenSection('specs')}
                         className="px-2.5 py-1 rounded-full text-[11px] font-bold text-vedic-maroon border border-vedic-maroon/30 hover:bg-vedic-maroon hover:text-white transition-colors"
                       >
                         +{kitContents.length - 8} more
@@ -628,186 +810,8 @@ export const ProductDetailPage: React.FC = () => {
           {(isRudraksha || isPujaKit || isYantra) && guidanceBox}
         </div>
 
-      {/* Structured Details Tabs — under the info card, in the scrolling column */}
-      <div className="bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card space-y-6">
-        <div className="flex border-b border-vedic-gold/20 space-x-6 overflow-x-auto no-scrollbar">
-          {[
-            { key: 'about', label: isPujaKit || isYantra ? 'Overview' : 'Overview & Traditional Association' },
-            { key: 'specifications', label: isYantra ? 'Specifications' : isPujaKit ? "What's Inside & Kit Details" : 'Gemological Specifications' },
-            { key: 'howToWear', label: isYantra ? 'Placement & Worship' : isPujaKit ? 'How to Perform the Puja' : 'How to Wear & Energization' },
-            { key: 'care', label: isPujaKit ? 'Storage & Freshness' : 'Care & Maintenance' },
-            { key: 'reviews', label: `Reviews (${product.reviewCount})` },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as any)}
-              className={`pb-3 font-serif font-bold text-xs md:text-sm whitespace-nowrap transition-colors ${
-                activeTab === tab.key
-                  ? 'border-b-2 border-vedic-gold text-vedic-maroon font-bold'
-                  : 'text-vedic-muted hover:text-vedic-dark'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab Content */}
-        {activeTab === 'about' && (
-          <div className="space-y-4 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <h3 className="font-serif font-bold text-lg text-vedic-maroon">Product Overview</h3>
-            <p>{product.description}</p>
-            {isYantra ? (
-              <>
-                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Association</h4>
-                <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
-                  "A yantra is a sacred geometric form, traditionally worshipped with its own mantra in the home or workplace. Devotees associate each yantra with the intentions of the deity it is dedicated to. It is a devotional object — not a medical, legal or financial remedy."
-                </p>
-              </>
-            ) : isPujaKit ? (
-              <>
-                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Why a complete kit</h4>
-                <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
-                  "Puja is traditionally performed with sincerity and the right samagri at hand. This kit brings the dry samagri together with a simple vidhi guide, so nothing is missed on the day."
-                </p>
-              </>
-            ) : (
-              <>
-                <h4 className="font-serif font-bold text-base text-vedic-goldDeep pt-2">Traditional Vedic Association</h4>
-                <p className="bg-vedic-ivory p-4 rounded-2xl border border-vedic-gold/20 italic">
-                  "In Vedic astrological tradition, this gemstone is traditionally associated with balancing planetary frequencies and inviting divine grace."
-                </p>
-              </>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'specifications' && (
-          <div className={isPujaKit && !isYantra ? 'space-y-5' : 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 gap-4 text-xs'}>
-            {isYantra ? (
-              <>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Yantra</span><strong>{getYantraTypeName(product.subcategory)}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Dedicated To</span><strong>{yantraMeta?.deity || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{getMaterialName(yantraMeta?.material ?? '', product.material ?? '') || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Size</span><strong>{yantraMeta?.size || product.dimensions || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Weight</span><strong>{product.weight || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Best Day to Begin</span><strong>{yantraMeta?.day || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Direction</span><strong>{yantraMeta?.direction || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">In the Box</span><strong>{yantraMeta?.includes.join(', ') || 'Yantra, placement guide'}</strong></div>
-              </>
-            ) : isPujaKit ? (
-              <>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Kit For</span><strong>{kitMeta?.deity || 'Puja'}</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Suitable For</span><strong>{kitMeta?.serves || 'Home puja'}</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Net Weight</span><strong>{product.weight || '—'}</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Items in Kit</span><strong>{kitContents.length > 0 ? kitContents.length : '—'}</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{product.material || 'Pure puja samagri, packed & sealed'}</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Includes</span><strong>Step-by-step vidhi guide</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Packaging</span><strong>Sealed &amp; moisture-safe</strong></div>
-                  <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Delivery</span><strong>Ships across India</strong></div>
-                </div>
-                {kitContents.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="font-serif font-bold text-base text-vedic-goldDeep">Complete samagri list</h4>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-xs md:text-sm text-vedic-charcoal">
-                      {kitContents.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-vedic-gold shrink-0 mt-0.5" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-[11px] text-vedic-muted pt-1">
-                      Fresh items such as flowers, fruits, milk and curd are best bought fresh on the day of the puja.
-                    </p>
-                  </div>
-                )}
-              </>
-            ) : isRudraksha ? (
-              // Rudraksha has no carat/mineral-family concept — these fields come from Shopify
-              // product metafields once connected (per-Mukhi origin, bead size, certification…);
-              // demo defaults from the local catalog fill in until then.
-              <>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Mukhi (Faces)</span><strong>{product.mukhi || 'Standard'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Origin</span><strong>{product.origin || 'Nepal (Himalayan Region)'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Bead Size</span><strong>{product.sizes?.[0] || product.dimensions || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Weight</span><strong>{product.weight || '—'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Material</span><strong>{product.material || '100% Original Authentic Rudraksha'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Certification</span><strong>{product.labCertified ? (product.certificationLab || 'X-Ray Tested & Lab Certified') : 'Not Certified'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Energization</span><strong>{product.energizationNote || 'Traditionally Energized before dispatch'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Recommended Rashi</span><strong>{product.rashi?.join(', ') || 'All Rashis'}</strong></div>
-              </>
-            ) : (
-              <>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Mineral Family</span><strong>{product.material || 'Corundum'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Carat Weight</span><strong>{product.carat || 2.25} Ct</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Origin</span><strong>{product.origin || 'Ceylon'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Treatment</span><strong>{product.treatment || 'Untreated'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Shape & Cut</span><strong>{product.shape || 'Oval'}</strong></div>
-                <div className="p-3 bg-vedic-ivory rounded-xl border border-vedic-gold/20"><span className="text-vedic-muted block">Certification Lab</span><strong>{product.certificationLab || 'GTL Lab'}</strong></div>
-              </>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'howToWear' && isYantra && (
-          <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p><strong>Direction:</strong> {yantraMeta?.direction || 'The North-East or East of your puja space, or as advised by your pandit.'}</p>
-            <p><strong>Best day to begin:</strong> {yantraMeta?.day || 'An auspicious day, as advised by your pandit.'}</p>
-            <p><strong>Installation:</strong> Bathe and keep the space clean. Place the yantra on a clean, raised seat facing the right direction, light a diya and take a sankalp.</p>
-            {yantraMeta?.mantra && (
-              <p><strong>Mantra:</strong> <span className="italic">{yantraMeta.mantra}</span> — chant it after offering a diya and flowers.</p>
-            )}
-            <p><strong>Energization:</strong> {product.energizationNote || 'A pandit can energize your yantra (Pran Pratishtha) on request — contact us before ordering.'}</p>
-            <p className="text-[11px] text-vedic-muted">Practices vary by family and lineage — please confirm with your pandit if you follow a specific tradition.</p>
-          </div>
-        )}
-
-        {activeTab === 'howToWear' && isPujaKit && (
-          <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p><strong>Prepare:</strong> Bathe, wear clean clothes and clean the puja space. Keep the samagri from this kit and fresh items (flowers, fruit, milk) ready.</p>
-            <p><strong>Sankalp &amp; invocation:</strong> Light the diya, take the sankalp and invoke the deity, following the vidhi guide included in the kit.</p>
-            <p><strong>Offerings:</strong> Offer the samagri in the order given in the guide — kumkum, akshat, chandan, flowers, dhoop and aarti.</p>
-            <p><strong>Conclude:</strong> Finish with aarti and prasad. A pandit can guide you over WhatsApp if you have any doubt about the vidhi.</p>
-          </div>
-        )}
-
-        {activeTab === 'howToWear' && !isPujaKit && !isYantra && (
-          <div className="space-y-3 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p><strong>Metal:</strong> Gold, Silver, or Panchdhatu as per birth chart requirement.</p>
-            <p><strong>Finger:</strong> Prescribed finger based on planet (e.g. Ring finger for Sun, Little finger for Mercury, Middle finger for Saturn).</p>
-            <p><strong>Ritual:</strong> Cleanse in Gangajal and energize with Vedic Beeja Mantras on the prescribed weekday morning.</p>
-          </div>
-        )}
-
-        {activeTab === 'care' && isPujaKit && (
-          <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p>• {product.careInstructions || 'Store unused samagri in a cool, dry place.'}</p>
-            <p>• Keep the pouches sealed after opening to keep the fragrance and freshness.</p>
-            <p>• Keep away from direct sunlight, moisture and children.</p>
-          </div>
-        )}
-
-        {activeTab === 'care' && isYantra && (
-          <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p>• {product.careInstructions || 'Wipe gently with a soft dry cloth.'}</p>
-            <p>• Copper and brass naturally darken with time — this is normal and does not affect the yantra.</p>
-            <p>• Keep the yantra on a clean, raised surface in your puja space — not on the floor or near footwear.</p>
-            <p>• Avoid harsh chemicals, abrasive scrubbing and moisture.</p>
-          </div>
-        )}
-
-        {activeTab === 'care' && !isPujaKit && !isYantra && (
-          <div className="space-y-2 text-xs md:text-sm text-vedic-charcoal leading-relaxed">
-            <p>• Clean gently using warm soapy water and a soft cloth.</p>
-            <p>• Avoid harsh chemicals, household cleaners, and extreme heat.</p>
-            <p>• Store separately in a velvet pouch to prevent scratches.</p>
-          </div>
-        )}
-
-        {activeTab === 'reviews' && <ProductReviewsSection product={product} />}
-      </div>
+      {/* Detail sections — accordion, under the info card in the scrolling column */}
+      <ProductAccordion sections={accordionSections} openKey={openSection} onOpenChange={setOpenSection} />
         </div>
       </div>
 

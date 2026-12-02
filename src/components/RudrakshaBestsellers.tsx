@@ -76,7 +76,7 @@ const BestsellerCard: React.FC<{ product: Product }> = ({ product }) => {
     <div className="group relative bg-white border border-vedic-gold/15 hover:border-vedic-gold/30 rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 flex flex-col">
       {/* Discount Badge */}
       {product.discount > 0 && (
-        <span className="absolute top-3 left-3 z-10 bg-vedic-maroon text-vedic-goldLight text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
+        <span className="absolute top-3 left-3 z-10 bg-vedic-maroon text-vedic-dark text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
           {product.discount}% OFF
         </span>
       )}

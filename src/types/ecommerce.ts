@@ -75,6 +75,8 @@ export interface Product {
   mukhi?: string;
   benefits: string[];
   careInstructions?: string;
+  /** Text sections from Shopify metafields (how_to_wear, mythology, packaging …) — see lib/productSections.ts */
+  details?: Record<string, string>;
   shippingInformation?: string;
   returnInformation?: string;
   energizationNote?: string;

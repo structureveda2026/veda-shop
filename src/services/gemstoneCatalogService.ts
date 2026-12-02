@@ -1,4 +1,5 @@
 import { GEMSTONE_CATALOG_DATA, GemstoneItem } from '../data/gemstoneCatalogData';
+import { DETAIL_METAFIELD_KEYS, detailsFromMetafields } from '../lib/productSections';
 import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
 import { fetchCollectionProducts, isShopifyEnabled } from '../lib/shopify';
@@ -408,7 +409,7 @@ function productToVarietyTile(product: Product, collectionHandle: string): Varie
  */
 async function fetchShopifyVarietyListings(collectionHandle: string): Promise<VarietyProductTile[]> {
   try {
-    const nodes = await fetchCollectionProducts(collectionHandle, ['carat', 'ratti', 'origin', 'treatment', 'shape', 'certification_lab', ...REVIEW_METAFIELD_KEYS]);
+    const nodes = await fetchCollectionProducts(collectionHandle, ['carat', 'ratti', 'origin', 'treatment', 'shape', 'certification_lab', ...REVIEW_METAFIELD_KEYS, ...DETAIL_METAFIELD_KEYS]);
     if (nodes.length > 0) {
       // Make sure the product page can find these by handle even if they aren't in the `gemstones` collection.
       const missing: Product[] = nodes
@@ -425,6 +426,7 @@ async function fetchShopifyVarietyListings(collectionHandle: string): Promise<Va
           compareAtPrice: n.compareAtPrice,
           discount: n.discountPercent,
           ...reviewsFromMetafields(n.metafields),
+          details: detailsFromMetafields(n.metafields),
           sku: n.sku,
           stock: n.availableForSale ? 20 : 0,
           tags: ['gemstones', ...n.tags.map((t) => t.toLowerCase())],

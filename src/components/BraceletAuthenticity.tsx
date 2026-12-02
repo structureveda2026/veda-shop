@@ -41,7 +41,7 @@ export const BraceletAuthenticity: React.FC = () => (
           <p className="text-sm text-vedic-muted max-w-xl">Short vertical videos — close-ups, bead size, wrist view, packaging and certificates.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-          <Link to="/videos" className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors whitespace-nowrap">
+          <Link to="/videos" className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold hover:text-vedic-dark text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors whitespace-nowrap">
             <PlayCircle className="w-4 h-4" /> Watch Product Videos
           </Link>
           <Link to="/authenticity" className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border border-vedic-gold/30 text-vedic-goldDark text-sm font-semibold hover:bg-vedic-gold/10 transition-colors whitespace-nowrap">

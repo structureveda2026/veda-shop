@@ -66,7 +66,7 @@ export const AdminPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('overview')}
             className={`px-4 py-2 rounded-xl transition-colors ${
-              activeTab === 'overview' ? 'bg-vedic-maroon text-vedic-gold shadow' : 'text-stone-700 hover:bg-stone-100'
+              activeTab === 'overview' ? 'bg-vedic-maroon text-vedic-dark shadow' : 'text-stone-700 hover:bg-stone-100'
             }`}
           >
             Overview
@@ -74,7 +74,7 @@ export const AdminPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('products')}
             className={`px-4 py-2 rounded-xl transition-colors ${
-              activeTab === 'products' ? 'bg-vedic-maroon text-vedic-gold shadow' : 'text-stone-700 hover:bg-stone-100'
+              activeTab === 'products' ? 'bg-vedic-maroon text-vedic-dark shadow' : 'text-stone-700 hover:bg-stone-100'
             }`}
           >
             Products ({productList.length})
@@ -82,7 +82,7 @@ export const AdminPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('orders')}
             className={`px-4 py-2 rounded-xl transition-colors ${
-              activeTab === 'orders' ? 'bg-vedic-maroon text-vedic-gold shadow' : 'text-stone-700 hover:bg-stone-100'
+              activeTab === 'orders' ? 'bg-vedic-maroon text-vedic-dark shadow' : 'text-stone-700 hover:bg-stone-100'
             }`}
           >
             Orders ({orders.length})
@@ -90,7 +90,7 @@ export const AdminPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('blog')}
             className={`px-4 py-2 rounded-xl transition-colors ${
-              activeTab === 'blog' ? 'bg-vedic-maroon text-vedic-gold shadow' : 'text-stone-700 hover:bg-stone-100'
+              activeTab === 'blog' ? 'bg-vedic-maroon text-vedic-dark shadow' : 'text-stone-700 hover:bg-stone-100'
             }`}
           >
             Blog
@@ -98,7 +98,7 @@ export const AdminPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('reviews')}
             className={`px-4 py-2 rounded-xl transition-colors ${
-              activeTab === 'reviews' ? 'bg-vedic-maroon text-vedic-gold shadow' : 'text-stone-700 hover:bg-stone-100'
+              activeTab === 'reviews' ? 'bg-vedic-maroon text-vedic-dark shadow' : 'text-stone-700 hover:bg-stone-100'
             }`}
           >
             Reviews

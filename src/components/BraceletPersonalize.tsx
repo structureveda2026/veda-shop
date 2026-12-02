@@ -68,7 +68,7 @@ export const BraceletPersonalize: React.FC = () => {
           <button
             onClick={submit}
             disabled={!choices.type}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-vedic-dark text-vedic-gold font-bold text-sm hover:bg-vedic-maroon hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-vedic-dark text-vedic-gold hover:text-vedic-dark font-bold text-sm hover:bg-vedic-maroon hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Wand2 className="w-4 h-4" />
             Create My Bracelet

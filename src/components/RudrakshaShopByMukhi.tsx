@@ -174,7 +174,7 @@ export const RudrakshaShopByMukhi: React.FC<RudrakshaShopByMukhiProps> = ({ onSe
                 >
                   {/* Discount Badge */}
                   {tile.discountPercent > 0 && (
-                    <span className="absolute top-3 left-3 z-10 bg-vedic-maroon text-vedic-goldLight text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
+                    <span className="absolute top-3 left-3 z-10 bg-vedic-maroon text-vedic-dark text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
                       {tile.discountPercent}% OFF
                     </span>
                   )}

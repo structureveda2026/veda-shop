@@ -39,11 +39,7 @@ export const HomeCategoryShowcase: React.FC<HomeCategoryShowcaseProps> = ({ id, 
     <HomeSection id={id} tone={tone} className="[&>div]:!py-8 md:[&>div]:!py-10">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5 md:mb-6">
         <div className="max-w-2xl">
-          {content.eyebrow && (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-vedic-goldDeep mb-2">{content.eyebrow}</p>
-          )}
           <h2 className="font-serif font-semibold text-2xl md:text-4xl leading-tight text-vedic-dark">{content.title}</h2>
-          {content.description && <p className="mt-2 text-sm md:text-base leading-relaxed text-vedic-muted">{content.description}</p>}
           {content.highlights.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
               {content.highlights.map((item) => (

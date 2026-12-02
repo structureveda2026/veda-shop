@@ -90,7 +90,7 @@ export const OrdersPage: React.FC = () => {
   if (!isAuthenticated) {
     return shell(
       <div className="bg-white rounded-3xl p-10 border border-vedic-gold/20 shadow-card text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-vedic-maroon text-vedic-gold flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto">
           <User className="w-8 h-8" />
         </div>
         <h2 className="font-serif font-bold text-xl text-vedic-maroon">Sign In to See Your Orders</h2>
@@ -98,7 +98,7 @@ export const OrdersPage: React.FC = () => {
           onClick={() => openAuthModal('Sign in to view and track your orders.')}
           className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark"
         >
-          Sign In / Register
+          Log In
         </button>
       </div>
     );

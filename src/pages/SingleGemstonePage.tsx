@@ -634,7 +634,7 @@ export const SingleGemstonePage: React.FC = () => {
                           style={{ background: varietyCardGradient }}
                         >
                           {product.discountPercent > 0 && (
-                            <span className="absolute top-1.5 left-1.5 z-10 bg-vedic-maroon text-vedic-goldLight text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
+                            <span className="absolute top-1.5 left-1.5 z-10 bg-vedic-maroon text-vedic-dark text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md">
                               {product.discountPercent}% OFF
                             </span>
                           )}
@@ -751,7 +751,7 @@ export const SingleGemstonePage: React.FC = () => {
                         style={{ background: varietyCardGradient }}
                       >
                         {product.discountPercent > 0 && (
-                          <span className="absolute top-2.5 left-2.5 z-10 bg-vedic-maroon text-vedic-goldLight text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md">
+                          <span className="absolute top-2.5 left-2.5 z-10 bg-vedic-maroon text-vedic-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md">
                             {product.discountPercent}% OFF
                           </span>
                         )}

@@ -102,7 +102,7 @@ export const RudrakshaAuthenticity: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               to="/guides/rudraksha"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold hover:text-vedic-dark text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors whitespace-nowrap"
             >
               Read Complete Guide
               <ArrowRight className="w-3.5 h-3.5" />

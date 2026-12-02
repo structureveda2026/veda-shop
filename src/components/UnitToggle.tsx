@@ -11,7 +11,7 @@ export const UnitToggle: React.FC = () => {
         onClick={() => setUnit('carat')}
         className={`px-3 py-1 rounded-full transition-all duration-200 ${
           unit === 'carat'
-            ? 'bg-vedic-maroon text-vedic-gold shadow-md'
+            ? 'bg-vedic-maroon text-vedic-dark shadow-md'
             : 'text-vedic-dark hover:bg-vedic-gold/20'
         }`}
       >
@@ -21,7 +21,7 @@ export const UnitToggle: React.FC = () => {
         onClick={() => setUnit('ratti')}
         className={`px-3 py-1 rounded-full transition-all duration-200 ${
           unit === 'ratti'
-            ? 'bg-vedic-maroon text-vedic-gold shadow-md'
+            ? 'bg-vedic-maroon text-vedic-dark shadow-md'
             : 'text-vedic-dark hover:bg-vedic-gold/20'
         }`}
       >

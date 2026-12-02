@@ -49,7 +49,7 @@ export const AccountPage: React.FC = () => {
   if (!isAuthenticated || !user) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-vedic-maroon text-vedic-gold flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto">
           <User className="w-8 h-8" />
         </div>
         <h2 className="font-serif font-bold text-xl text-vedic-maroon">Sign In to View Your Account</h2>
@@ -128,7 +128,7 @@ export const AccountPage: React.FC = () => {
 
       <div className="bg-white rounded-3xl p-6 border border-vedic-gold/20 shadow-card flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-gold flex items-center justify-center font-bold font-serif text-xl border-2 border-vedic-gold">
+          <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center font-bold font-serif text-xl border-2 border-vedic-gold">
             {initials || 'U'}
           </div>
           <div>

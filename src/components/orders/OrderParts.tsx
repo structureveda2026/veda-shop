@@ -58,7 +58,7 @@ export const OrderTimeline: React.FC<{ steps: OrderTimelineStep[] }> = ({ steps 
             step.done
               ? step.current
                 ? 'bg-vedic-gold border-vedic-maroon text-vedic-maroon ring-4 ring-vedic-gold/25'
-                : 'bg-vedic-maroon border-vedic-gold text-vedic-gold'
+                : 'bg-vedic-maroon border-vedic-gold text-vedic-dark'
               : 'bg-vedic-ivory border-gray-300 text-gray-400'
           }`}
         >

@@ -98,7 +98,7 @@ export const AiGemstoneAssistant: React.FC = () => {
       {isOpen && (
         <div className="fixed bottom-24 right-4 sm:right-6 z-50 w-[92vw] sm:w-[420px] h-[550px] bg-stone-950/95 backdrop-blur-2xl border-2 border-vedic-gold/40 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
           {/* Header */}
-          <div className="bg-vedic-maroon p-4 text-vedic-goldLight flex items-center justify-between border-b border-vedic-gold/30">
+          <div className="bg-vedic-maroon p-4 text-vedic-dark flex items-center justify-between border-b border-vedic-gold/30">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-vedic-gold/20 border border-vedic-gold flex items-center justify-center text-vedic-gold">
                 <Sparkles className="w-5 h-5" />

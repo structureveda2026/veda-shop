@@ -1,4 +1,5 @@
 import { CATEGORIES } from '../data/categories';
+import { DETAIL_METAFIELD_KEYS, detailsFromMetafields } from '../lib/productSections';
 import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { RASHI_LIST } from '../data/rashiData';
 import { registerRuntimeProducts } from '../data/products';
@@ -61,6 +62,7 @@ const METAFIELD_KEYS = [
   'carat',
   'ratti',
   ...REVIEW_METAFIELD_KEYS,
+  ...DETAIL_METAFIELD_KEYS,
 ];
 
 /** True for a product that came from Shopify (its id is a Shopify variant gid), false for the built-in demo products. */
@@ -153,6 +155,7 @@ function mapProduct(node: ShopifyCollectionProduct, category: CategorySlug): Pro
     discount: node.discountPercent,
     // From the product's custom.rating / custom.review_count metafields (0 = no reviews yet).
     ...reviewsFromMetafields(mf),
+    details: detailsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 20 : 0,
     material: mf.material,

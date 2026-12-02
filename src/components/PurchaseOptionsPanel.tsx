@@ -113,7 +113,7 @@ export const PurchaseOptionsPanel: React.FC<PurchaseOptionsPanelProps> = ({
                       <span
                         aria-hidden="true"
                         className={`pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 translate-y-1 scale-90 opacity-0 transition-all duration-200 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 z-20 rounded-full px-2.5 py-1 text-[11px] font-extrabold shadow-md ${
-                          extra > 0 ? 'bg-vedic-maroon text-vedic-goldLight' : 'bg-emerald-600 text-white'
+                          extra > 0 ? 'bg-vedic-maroon text-vedic-dark' : 'bg-emerald-600 text-white'
                         }`}
                       >
                         {extra > 0 ? '+' : '−'}
@@ -148,7 +148,7 @@ export const PurchaseOptionsPanel: React.FC<PurchaseOptionsPanelProps> = ({
               >
                 <span
                   className={`w-5 h-5 shrink-0 rounded-md border flex items-center justify-center transition-colors ${
-                    checked ? 'bg-vedic-maroon border-vedic-maroon text-vedic-goldLight' : 'bg-white border-vedic-gold/50'
+                    checked ? 'bg-vedic-maroon border-vedic-maroon text-vedic-dark' : 'bg-white border-vedic-gold/50'
                   }`}
                 >
                   {checked && <Check className="w-3.5 h-3.5" strokeWidth={3} />}

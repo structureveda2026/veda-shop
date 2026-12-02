@@ -449,7 +449,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                 style={{ background: varietyCardGradient }}
               >
                 {product.discountPercent > 0 && (
-                  <span className="absolute top-4 left-4 z-10 bg-vedic-maroon text-vedic-goldLight text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                  <span className="absolute top-4 left-4 z-10 bg-vedic-maroon text-vedic-dark text-xs font-bold px-3 py-1 rounded-full shadow-md">
                     {product.discountPercent}% OFF
                   </span>
                 )}

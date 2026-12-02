@@ -39,7 +39,7 @@ export const RudrakshaGuidanceCTA: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               to="/contact?subject=Vedic%20Astrology%20Consultation"
-              className="bg-vedic-dark hover:bg-vedic-maroon text-vedic-goldLight font-serif font-bold text-sm px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2 whitespace-nowrap"
+              className="bg-vedic-dark hover:bg-vedic-maroon text-vedic-goldLight hover:text-vedic-dark font-serif font-bold text-sm px-6 py-3.5 rounded-full shadow-lg hover:scale-105 transition-transform flex items-center justify-center gap-2 whitespace-nowrap"
             >
               Consult an Astrologer
             </Link>

@@ -117,7 +117,7 @@ export const OrderSuccessPage: React.FC = () => {
       </div>
 
       <div className="space-y-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-gold bg-vedic-maroon px-3 py-1 rounded-full">
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-dark bg-vedic-maroon px-3 py-1 rounded-full">
           <Sparkles className="w-3.5 h-3.5" /> {phase === 'loading' ? (isCod ? 'Placing your order…' : 'Confirming your payment…') : 'Order Successfully Placed & Consecrated'}
         </span>
         <h1 className="font-serif font-extrabold text-3xl md:text-4xl text-vedic-maroon">Thank You For Your Divine Purchase!</h1>

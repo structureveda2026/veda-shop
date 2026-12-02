@@ -45,7 +45,7 @@ const THEMES = {
     liveBtn: 'hover:bg-white/15 disabled:opacity-40',
   },
   solid: {
-    idle: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-ivory shadow-md [&>svg]:text-vedic-gold',
+    idle: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-ivory shadow-md [&>svg]:text-vedic-dark',
     add: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-ivory',
     picker: 'bg-vedic-ivory border border-vedic-gold/30 text-vedic-maroon',
     pickerBtn: 'hover:bg-vedic-gold/15 disabled:text-vedic-muted',

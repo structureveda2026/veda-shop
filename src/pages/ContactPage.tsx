@@ -110,7 +110,7 @@ export const ContactPage: React.FC = () => {
 
             {submitted ? (
               <div className="p-8 text-center bg-vedic-ivory rounded-2xl border border-vedic-gold">
-                <div className="w-16 h-16 bg-vedic-maroon rounded-full flex items-center justify-center mx-auto mb-4 text-vedic-gold">
+                <div className="w-16 h-16 bg-vedic-maroon rounded-full flex items-center justify-center mx-auto mb-4 text-vedic-dark">
                   <ShieldCheck className="w-8 h-8" />
                 </div>
                 <h3 className="font-serif font-bold text-xl text-vedic-maroon">
@@ -121,7 +121,7 @@ export const ContactPage: React.FC = () => {
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="mt-6 px-6 py-2.5 bg-vedic-maroon text-vedic-goldLight font-bold text-xs rounded-full hover:bg-vedic-maroonDark transition-colors"
+                  className="mt-6 px-6 py-2.5 bg-vedic-maroon text-vedic-dark font-bold text-xs rounded-full hover:bg-vedic-maroonDark transition-colors"
                 >
                   Send Another Message
                 </button>
@@ -207,7 +207,7 @@ export const ContactPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 bg-vedic-maroon text-vedic-goldLight font-bold text-sm rounded-xl hover:bg-vedic-maroonDark transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-vedic-maroon text-vedic-dark font-bold text-sm rounded-xl hover:bg-vedic-maroonDark transition-all shadow-md flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4 text-vedic-gold" />
                   Submit Inquiry to Veda Structure

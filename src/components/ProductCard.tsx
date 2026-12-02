@@ -31,7 +31,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showPrice = t
         {/* Badges Overlay */}
         <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
           {product.discount > 0 && (
-            <span className="bg-vedic-maroon text-vedic-goldLight text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md">
+            <span className="bg-vedic-maroon text-vedic-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md">
               {product.discount}% OFF
             </span>
           )}

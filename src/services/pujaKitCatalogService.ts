@@ -1,4 +1,5 @@
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
+import { DETAIL_METAFIELD_KEYS, detailsFromMetafields } from '../lib/productSections';
 import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { CATEGORIES } from '../data/categories';
 import { PUJA_KIT_META, registerPujaKitMeta, kitArt, type PujaKitMeta } from '../data/pujaKitData';
@@ -215,7 +216,7 @@ function localKits(): PujaKitView[] {
 export const PUJA_KIT_COLLECTION_HANDLE = 'puja-kits';
 
 /** Product metafields (namespace `custom`, "Storefront access" ON). All optional — see data/pujaKitData.ts. */
-const KIT_METAFIELD_KEYS = ['kit_type', 'kit_contents', 'kit_deity', 'kit_occasions', 'kit_purposes', 'kit_serves', 'kit_weight', ...REVIEW_METAFIELD_KEYS];
+const KIT_METAFIELD_KEYS = ['kit_type', 'kit_contents', 'kit_deity', 'kit_occasions', 'kit_purposes', 'kit_serves', 'kit_weight', ...REVIEW_METAFIELD_KEYS, ...DETAIL_METAFIELD_KEYS];
 
 const slugifyKit = (value: string) => value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
@@ -282,6 +283,7 @@ function mapShopifyKit(node: ShopifyCollectionProduct): PujaKitView {
     compareAtPrice: node.compareAtPrice,
     discount: node.discountPercent,
     ...reviewsFromMetafields(mf),
+    details: detailsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 40 : 0,
     sizes: ['Standard Kit'],

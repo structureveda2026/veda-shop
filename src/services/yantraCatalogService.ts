@@ -1,4 +1,5 @@
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
+import { DETAIL_METAFIELD_KEYS, detailsFromMetafields } from '../lib/productSections';
 import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { CATEGORIES } from '../data/categories';
 import { YANTRA_META, registerYantraMeta, yantraArt, type YantraAccent, type YantraMeta } from '../data/yantraData';
@@ -52,7 +53,8 @@ const YANTRA_METAFIELD_KEYS = [
   'yantra_day',
   'yantra_size',
   'yantra_includes',
-  ...REVIEW_METAFIELD_KEYS
+  ...REVIEW_METAFIELD_KEYS,
+  ...DETAIL_METAFIELD_KEYS
 ];
 
 // ---------------------------------------------------------------------------
@@ -320,6 +322,7 @@ function mapShopifyYantra(node: ShopifyCollectionProduct): YantraView {
     compareAtPrice: node.compareAtPrice,
     discount: node.discountPercent,
     ...reviewsFromMetafields(mf),
+    details: detailsFromMetafields(mf),
     sku: node.sku,
     stock: node.availableForSale ? 20 : 0,
     sizes: size ? [size] : undefined,

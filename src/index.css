@@ -26,7 +26,7 @@
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6B1C23;
+  background: #F5B041;
 }
 
 /* Gold Gradient utilities */
@@ -41,7 +41,7 @@
 }
 
 .bg-maroon-gradient {
-  background: linear-gradient(135deg, #4D1217 0%, #6B1C23 50%, #8B2630 100%);
+  background: linear-gradient(135deg, #E9A331 0%, #F5B041 50%, #F7C566 100%);
 }
 
 /* Glassmorphism effects */

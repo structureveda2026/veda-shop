@@ -107,7 +107,7 @@ export const RudrakshaWearAndEnergize: React.FC = () => {
 
               <Link
                 to="/contact?subject=Rudraksha%20Energization"
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-vedic-dark text-vedic-gold hover:text-vedic-dark text-sm font-semibold hover:bg-vedic-maroon hover:text-white transition-colors"
               >
                 Book Energization
                 <ArrowRight className="w-3.5 h-3.5" />

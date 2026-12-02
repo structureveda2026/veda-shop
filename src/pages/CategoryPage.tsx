@@ -77,7 +77,7 @@ export const CategoryPage: React.FC = () => {
               to={`/collections/${currentCategory.slug}`}
               className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
                 !subcategory || subcategory === 'all'
-                  ? 'bg-vedic-maroon text-vedic-goldLight border-vedic-gold shadow-md'
+                  ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-md'
                   : 'bg-white text-vedic-dark border-vedic-gold/20 hover:border-vedic-gold'
               }`}
             >
@@ -92,7 +92,7 @@ export const CategoryPage: React.FC = () => {
                   to={`/collections/${currentCategory.slug}/${sub.slug}`}
                   className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${
                     isActive
-                      ? 'bg-vedic-maroon text-vedic-goldLight border-vedic-gold shadow-md'
+                      ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-md'
                       : 'bg-white text-vedic-dark border-vedic-gold/20 hover:border-vedic-gold'
                   }`}
                 >

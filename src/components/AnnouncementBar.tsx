@@ -24,17 +24,17 @@ export const AnnouncementBar: React.FC = () => {
         {/* Left Trust Statement */}
         <div className="hidden lg:flex items-center space-x-4 text-[11px] font-medium tracking-wide">
           <span className="flex items-center gap-1 text-vedic-dark">
-            <ShieldCheck className="w-3.5 h-3.5 text-vedic-maroon" /> Kashi Heritage
+            <ShieldCheck className="w-3.5 h-3.5 text-vedic-dark" /> Kashi Heritage
           </span>
           <span className="flex items-center gap-1 text-vedic-dark">
-            <Sparkles className="w-3.5 h-3.5 text-vedic-maroon" /> Lab Certified
+            <Sparkles className="w-3.5 h-3.5 text-vedic-dark" /> Lab Certified
           </span>
         </div>
 
         {/* Dynamic Carousel Message */}
         <div className="flex-1 flex justify-center items-center font-medium">
           <span className="flex items-center gap-2 text-center text-xs md:text-sm">
-            <Truck className="w-4 h-4 text-vedic-maroon shrink-0 animate-pulse" />
+            <Truck className="w-4 h-4 text-vedic-dark shrink-0 animate-pulse" />
             <span className="text-vedic-dark">{ANNOUNCEMENTS[index]}</span>
           </span>
         </div>

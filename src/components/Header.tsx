@@ -169,7 +169,7 @@ export const Header: React.FC = () => {
                 className="hidden sm:flex flex-col items-center text-vedic-dark hover:text-vedic-maroon transition-colors"
                 title="My Account"
               >
-                <span className="w-5 h-5 rounded-full bg-vedic-maroon text-vedic-gold flex items-center justify-center text-[9px] font-bold border border-vedic-gold/40">
+                <span className="w-5 h-5 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center text-[9px] font-bold border border-vedic-gold/40">
                   {(user?.fullName || 'U').trim().charAt(0).toUpperCase()}
                 </span>
                 <span className="text-[10px] font-medium mt-0.5">
