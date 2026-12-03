@@ -13,7 +13,7 @@ export const VideosPage: React.FC = () => {
         <Breadcrumb items={[{ label: 'Video Knowledge' }]} />
       </div>
 
-      <section className="bg-vedic-maroon text-vedic-ivory py-14 text-center border-b-4 border-vedic-gold">
+      <section className="bg-vedic-maroon text-vedic-dark py-14 text-center border-b-4 border-vedic-gold">
         <div className="max-w-4xl mx-auto px-4 space-y-3">
           <span className="inline-flex items-center gap-1.5 bg-vedic-gold/20 text-vedic-gold border border-vedic-gold/40 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
             <Play className="w-3.5 h-3.5 fill-current" /> Video Commerce & Guidance

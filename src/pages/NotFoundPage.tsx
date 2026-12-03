@@ -20,7 +20,7 @@ export const NotFoundPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
         <Link
           to="/"
-          className="bg-vedic-maroon text-vedic-ivory px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2"
+          className="bg-vedic-maroon text-vedic-dark px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2"
         >
           <Home className="w-4 h-4 text-vedic-gold" /> Return Home
         </Link>

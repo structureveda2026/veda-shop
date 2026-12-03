@@ -61,7 +61,7 @@ export const SinglePurposePage: React.FC = () => {
               <Compass className="w-8 h-8 text-vedic-goldDark" />
             </div>
             <div className="space-y-2 flex-1">
-              <h2 className="font-serif font-bold text-2xl text-vedic-maroon">
+              <h2 className="font-serif font-bold text-2xl text-vedic-dark">
                 Understanding {purpose.name} in Vedic Tradition
               </h2>
               <p className="text-xs md:text-sm text-vedic-charcoal leading-relaxed">
@@ -81,7 +81,7 @@ export const SinglePurposePage: React.FC = () => {
           <span className="text-xs font-bold text-vedic-goldDark uppercase tracking-widest">
             Curated Selection
           </span>
-          <h2 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-maroon mt-1">
+          <h2 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-dark mt-1">
             Recommended Products for {purpose.name}
           </h2>
           <p className="text-xs text-vedic-muted mt-1">
@@ -129,7 +129,7 @@ export const SinglePurposePage: React.FC = () => {
             <span className="text-xs font-bold text-vedic-goldDark uppercase tracking-widest flex items-center justify-center gap-1">
               <HelpCircle className="w-4 h-4 text-vedic-gold" /> Clear Doubts
             </span>
-            <h3 className="font-serif font-extrabold text-2xl text-vedic-maroon">
+            <h3 className="font-serif font-extrabold text-2xl text-vedic-dark">
               Frequently Asked Questions on {purpose.name}
             </h3>
           </div>

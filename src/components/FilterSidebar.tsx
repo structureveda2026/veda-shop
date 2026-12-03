@@ -46,7 +46,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, onChange,
                   onClick={() => setCategory(cat.slug)}
                   aria-pressed={selected}
                   className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2 rounded-xl text-[13px] transition-colors ${
-                    selected ? 'bg-vedic-maroon text-white font-bold shadow-sm' : 'text-vedic-charcoal font-medium hover:bg-vedic-gold/15'
+                    selected ? 'bg-vedic-maroon text-vedic-dark font-bold shadow-sm' : 'text-vedic-charcoal font-medium hover:bg-vedic-gold/15'
                   }`}
                 >
                   <span className="truncate">{cat.name}</span>
@@ -82,7 +82,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({ filters, onChange,
       <div className="space-y-2 pt-4 border-t border-vedic-gold/20">
         <div className="flex justify-between items-center">
           <h4 className={heading}>Max Price</h4>
-          <span className="text-xs font-bold text-vedic-maroon">Up to ₹{priceMax.toLocaleString('en-IN')}</span>
+          <span className="text-xs font-bold text-vedic-dark">Up to ₹{priceMax.toLocaleString('en-IN')}</span>
         </div>
         <input
           type="range"

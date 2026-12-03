@@ -9,7 +9,7 @@ export const AboutPage: React.FC = () => {
         <Breadcrumb items={[{ label: 'About Veda Structure' }]} />
 
         {/* Hero Banner */}
-        <div className="bg-vedic-maroon text-vedic-ivory rounded-3xl p-8 md:p-14 my-8 shadow-xl border-2 border-vedic-gold relative overflow-hidden">
+        <div className="bg-vedic-maroon text-vedic-dark rounded-3xl p-8 md:p-14 my-8 shadow-xl border-2 border-vedic-gold relative overflow-hidden">
           <div className="relative z-10 max-w-3xl">
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-vedic-gold bg-vedic-gold/20 px-3 py-1 rounded-full border border-vedic-gold/40 mb-3">
               Established 2022 • Varanasi, India

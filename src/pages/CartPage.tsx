@@ -48,7 +48,7 @@ export const CartPage: React.FC = () => {
         </p>
         <Link
           to="/"
-          className="inline-block bg-vedic-maroon text-vedic-ivory px-8 py-3 rounded-full text-xs font-bold shadow-lg hover:bg-vedic-maroonDark transition-colors"
+          className="inline-block bg-vedic-maroon text-vedic-dark px-8 py-3 rounded-full text-xs font-bold shadow-lg hover:bg-vedic-maroonDark transition-colors"
         >
           Back to Home
         </Link>
@@ -91,7 +91,7 @@ export const CartPage: React.FC = () => {
               <p className="text-xs text-vedic-dark font-medium flex items-center gap-2">
                 <Truck className="w-4 h-4 text-vedic-goldDark shrink-0" />
                 <span>
-                  Add <span className="font-bold text-vedic-maroon">₹{freeShippingNeeded.toLocaleString('en-IN')}</span> more for{' '}
+                  Add <span className="font-bold text-vedic-dark">₹{freeShippingNeeded.toLocaleString('en-IN')}</span> more for{' '}
                   <span className="font-bold text-vedic-goldDark">FREE Shipping</span>
                 </span>
               </p>
@@ -182,7 +182,7 @@ export const CartPage: React.FC = () => {
                           ₹{(comparePrice * item.quantity).toLocaleString('en-IN')}
                         </span>
                       )}
-                      <span className="text-lg font-extrabold text-vedic-maroon">
+                      <span className="text-lg font-extrabold text-vedic-dark">
                         ₹{(price * item.quantity).toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -216,7 +216,7 @@ export const CartPage: React.FC = () => {
                   </div>
                   <button
                     type="submit"
-                    className="bg-vedic-goldDark text-white px-5 py-2.5 rounded-full text-xs font-bold hover:bg-vedic-maroon transition-colors"
+                    className="bg-vedic-goldDark text-vedic-dark px-5 py-2.5 rounded-full text-xs font-bold hover:bg-vedic-maroon transition-colors"
                   >
                     Apply
                   </button>
@@ -259,7 +259,7 @@ export const CartPage: React.FC = () => {
                   {shippingFee === 0 ? <span className="text-emerald-700">FREE</span> : `₹${shippingFee}`}
                 </span>
               </div>
-              <div className="flex justify-between items-baseline text-vedic-maroon pt-3 border-t border-dashed border-vedic-gold/40">
+              <div className="flex justify-between items-baseline text-vedic-dark pt-3 border-t border-dashed border-vedic-gold/40">
                 <span className="font-serif font-bold text-base">Total Payable</span>
                 <span className="text-2xl font-extrabold">₹{grandTotal.toLocaleString('en-IN')}</span>
               </div>

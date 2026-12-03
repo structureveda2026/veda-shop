@@ -86,7 +86,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
             </div>
 
             <div className="flex items-baseline gap-2 mt-3">
-              <span className="text-2xl font-extrabold text-vedic-maroon">
+              <span className="text-2xl font-extrabold text-vedic-dark">
                 ₹{product.price.toLocaleString('en-IN')}
               </span>
               {product.compareAtPrice > product.price && (
@@ -118,7 +118,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
                       onClick={() => setSelectedSize(sz)}
                       className={`px-3 py-1 text-xs rounded-lg border font-medium transition-all ${
                         selectedSize === sz
-                          ? 'border-vedic-maroon bg-vedic-maroon text-white font-bold'
+                          ? 'border-vedic-maroon bg-vedic-maroon text-vedic-dark font-bold'
                           : 'border-vedic-gold/30 bg-white text-vedic-dark hover:border-vedic-gold'
                       }`}
                     >

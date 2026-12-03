@@ -82,7 +82,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 <Link
                   to="/rudraksha"
                   onClick={onClose}
-                  className="block mb-3 text-center py-2 rounded-lg bg-vedic-maroon text-vedic-ivory text-xs font-bold"
+                  className="block mb-3 text-center py-2 rounded-lg bg-vedic-maroon text-vedic-dark text-xs font-bold"
                 >
                   View Rudraksha Page →
                 </Link>
@@ -149,7 +149,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 <Link
                   to="/bracelets"
                   onClick={onClose}
-                  className="block mb-3 text-center py-2 rounded-lg bg-vedic-maroon text-vedic-ivory text-xs font-bold"
+                  className="block mb-3 text-center py-2 rounded-lg bg-vedic-maroon text-vedic-dark text-xs font-bold"
                 >
                   View Bracelet Page →
                 </Link>

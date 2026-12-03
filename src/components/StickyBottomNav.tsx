@@ -56,7 +56,7 @@ export const StickyBottomNav: React.FC<StickyBottomNavProps> = () => {
                   <div className="relative">
                     <Icon className="w-5 h-5" />
                     {item.badge > 0 && (
-                      <span className="absolute -top-1.5 -right-2.5 bg-vedic-maroon text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
+                      <span className="absolute -top-1.5 -right-2.5 bg-vedic-maroon text-vedic-dark text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
                         {item.badge}
                       </span>
                     )}
@@ -77,7 +77,7 @@ export const StickyBottomNav: React.FC<StickyBottomNavProps> = () => {
                 <div className="relative">
                   <Icon className={`w-5 h-5 ${isActive ? 'text-vedic-maroon scale-110' : ''}`} />
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 bg-vedic-maroon text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1.5 -right-2.5 bg-vedic-maroon text-vedic-dark text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                       {item.badge}
                     </span>
                   )}

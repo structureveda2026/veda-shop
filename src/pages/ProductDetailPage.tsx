@@ -574,7 +574,7 @@ export const ProductDetailPage: React.FC = () => {
                     </span>
                   )}
                   <div className="flex items-baseline gap-3">
-                    <span className="text-3xl font-extrabold text-vedic-maroon">
+                    <span className="text-3xl font-extrabold text-vedic-dark">
                       ₹{product.price.toLocaleString('en-IN')}
                     </span>
                     {product.compareAtPrice > product.price && (
@@ -589,7 +589,7 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             <div className="order-1 min-w-0 lg:flex-1">
-              <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-maroon leading-snug">
+              <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-dark leading-snug">
                 {product.title}
               </h1>
 
@@ -826,9 +826,9 @@ export const ProductDetailPage: React.FC = () => {
           <img src={product.images[0]} alt="" className="w-11 h-11 rounded-full object-cover border border-vedic-gold/30" draggable={false} />
         )}
         <div className="min-w-0 max-w-[260px]">
-          <p className="font-serif font-bold text-sm text-vedic-maroon truncate">{product.title}</p>
+          <p className="font-serif font-bold text-sm text-vedic-dark truncate">{product.title}</p>
           <p className="text-xs">
-            <span className="font-extrabold text-vedic-maroon">₹{product.price.toLocaleString('en-IN')}</span>
+            <span className="font-extrabold text-vedic-dark">₹{product.price.toLocaleString('en-IN')}</span>
             {product.compareAtPrice > product.price && (
               <span className="ml-1.5 text-vedic-muted line-through">₹{product.compareAtPrice.toLocaleString('en-IN')}</span>
             )}

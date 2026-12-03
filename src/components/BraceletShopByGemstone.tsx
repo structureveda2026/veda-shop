@@ -60,7 +60,7 @@ export const BraceletShopByGemstone: React.FC = () => {
                 </span>
                 <h3 className="font-serif font-semibold text-vedic-dark text-[12px] sm:text-sm leading-snug">{tile.title}</h3>
                 {tile.product ? (
-                  <p className="text-[10px] font-bold text-vedic-maroon">₹{tile.product.price.toLocaleString('en-IN')}</p>
+                  <p className="text-[10px] font-bold text-vedic-dark">₹{tile.product.price.toLocaleString('en-IN')}</p>
                 ) : (
                   <p className="text-[10px] text-vedic-muted">Coming soon</p>
                 )}

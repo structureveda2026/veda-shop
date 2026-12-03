@@ -259,7 +259,7 @@ export const ReturnExchangeModal: React.FC<{
             <button
               onClick={submit}
               disabled={!canSubmit}
-              className="flex-1 bg-vedic-maroon text-white py-2.5 rounded-full font-bold hover:bg-vedic-maroonDark flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1 bg-vedic-maroon text-vedic-dark py-2.5 rounded-full font-bold hover:bg-vedic-maroonDark flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} {mode === 'return' ? 'Submit Return Request' : 'Submit Exchange Request'}
             </button>

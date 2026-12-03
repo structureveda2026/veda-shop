@@ -58,7 +58,7 @@ export const AccountPage: React.FC = () => {
         </p>
         <button
           onClick={() => openAuthModal()}
-          className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
+          className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
         >
           Log In
         </button>
@@ -152,7 +152,7 @@ export const AccountPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('profile')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
-              activeTab === 'profile' ? 'bg-vedic-maroon text-white' : 'text-vedic-dark hover:bg-vedic-ivory'
+              activeTab === 'profile' ? 'bg-vedic-maroon text-vedic-dark' : 'text-vedic-dark hover:bg-vedic-ivory'
             }`}
           >
             <User className="w-4 h-4 text-vedic-gold" /> Personal Profile
@@ -168,7 +168,7 @@ export const AccountPage: React.FC = () => {
             <button
             onClick={() => setActiveTab('orders')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
-              activeTab === 'orders' ? 'bg-vedic-maroon text-white' : 'text-vedic-dark hover:bg-vedic-ivory'
+              activeTab === 'orders' ? 'bg-vedic-maroon text-vedic-dark' : 'text-vedic-dark hover:bg-vedic-ivory'
             }`}
           >
             <Package className="w-4 h-4 text-vedic-gold" /> My Orders History ({orders.length})
@@ -177,7 +177,7 @@ export const AccountPage: React.FC = () => {
           <button
             onClick={() => setActiveTab('addresses')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
-              activeTab === 'addresses' ? 'bg-vedic-maroon text-white' : 'text-vedic-dark hover:bg-vedic-ivory'
+              activeTab === 'addresses' ? 'bg-vedic-maroon text-vedic-dark' : 'text-vedic-dark hover:bg-vedic-ivory'
             }`}
           >
             <MapPin className="w-4 h-4 text-vedic-gold" /> Saved Delivery Addresses
@@ -231,7 +231,7 @@ export const AccountPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={profileSaving}
-                  className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2 disabled:opacity-60"
+                  className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2 disabled:opacity-60"
                 >
                   {profileSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Save Changes
@@ -252,7 +252,7 @@ export const AccountPage: React.FC = () => {
                   <p className="text-xs text-vedic-muted">You haven't placed any orders yet.</p>
                   <Link
                     to="/shop"
-                    className="inline-block bg-vedic-maroon text-white px-5 py-2 rounded-full text-xs font-bold"
+                    className="inline-block bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full text-xs font-bold"
                   >
                     Start Shopping
                   </Link>
@@ -359,7 +359,7 @@ export const AccountPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={addressSaving}
-                      className="bg-vedic-maroon text-white px-5 py-2 rounded-full font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2 disabled:opacity-60"
+                      className="bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2 disabled:opacity-60"
                     >
                       {addressSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       {editingAddressId ? 'Update Address' : 'Save Address'}

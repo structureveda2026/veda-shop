@@ -52,7 +52,7 @@ export const VideoProductCard: React.FC<VideoProductCardProps> = ({ product }) =
             {product.title}
           </h4>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-sm font-extrabold text-vedic-maroon">
+            <span className="text-sm font-extrabold text-vedic-dark">
               ₹{product.price.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] text-vedic-muted line-through">

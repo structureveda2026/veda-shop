@@ -56,7 +56,7 @@ export const PolicyPage: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-wider text-vedic-goldDark">Legal & Customer Policy</span>
         </div>
 
-        <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-maroon">
+        <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-dark">
           {currentPolicy.title}
         </h1>
 

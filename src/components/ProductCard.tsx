@@ -138,7 +138,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showPrice = t
             <div className="mt-3 pt-2 border-t border-vedic-beige flex items-center justify-between flex-wrap gap-2">
               <div>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-sm md:text-base font-extrabold text-vedic-maroon">
+                  <span className="text-sm md:text-base font-extrabold text-vedic-dark">
                     ₹{product.price.toLocaleString('en-IN')}
                   </span>
                   {product.compareAtPrice > product.price && (

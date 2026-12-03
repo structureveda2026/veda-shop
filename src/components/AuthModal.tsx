@@ -167,7 +167,7 @@ export const AuthModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-vedic-maroon text-white py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full bg-vedic-maroon text-vedic-dark py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Send OTP
@@ -195,7 +195,7 @@ export const AuthModal: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-vedic-maroon text-white py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full bg-vedic-maroon text-vedic-dark py-3 rounded-xl text-sm font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Verify & Log In

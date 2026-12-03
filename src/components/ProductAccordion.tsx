@@ -28,7 +28,7 @@ export const ProductAccordion: React.FC<{ sections: AccordionSection[]; openKey?
                 aria-controls={`acc-${s.key}`}
                 className="w-full flex items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vedic-gold rounded-lg"
               >
-                <span className={`font-serif font-bold text-[15px] md:text-base transition-colors ${open ? 'text-vedic-maroon' : 'text-vedic-dark'}`}>
+                <span className={`font-serif font-bold text-[15px] md:text-base transition-colors ${open ? 'text-vedic-dark' : 'text-vedic-dark'}`}>
                   {s.title}
                 </span>
                 {open ? <X className="w-4 h-4 text-vedic-goldDeep shrink-0" /> : <Plus className="w-4 h-4 text-vedic-goldDeep shrink-0" />}

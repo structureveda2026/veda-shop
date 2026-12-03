@@ -88,7 +88,7 @@ export const ContactPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-vedic-maroon text-vedic-ivory p-6 rounded-2xl shadow-md border border-vedic-gold">
+            <div className="bg-vedic-maroon text-vedic-dark p-6 rounded-2xl shadow-md border border-vedic-gold">
               <div className="flex items-center gap-2 mb-2 text-vedic-gold">
                 <Sparkles className="w-5 h-5" />
                 <h4 className="font-serif font-bold text-base">Astrology & Puja Consultations</h4>

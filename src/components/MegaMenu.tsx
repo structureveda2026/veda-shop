@@ -177,7 +177,7 @@ export const MegaMenu: React.FC = () => {
                     <div className="pt-2 border-t border-vedic-gold/30 text-center">
                       <Link
                         to="/gemstones#find-my-gemstone"
-                        className="bg-vedic-maroon text-vedic-ivory font-bold text-[10px] py-2 px-3 rounded-full block shadow hover:bg-vedic-maroonDark transition-colors"
+                        className="bg-vedic-maroon text-vedic-dark font-bold text-[10px] py-2 px-3 rounded-full block shadow hover:bg-vedic-maroonDark transition-colors"
                       >
                         FIND MY GEMSTONE
                       </Link>

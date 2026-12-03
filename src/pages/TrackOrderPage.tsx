@@ -73,7 +73,7 @@ export const TrackOrderPage: React.FC = () => {
             placeholder="Enter Order Number (e.g. #1001)"
             className="flex-1 px-4 py-2.5 text-xs bg-vedic-ivory rounded-full border border-vedic-gold/40 focus:outline-none"
           />
-          <button type="submit" className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark">
+          <button type="submit" className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark">
             Track Order
           </button>
         </form>
@@ -83,7 +83,7 @@ export const TrackOrderPage: React.FC = () => {
         <div className="bg-white rounded-3xl p-8 border border-vedic-gold/30 shadow-card text-center space-y-3">
           <User className="w-7 h-7 text-vedic-gold mx-auto" />
           <p className="text-xs text-vedic-muted">Sign in to the account you ordered with to track this order.</p>
-          <button onClick={() => openAuthModal('Sign in to track your order.')} className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold">
+          <button onClick={() => openAuthModal('Sign in to track your order.')} className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold">
             Log In
           </button>
         </div>
@@ -114,7 +114,7 @@ export const TrackOrderPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-vedic-beige pb-4 gap-2">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-vedic-goldDark">Tracking Details For</span>
-              <h3 className="font-serif font-bold text-lg text-vedic-maroon font-mono">{match.name}</h3>
+              <h3 className="font-serif font-bold text-lg text-vedic-dark font-mono">{match.name}</h3>
             </div>
             <StageBadge stage={match.stage} label={match.stageLabel} />
           </div>

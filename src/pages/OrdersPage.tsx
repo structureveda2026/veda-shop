@@ -76,7 +76,7 @@ export const OrdersPage: React.FC = () => {
       <div className="bg-white rounded-3xl p-10 border border-vedic-gold/20 shadow-card text-center space-y-3">
         <Package className="w-8 h-8 text-vedic-gold mx-auto" />
         <p className="text-xs text-vedic-muted">Order tracking turns on as soon as the store's Shopify account connection is finished.</p>
-        <Link to="/account" className="inline-block bg-vedic-maroon text-white px-5 py-2 rounded-full text-xs font-bold">
+        <Link to="/account" className="inline-block bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full text-xs font-bold">
           Back to My Account
         </Link>
       </div>
@@ -96,7 +96,7 @@ export const OrdersPage: React.FC = () => {
         <h2 className="font-serif font-bold text-xl text-vedic-maroon">Sign In to See Your Orders</h2>
         <button
           onClick={() => openAuthModal('Sign in to view and track your orders.')}
-          className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark"
+          className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark"
         >
           Log In
         </button>
@@ -118,7 +118,7 @@ export const OrdersPage: React.FC = () => {
         <div className="bg-white rounded-3xl p-8 border border-red-200 text-center space-y-3">
           <AlertCircle className="w-7 h-7 text-red-600 mx-auto" />
           <p className="text-xs text-red-700 font-semibold">{error}</p>
-          <button onClick={() => load()} className="bg-vedic-maroon text-white px-5 py-2 rounded-full text-xs font-bold">
+          <button onClick={() => load()} className="bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full text-xs font-bold">
             Try Again
           </button>
         </div>
@@ -126,7 +126,7 @@ export const OrdersPage: React.FC = () => {
         <div className="bg-white rounded-3xl p-10 border border-vedic-gold/20 shadow-card text-center space-y-3">
           <Package className="w-8 h-8 text-vedic-gold mx-auto" />
           <p className="text-xs text-vedic-muted">You haven't placed any orders yet.</p>
-          <Link to="/shop" className="inline-block bg-vedic-maroon text-white px-5 py-2 rounded-full text-xs font-bold">
+          <Link to="/shop" className="inline-block bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full text-xs font-bold">
             Start Shopping
           </Link>
         </div>
@@ -136,7 +136,7 @@ export const OrdersPage: React.FC = () => {
             <div key={o.id} className="bg-white rounded-3xl p-5 border border-vedic-gold/20 shadow-card space-y-4">
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div>
-                  <span className="font-bold font-mono text-vedic-maroon block">Order {o.name}</span>
+                  <span className="font-bold font-mono text-vedic-dark block">Order {o.name}</span>
                   <span className="text-[11px] text-vedic-muted">Placed on {formatDate(o.createdAt)}</span>
                 </div>
                 <StageBadge stage={o.stage} label={o.stageLabel} />
@@ -171,7 +171,7 @@ export const OrdersPage: React.FC = () => {
                   )}
                   <Link
                     to={`/account/orders/${o.id}`}
-                    className="inline-flex items-center gap-1 bg-vedic-maroon text-white px-4 py-2 rounded-full font-bold hover:bg-vedic-maroonDark"
+                    className="inline-flex items-center gap-1 bg-vedic-maroon text-vedic-dark px-4 py-2 rounded-full font-bold hover:bg-vedic-maroonDark"
                   >
                     View Details <ChevronRight className="w-3.5 h-3.5" />
                   </Link>

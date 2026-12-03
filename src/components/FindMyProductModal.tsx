@@ -252,7 +252,7 @@ export const FindMyProductModal: React.FC<FindMyProductModalProps> = ({ isOpen, 
                         <p className="text-[10px] text-vedic-muted line-clamp-1">{prod.shortDescription}</p>
                       </div>
                       <div className="flex items-center justify-between mt-1">
-                        <span className="text-xs font-bold text-vedic-maroon">
+                        <span className="text-xs font-bold text-vedic-dark">
                           ₹{prod.price.toLocaleString('en-IN')}
                         </span>
                         <Link

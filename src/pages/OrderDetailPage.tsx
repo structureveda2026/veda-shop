@@ -80,8 +80,8 @@ export const OrderDetailPage: React.FC = () => {
       <div className="bg-white rounded-3xl p-10 border border-vedic-gold/20 shadow-card text-center space-y-4">
         <h2 className="font-serif font-bold text-xl text-vedic-maroon">Sign In to See This Order</h2>
         {shopifyAuth && (
-          <button onClick={() => openAuthModal('Sign in to view and track your orders.')} className="bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold">
-            Sign In / Register
+          <button onClick={() => openAuthModal('Sign in to view and track your orders.')} className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold">
+            Log In
           </button>
         )}
       </div>
@@ -97,7 +97,7 @@ export const OrderDetailPage: React.FC = () => {
         <p className="text-xs text-red-700 font-semibold">{error?.notFound ? "We couldn't find that order on your account." : error?.message}</p>
         <div className="flex justify-center gap-3">
           {!error?.notFound && (
-            <button onClick={() => load()} className="bg-vedic-maroon text-white px-5 py-2 rounded-full text-xs font-bold">
+            <button onClick={() => load()} className="bg-vedic-maroon text-vedic-dark px-5 py-2 rounded-full text-xs font-bold">
               Try Again
             </button>
           )}
@@ -119,7 +119,7 @@ export const OrderDetailPage: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 border border-vedic-gold/20 shadow-card space-y-4">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="font-serif font-extrabold text-2xl text-vedic-maroon font-mono">Order {order.name}</h1>
+            <h1 className="font-serif font-extrabold text-2xl text-vedic-dark font-mono">Order {order.name}</h1>
             <p className="text-[11px] text-vedic-muted">Placed on {formatDate(order.createdAt, true)}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export const OrderDetailPage: React.FC = () => {
             </button>
           )}
           {showReturnArea && a.canReturn && (
-            <button onClick={() => setModal({ kind: 'return' })} className="px-4 py-2 rounded-full text-xs font-bold bg-vedic-maroon text-white hover:bg-vedic-maroonDark">
+            <button onClick={() => setModal({ kind: 'return' })} className="px-4 py-2 rounded-full text-xs font-bold bg-vedic-maroon text-vedic-dark hover:bg-vedic-maroonDark">
               Return Items
             </button>
           )}

@@ -67,7 +67,7 @@ export const CustomJewelleryBuilder: React.FC = () => {
           onClick={() => setActiveStep(1)}
           className={`cursor-pointer rounded-2xl p-6 border transition-all ${
             activeStep === 1
-              ? 'bg-vedic-maroon text-white border-vedic-gold shadow-lg scale-105'
+              ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-lg scale-105'
               : 'bg-vedic-ivory/60 border-vedic-gold/20 text-vedic-dark hover:border-vedic-gold'
           }`}
         >
@@ -85,7 +85,7 @@ export const CustomJewelleryBuilder: React.FC = () => {
           onClick={() => setActiveStep(2)}
           className={`cursor-pointer rounded-2xl p-6 border transition-all ${
             activeStep === 2
-              ? 'bg-vedic-maroon text-white border-vedic-gold shadow-lg scale-105'
+              ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-lg scale-105'
               : 'bg-vedic-ivory/60 border-vedic-gold/20 text-vedic-dark hover:border-vedic-gold'
           }`}
         >
@@ -103,7 +103,7 @@ export const CustomJewelleryBuilder: React.FC = () => {
           onClick={() => setActiveStep(3)}
           className={`cursor-pointer rounded-2xl p-6 border transition-all ${
             activeStep === 3
-              ? 'bg-vedic-maroon text-white border-vedic-gold shadow-lg scale-105'
+              ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-lg scale-105'
               : 'bg-vedic-ivory/60 border-vedic-gold/20 text-vedic-dark hover:border-vedic-gold'
           }`}
         >
@@ -121,7 +121,7 @@ export const CustomJewelleryBuilder: React.FC = () => {
           onClick={() => setActiveStep(4)}
           className={`cursor-pointer rounded-2xl p-6 border transition-all ${
             activeStep === 4
-              ? 'bg-vedic-maroon text-white border-vedic-gold shadow-lg scale-105'
+              ? 'bg-vedic-maroon text-vedic-dark border-vedic-gold shadow-lg scale-105'
               : 'bg-vedic-ivory/60 border-vedic-gold/20 text-vedic-dark hover:border-vedic-gold'
           }`}
         >

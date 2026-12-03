@@ -9,7 +9,7 @@ export const RashiGuidePage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-8">
       <Breadcrumb items={[{ label: 'Shop By Rashi Directory' }]} />
 
-      <div className="bg-vedic-maroon text-vedic-ivory p-8 rounded-3xl border-2 border-vedic-gold shadow-xl text-center max-w-3xl mx-auto space-y-3">
+      <div className="bg-vedic-maroon text-vedic-dark p-8 rounded-3xl border-2 border-vedic-gold shadow-xl text-center max-w-3xl mx-auto space-y-3">
         <Compass className="w-10 h-10 text-vedic-gold mx-auto" />
         <h1 className="font-serif font-extrabold text-3xl md:text-4xl text-vedic-goldLight">
           Vedic Astrology Rashi Guide
@@ -54,7 +54,7 @@ export const RashiGuidePage: React.FC = () => {
             <div className="mt-6 pt-3 border-t border-vedic-beige">
               <Link
                 to={`/rashi/${rashi.nameEn.toLowerCase()}`}
-                className="w-full bg-vedic-maroon text-vedic-ivory py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-1.5"
+                className="w-full bg-vedic-maroon text-vedic-dark py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-1.5"
               >
                 View {rashi.nameEn} Products <ArrowRight className="w-3.5 h-3.5" />
               </Link>

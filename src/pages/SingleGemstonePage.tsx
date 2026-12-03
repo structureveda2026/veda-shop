@@ -558,7 +558,7 @@ export const SingleGemstonePage: React.FC = () => {
                     aria-pressed={mobileViewMode === 'grid'}
                     className={`p-1.5 rounded-md transition-colors ${
                       mobileViewMode === 'grid'
-                        ? 'bg-vedic-maroon text-vedic-ivory'
+                        ? 'bg-vedic-maroon text-vedic-dark'
                         : 'text-vedic-muted hover:text-vedic-dark'
                     }`}
                   >
@@ -571,7 +571,7 @@ export const SingleGemstonePage: React.FC = () => {
                     aria-pressed={mobileViewMode === 'list'}
                     className={`p-1.5 rounded-md transition-colors ${
                       mobileViewMode === 'list'
-                        ? 'bg-vedic-maroon text-vedic-ivory'
+                        ? 'bg-vedic-maroon text-vedic-dark'
                         : 'text-vedic-muted hover:text-vedic-dark'
                     }`}
                   >
@@ -707,7 +707,7 @@ export const SingleGemstonePage: React.FC = () => {
 
                           <div className="mt-2 flex items-end justify-between gap-2">
                             <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
-                              <span className="text-sm font-extrabold text-vedic-maroon">
+                              <span className="text-sm font-extrabold text-vedic-dark">
                                 ₹{product.price.toLocaleString('en-IN')}
                               </span>
                               {product.compareAtPrice > product.price && (
@@ -824,7 +824,7 @@ export const SingleGemstonePage: React.FC = () => {
 
                         <div className="mt-3 pt-2 border-t border-vedic-beige space-y-2">
                           <div className="flex items-baseline gap-1.5 flex-wrap">
-                            <span className="text-sm md:text-base font-extrabold text-vedic-maroon">
+                            <span className="text-sm md:text-base font-extrabold text-vedic-dark">
                               ₹{product.price.toLocaleString('en-IN')}
                             </span>
                             {product.compareAtPrice > product.price && (

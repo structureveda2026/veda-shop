@@ -40,7 +40,7 @@ export const PujaGuidePage: React.FC = () => {
           <div className="pt-4 border-t border-vedic-beige text-center">
             <Link
               to="/collections/puja-kits"
-              className="bg-vedic-maroon text-vedic-ivory font-serif font-bold text-xs px-6 py-3 rounded-full shadow hover:bg-vedic-maroonDark transition-all inline-flex items-center gap-2"
+              className="bg-vedic-maroon text-vedic-dark font-serif font-bold text-xs px-6 py-3 rounded-full shadow hover:bg-vedic-maroonDark transition-all inline-flex items-center gap-2"
             >
               Explore Complete Puja Kits →
             </Link>

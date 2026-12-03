@@ -34,7 +34,7 @@ export const WishlistPage: React.FC = () => {
           </p>
           <Link
             to="/shop"
-            className="inline-block bg-vedic-maroon text-vedic-ivory px-6 py-2.5 rounded-full text-xs font-bold shadow-md"
+            className="inline-block bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md"
           >
             Explore Spiritual Shop
           </Link>

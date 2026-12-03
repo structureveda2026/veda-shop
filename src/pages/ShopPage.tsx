@@ -165,7 +165,7 @@ export const ShopPage: React.FC = () => {
                     aria-pressed={gridCols === n}
                     title={`${n} columns`}
                     className={`p-2 rounded-lg border transition-colors ${
-                      gridCols === n ? 'bg-vedic-maroon text-white border-vedic-maroon' : 'bg-vedic-ivory text-vedic-muted border-vedic-gold/30 hover:border-vedic-gold'
+                      gridCols === n ? 'bg-vedic-maroon text-vedic-dark border-vedic-maroon' : 'bg-vedic-ivory text-vedic-muted border-vedic-gold/30 hover:border-vedic-gold'
                     }`}
                   >
                     {n === 3 ? <Grid3x3 className="w-4 h-4" /> : <LayoutGrid className="w-4 h-4" />}
@@ -211,11 +211,11 @@ export const ShopPage: React.FC = () => {
               <div className="w-16 h-16 rounded-full bg-vedic-gold/20 flex items-center justify-center text-vedic-goldDeep mx-auto">
                 <SlidersHorizontal className="w-8 h-8" />
               </div>
-              <h3 className="font-serif font-bold text-lg text-vedic-maroon">No Products Match Your Filters</h3>
+              <h3 className="font-serif font-bold text-lg text-vedic-dark">No Products Match Your Filters</h3>
               <p className="text-xs text-vedic-muted max-w-sm mx-auto">Try widening the price range or clearing a filter to see more of the collection.</p>
               <button
                 onClick={handleResetFilters}
-                className="bg-vedic-maroon text-vedic-ivory px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
+                className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
               >
                 Reset All Filters
               </button>

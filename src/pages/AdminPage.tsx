@@ -114,7 +114,7 @@ export const AdminPage: React.FC = () => {
             <div className="bg-white rounded-2xl p-6 border border-vedic-gold/20 shadow-sm flex items-center justify-between">
               <div>
                 <span className="text-xs font-bold text-vedic-muted uppercase">Gross Revenue</span>
-                <h3 className="font-serif font-extrabold text-2xl text-vedic-maroon mt-1">₹1,11,900</h3>
+                <h3 className="font-serif font-extrabold text-2xl text-vedic-dark mt-1">₹1,11,900</h3>
                 <span className="text-[10px] text-emerald-600 font-bold">+18.5% this month</span>
               </div>
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -176,7 +176,7 @@ export const AdminPage: React.FC = () => {
                   {productList.filter(p => p.stock <= 3).map((p) => (
                     <tr key={p.id}>
                       <td className="py-3 font-mono text-[11px] font-bold">{p.sku}</td>
-                      <td className="py-3 font-serif font-bold text-vedic-maroon">{p.title}</td>
+                      <td className="py-3 font-serif font-bold text-vedic-dark">{p.title}</td>
                       <td className="py-3 font-bold text-emerald-700">₹{p.price.toLocaleString()}</td>
                       <td className="py-3">
                         <span className="bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full text-[10px]">

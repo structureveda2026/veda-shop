@@ -250,7 +250,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
 
                 <button
                   onClick={() => setStep(4)}
-                  className="w-full py-3 bg-vedic-maroon text-vedic-ivory font-serif font-bold text-xs rounded-full shadow hover:bg-vedic-maroonDark transition-colors mt-2"
+                  className="w-full py-3 bg-vedic-maroon text-vedic-dark font-serif font-bold text-xs rounded-full shadow hover:bg-vedic-maroonDark transition-colors mt-2"
                 >
                   Continue to Budget Selection →
                 </button>
@@ -338,7 +338,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Preliminary Recommendation Ready
                 </span>
-                <h4 className="font-serif font-extrabold text-xl text-vedic-maroon mt-1">
+                <h4 className="font-serif font-extrabold text-xl text-vedic-dark mt-1">
                   Potentially Suitable Stone: {recommendationResult.name} ({recommendationResult.localName})
                 </h4>
                 <p className="text-xs text-vedic-muted">
@@ -358,7 +358,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
                     Natural {recommendationResult.name} ({recommendationResult.sanskritName})
                   </h5>
                   <p className="text-xs text-vedic-charcoal line-clamp-2">{recommendationResult.shortDescription}</p>
-                  <p className="text-xs font-bold text-vedic-maroon">
+                  <p className="text-xs font-bold text-vedic-dark">
                     From ₹{recommendationResult.pricePerCaratStarting.toLocaleString('en-IN')} / ct
                   </p>
                 </div>
@@ -380,7 +380,7 @@ export const FindMyGemstoneModal: React.FC<FindMyGemstoneModalProps> = ({ isOpen
                   <Link
                     to={`/gemstones/${recommendationResult.slug}`}
                     onClick={onClose}
-                    className="text-xs font-bold text-vedic-maroon hover:underline"
+                    className="text-xs font-bold text-vedic-dark hover:underline"
                   >
                     Explore {recommendationResult.name} Collection →
                   </Link>

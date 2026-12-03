@@ -393,7 +393,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                   handleSelectDesign(previewDesign);
                   setPreviewDesign(null);
                 }}
-                className="w-full py-3 rounded-full font-serif font-bold text-sm bg-vedic-maroon text-vedic-ivory shadow-lg hover:bg-vedic-maroonDark transition-colors"
+                className="w-full py-3 rounded-full font-serif font-bold text-sm bg-vedic-maroon text-vedic-dark shadow-lg hover:bg-vedic-maroonDark transition-colors"
               >
                 Select This Design
               </button>
@@ -510,7 +510,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                     {tier}
                   </span>
                 )}
-                <h1 className="font-serif font-extrabold text-xl md:text-2xl text-vedic-maroon leading-snug mt-0.5">
+                <h1 className="font-serif font-extrabold text-xl md:text-2xl text-vedic-dark leading-snug mt-0.5">
                   {product.title}
                 </h1>
               </div>
@@ -552,7 +552,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
             {/* Price */}
             <div className="p-4 bg-vedic-ivory rounded-2xl border border-vedic-gold/30 space-y-1">
               <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-2xl md:text-3xl font-extrabold text-vedic-maroon">
+                <span className="text-2xl md:text-3xl font-extrabold text-vedic-dark">
                   ₹{finalPrice.toLocaleString('en-IN')}
                 </span>
                 {finalCompareAtPrice > finalPrice && (
@@ -885,7 +885,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
       <div className="fixed bottom-12 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-vedic-gold/30 p-3 flex md:hidden items-center justify-between shadow-2xl gap-3">
         <div className="min-w-0">
           <span className="text-[10px] text-vedic-muted block">Total Price:</span>
-          <span className="text-base font-extrabold text-vedic-maroon truncate block">
+          <span className="text-base font-extrabold text-vedic-dark truncate block">
             ₹{finalPrice.toLocaleString('en-IN')}
           </span>
         </div>

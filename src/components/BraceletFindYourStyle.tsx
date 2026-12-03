@@ -79,7 +79,7 @@ export const BraceletFindYourStyle: React.FC = () => {
               </div>
               <div className="p-3 sm:p-4">
                 <h3 className="font-serif font-bold text-vedic-dark text-sm leading-snug line-clamp-2">{p.title}</h3>
-                <p className="text-sm font-extrabold text-vedic-maroon mt-1">₹{p.price.toLocaleString('en-IN')}</p>
+                <p className="text-sm font-extrabold text-vedic-dark mt-1">₹{p.price.toLocaleString('en-IN')}</p>
               </div>
             </Link>
           ))}

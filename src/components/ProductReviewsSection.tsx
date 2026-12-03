@@ -226,7 +226,7 @@ export const ProductReviewsSection: React.FC<{ product: Product }> = ({ product 
                   <button
                     type="button"
                     onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="absolute -top-1.5 -right-1.5 bg-vedic-maroon text-white rounded-full p-0.5"
+                    className="absolute -top-1.5 -right-1.5 bg-vedic-maroon text-vedic-dark rounded-full p-0.5"
                     aria-label="Remove photo"
                   >
                     <X className="w-3 h-3" />
@@ -240,7 +240,7 @@ export const ProductReviewsSection: React.FC<{ product: Product }> = ({ product 
                   <button
                     type="button"
                     onClick={() => setVideos((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="absolute -top-1.5 -right-1.5 bg-vedic-maroon text-white rounded-full p-0.5"
+                    className="absolute -top-1.5 -right-1.5 bg-vedic-maroon text-vedic-dark rounded-full p-0.5"
                     aria-label="Remove video"
                   >
                     <X className="w-3 h-3" />

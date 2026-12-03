@@ -98,7 +98,7 @@ export const OrderSuccessPage: React.FC = () => {
         </div>
         <h1 className="font-serif font-extrabold text-2xl text-vedic-maroon">Payment was not completed</h1>
         <p className="text-xs text-vedic-muted">No order was placed and your cart is saved. You can try again any time.</p>
-        <Link to="/checkout" className="inline-block bg-vedic-maroon text-vedic-ivory px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors">
+        <Link to="/checkout" className="inline-block bg-vedic-maroon text-vedic-dark px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors">
           Try Again
         </Link>
       </div>
@@ -174,7 +174,7 @@ export const OrderSuccessPage: React.FC = () => {
                   <span className="font-bold text-emerald-700">{isCod ? 'Pay on Delivery' : 'Confirmed (Secure)'}</span>
                 </div>
                 {state.grandTotal != null && (
-                  <div className="flex justify-between text-sm font-extrabold text-vedic-maroon pt-2 border-t border-vedic-beige">
+                  <div className="flex justify-between text-sm font-extrabold text-vedic-dark pt-2 border-t border-vedic-beige">
                     <span>{isCod ? 'Amount to Pay:' : 'Total Paid:'}</span>
                     <span>₹{state.grandTotal.toLocaleString('en-IN')}</span>
                   </div>
@@ -190,7 +190,7 @@ export const OrderSuccessPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
         <Link
           to={trackTo}
-          className="bg-vedic-maroon text-vedic-ivory px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2"
+          className="bg-vedic-maroon text-vedic-dark px-7 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center gap-2"
         >
           <Package className="w-4 h-4 text-vedic-gold" /> {live ? 'View My Order' : 'Track Live Order Status'}
         </Link>

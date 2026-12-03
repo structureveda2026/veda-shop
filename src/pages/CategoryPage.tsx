@@ -120,7 +120,7 @@ export const CategoryPage: React.FC = () => {
             </p>
             <Link
               to="/shop"
-              className="inline-block mt-4 bg-vedic-maroon text-white px-6 py-2.5 rounded-full text-xs font-bold"
+              className="inline-block mt-4 bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold"
             >
               Browse All Shop Items
             </Link>
@@ -138,7 +138,7 @@ export const CategoryPage: React.FC = () => {
       {currentCategory.faqs && (
         <div className="bg-white rounded-3xl p-8 border border-vedic-gold/20 space-y-6">
           <div className="space-y-2">
-            <h3 className="font-serif font-bold text-lg text-vedic-maroon">
+            <h3 className="font-serif font-bold text-lg text-vedic-dark">
               About Authentic {currentCategory.name} Sourcing
             </h3>
             <p className="text-xs text-vedic-muted leading-relaxed">

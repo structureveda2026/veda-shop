@@ -10,7 +10,7 @@ export const RudrakshaGuidePage: React.FC = () => {
       <Breadcrumb items={[{ label: 'Know Your Rudraksha Guide' }]} />
 
       {/* Hero Header */}
-      <div className="bg-vedic-maroon text-vedic-ivory p-8 md:p-12 rounded-3xl border-2 border-vedic-gold shadow-2xl text-center max-w-4xl mx-auto space-y-4">
+      <div className="bg-vedic-maroon text-vedic-dark p-8 md:p-12 rounded-3xl border-2 border-vedic-gold shadow-2xl text-center max-w-4xl mx-auto space-y-4">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-vedic-gold bg-black/40 px-3.5 py-1 rounded-full border border-vedic-gold/40">
           <Sparkles className="w-3.5 h-3.5 text-vedic-gold" /> Divine Himalayan Wisdom
         </span>
@@ -40,7 +40,7 @@ export const RudrakshaGuidePage: React.FC = () => {
         <div className="text-center md:text-right">
           <Link
             to="/authenticity"
-            className="inline-block bg-vedic-goldDark text-white px-6 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroon transition-colors"
+            className="inline-block bg-vedic-goldDark text-vedic-dark px-6 py-3 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroon transition-colors"
           >
             Learn About Lab Certificates →
           </Link>
@@ -99,7 +99,7 @@ export const RudrakshaGuidePage: React.FC = () => {
               <div className="mt-6 pt-3 border-t border-vedic-beige">
                 <Link
                   to="/collections/rudraksha"
-                  className="w-full bg-vedic-maroon text-vedic-ivory py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full bg-vedic-maroon text-vedic-dark py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors flex items-center justify-center gap-1.5"
                 >
                   Shop {rud.mukhi} Rudraksha <ArrowRight className="w-3.5 h-3.5" />
                 </Link>

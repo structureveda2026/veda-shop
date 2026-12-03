@@ -36,7 +36,7 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
         <div className="mt-6 pt-4 border-t border-vedic-beige">
           <button
             onClick={onClose}
-            className="w-full bg-vedic-maroon text-vedic-ivory py-3 rounded-full text-xs font-bold shadow-md"
+            className="w-full bg-vedic-maroon text-vedic-dark py-3 rounded-full text-xs font-bold shadow-md"
           >
             Apply Filters
           </button>

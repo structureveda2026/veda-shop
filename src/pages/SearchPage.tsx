@@ -50,7 +50,7 @@ export const SearchPage: React.FC = () => {
           </p>
           <Link
             to="/shop"
-            className="inline-block bg-vedic-maroon text-vedic-ivory px-6 py-2.5 rounded-full text-xs font-bold"
+            className="inline-block bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold"
           >
             View All Shop Items
           </Link>

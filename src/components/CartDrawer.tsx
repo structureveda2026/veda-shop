@@ -63,7 +63,7 @@ export const CartDrawer: React.FC = () => {
       {/* Drawer Panel */}
       <div className="relative w-full max-w-md bg-vedic-ivory h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300">
         {/* Header */}
-        <div className="bg-vedic-maroon text-vedic-ivory px-4 py-3.5 flex items-center justify-between border-b-2 border-vedic-gold/50">
+        <div className="bg-vedic-maroon text-vedic-dark px-4 py-3.5 flex items-center justify-between border-b-2 border-vedic-gold/50">
           <div className="flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-full bg-vedic-gold/15 border border-vedic-gold/30 flex items-center justify-center">
               <ShoppingBag className="w-[18px] h-[18px] text-vedic-gold" />
@@ -90,7 +90,7 @@ export const CartDrawer: React.FC = () => {
             <p className="text-xs text-vedic-dark font-medium flex items-center gap-1.5">
               <Truck className="w-4 h-4 text-vedic-goldDark shrink-0" />
               <span>
-                Add <span className="font-bold text-vedic-maroon">₹{freeShippingNeeded.toLocaleString('en-IN')}</span> more for{' '}
+                Add <span className="font-bold text-vedic-dark">₹{freeShippingNeeded.toLocaleString('en-IN')}</span> more for{' '}
                 <span className="font-bold text-vedic-goldDark">FREE Shipping</span>
               </span>
             </p>
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                   setIsCartOpen(false);
                   navigate('/');
                 }}
-                className="bg-vedic-maroon text-vedic-ivory px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
+                className="bg-vedic-maroon text-vedic-dark px-6 py-2.5 rounded-full text-xs font-bold shadow-md hover:bg-vedic-maroonDark transition-colors"
               >
                 Back to Home
               </button>
@@ -241,7 +241,7 @@ export const CartDrawer: React.FC = () => {
                                 ₹{(comparePrice * item.quantity).toLocaleString('en-IN')}
                               </span>
                             )}
-                            <span className="text-sm font-extrabold text-vedic-maroon">
+                            <span className="text-sm font-extrabold text-vedic-dark">
                               ₹{(itemPrice * item.quantity).toLocaleString('en-IN')}
                             </span>
                           </div>
@@ -274,7 +274,7 @@ export const CartDrawer: React.FC = () => {
                   </div>
                   <button
                     type="submit"
-                    className="bg-vedic-goldDark text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-vedic-maroon transition-colors"
+                    className="bg-vedic-goldDark text-vedic-dark px-5 py-2 rounded-full text-xs font-bold hover:bg-vedic-maroon transition-colors"
                   >
                     Apply
                   </button>
@@ -318,7 +318,7 @@ export const CartDrawer: React.FC = () => {
                   {shippingFee === 0 ? <span className="text-emerald-700 font-bold">FREE</span> : `₹${shippingFee}`}
                 </span>
               </div>
-              <div className="flex justify-between items-baseline text-vedic-maroon pt-2 border-t border-dashed border-vedic-gold/40">
+              <div className="flex justify-between items-baseline text-vedic-dark pt-2 border-t border-dashed border-vedic-gold/40">
                 <span className="font-serif font-bold text-sm">Grand Total</span>
                 <span className="font-extrabold text-lg">₹{grandTotal.toLocaleString('en-IN')}</span>
               </div>

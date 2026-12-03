@@ -132,7 +132,7 @@ export const Header: React.FC = () => {
                           <h4 className="text-xs font-semibold text-vedic-dark truncate group-hover:text-vedic-maroon">
                             {prod.title}
                           </h4>
-                          <p className="text-[11px] font-bold text-vedic-maroon">
+                          <p className="text-[11px] font-bold text-vedic-dark">
                             ₹{prod.price.toLocaleString('en-IN')}
                             <span className="text-[10px] text-vedic-muted line-through ml-2">
                               ₹{prod.compareAtPrice.toLocaleString('en-IN')}
@@ -194,7 +194,7 @@ export const Header: React.FC = () => {
             >
               <Heart className="w-5 h-5" />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 bg-vedic-maroon text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 bg-vedic-maroon text-vedic-dark text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
@@ -203,10 +203,10 @@ export const Header: React.FC = () => {
 
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-2 bg-vedic-maroon text-vedic-ivory px-3.5 py-1.5 rounded-full hover:bg-vedic-maroonDark transition-all shadow-md group"
+              className="relative flex items-center gap-2 bg-vedic-maroon text-vedic-dark px-3.5 py-1.5 rounded-full hover:bg-vedic-maroonDark transition-all shadow-md group"
               title="Shopping Cart"
             >
-              <ShoppingBag className="w-4 h-4 text-vedic-gold group-hover:scale-110 transition-transform" />
+              <ShoppingBag className="w-4 h-4 text-black group-hover:scale-110 transition-transform" />
               <span className="text-xs font-bold">{totalItems}</span>
               <span className="text-xs font-semibold hidden md:inline border-l border-vedic-gold/30 pl-2">
                 Cart

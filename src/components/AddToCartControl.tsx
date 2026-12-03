@@ -37,20 +37,20 @@ const MAX_QUICK_QUANTITY = 20;
 const THEMES = {
   card: {
     idle: 'bg-vedic-gold/10 hover:bg-vedic-maroon text-vedic-maroon hover:text-vedic-ivory border border-vedic-gold/30 hover:border-transparent disabled:hover:bg-vedic-gold/10 disabled:hover:text-vedic-maroon',
-    add: 'bg-vedic-maroon hover:bg-vedic-dark text-vedic-ivory',
+    add: 'bg-vedic-maroon hover:bg-vedic-dark text-vedic-dark',
     picker: 'bg-vedic-ivory border border-vedic-gold/30 text-vedic-maroon',
     pickerBtn: 'hover:bg-vedic-gold/15 disabled:text-vedic-muted',
     count: 'text-vedic-dark',
-    live: 'bg-vedic-maroon text-vedic-ivory',
+    live: 'bg-vedic-maroon text-vedic-dark',
     liveBtn: 'hover:bg-white/15 disabled:opacity-40',
   },
   solid: {
-    idle: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-ivory shadow-md [&>svg]:text-vedic-dark',
-    add: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-ivory',
+    idle: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-dark shadow-md [&>svg]:text-vedic-dark',
+    add: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-dark',
     picker: 'bg-vedic-ivory border border-vedic-gold/30 text-vedic-maroon',
     pickerBtn: 'hover:bg-vedic-gold/15 disabled:text-vedic-muted',
     count: 'text-vedic-dark',
-    live: 'bg-vedic-maroon text-vedic-ivory',
+    live: 'bg-vedic-maroon text-vedic-dark',
     liveBtn: 'hover:bg-white/15 disabled:opacity-40',
   },
   gold: {

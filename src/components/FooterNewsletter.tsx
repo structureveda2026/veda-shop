@@ -52,7 +52,7 @@ export const FooterNewsletter: React.FC = () => {
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="absolute right-1 top-1 bottom-1 rounded-full bg-vedic-maroon px-4 text-[11px] font-bold text-vedic-ivory hover:bg-vedic-maroonDark disabled:opacity-60 transition"
+          className="absolute right-1 top-1 bottom-1 rounded-full bg-vedic-maroon px-4 text-[11px] font-bold text-vedic-dark hover:bg-vedic-maroonDark disabled:opacity-60 transition"
         >
           {status === 'submitting' ? '…' : 'Subscribe'}
         </button>
