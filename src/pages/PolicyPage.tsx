@@ -2,6 +2,8 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { FileText } from 'lucide-react';
+import { LegalDocument } from '../components/legal/LegalDocument';
+import { LEGAL_DOCS } from '../data/legalContent';
 
 export const PolicyPage: React.FC = () => {
   const { policyType } = useParams<{ policyType: string }>();
@@ -45,10 +47,11 @@ export const PolicyPage: React.FC = () => {
   };
 
   const currentPolicy = policyTitles[policyType || 'shipping'] || policyTitles.shipping;
+  const legalDoc = policyType === 'privacy' || policyType === 'terms' ? LEGAL_DOCS[policyType] : null;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <Breadcrumb items={[{ label: currentPolicy.title }]} />
+      <Breadcrumb items={[{ label: legalDoc ? legalDoc.title : currentPolicy.title }]} />
 
       <div className="bg-white rounded-3xl p-8 border border-vedic-gold/20 shadow-card space-y-4">
         <div className="flex items-center gap-2 text-vedic-gold">
@@ -57,12 +60,16 @@ export const PolicyPage: React.FC = () => {
         </div>
 
         <h1 className="font-serif font-extrabold text-2xl md:text-3xl text-vedic-dark">
-          {currentPolicy.title}
+          {legalDoc ? legalDoc.title : currentPolicy.title}
         </h1>
 
-        <p className="text-xs text-vedic-charcoal leading-relaxed pt-3 border-t border-vedic-beige">
-          {currentPolicy.content}
-        </p>
+        <div className="pt-3 border-t border-vedic-beige">
+          {legalDoc ? (
+            <LegalDocument doc={legalDoc} idPrefix="page" />
+          ) : (
+            <p className="text-xs text-vedic-charcoal leading-relaxed">{currentPolicy.content}</p>
+          )}
+        </div>
 
         <div className="pt-6 border-t border-vedic-beige text-xs text-vedic-muted">
           For any clarifications regarding this policy, please email Support@vedastructure.com or call +91 96348 76239 / +91 96213 04116.
