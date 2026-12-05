@@ -13,6 +13,7 @@ import {
 } from '../lib/shopify';
 import { startShiprocketCheckout } from '../lib/shiprocket';
 import { watchCheckoutModal } from '../lib/checkoutModal';
+import { ensureCheckoutConsent } from '../lib/legal';
 
 // Checkout itself is Shiprocket's (src/lib/shiprocket.ts, opened from CheckoutPage) — not part of the cart.
 export type { UnavailableLine } from '../lib/shiprocket';
@@ -303,6 +304,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const lines = items ?? cart;
     if (lines.length === 0 || checkoutBusyRef.current) return;
     checkoutBusyRef.current = true;
+    // Terms & Conditions + Privacy Policy must be accepted before the booking starts (src/lib/legal.tsx).
+    if (!(await ensureCheckoutConsent())) {
+      checkoutBusyRef.current = false;
+      return;
+    }
     setCheckoutError(null);
     setCheckoutStarting(true);
     const result = await startShiprocketCheckout(lines, event);
