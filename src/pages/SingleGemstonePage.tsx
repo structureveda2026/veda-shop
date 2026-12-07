@@ -27,8 +27,11 @@ import {
   VarietyProductTile,
   getGemstoneThemeColor,
   buildTileGradient,
-  getGemstoneVarieties
+  getDemoGemstoneVarietyRecords,
+  getGemstoneVarietyRecords,
+  GemstoneVarietyRecord
 } from '../services/gemstoneCatalogService';
+import { isShopifyEnabled } from '../lib/shopify';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { AddToCartControl } from '../components/AddToCartControl';
@@ -158,14 +161,28 @@ export const SingleGemstonePage: React.FC = () => {
   // `activeVariant` below just needs those extra fields merged in the same
   // way `name`/`image` are today. Nothing else in this component changes.
   // ------------------------------------------------------------------------
-  const varieties = useMemo(() => getGemstoneVarieties(gem), [gem]);
+  // Varieties come from Shopify metaobjects (admin adds one → it appears here, no code change);
+  // demo list when Shopify isn't configured. Starts empty while loading so no fake names flash.
+  const [varieties, setVarieties] = useState<GemstoneVarietyRecord[]>(() =>
+    isShopifyEnabled() ? [] : getDemoGemstoneVarietyRecords(gem)
+  );
+  useEffect(() => {
+    let isCancelled = false;
+    setVarieties(isShopifyEnabled() ? [] : getDemoGemstoneVarietyRecords(gem));
+    getGemstoneVarietyRecords(gem).then((records) => {
+      if (!isCancelled) setVarieties(records);
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, [gem]);
   const variantOptions: GemstoneVariantOption[] = useMemo(
     () => [
       { key: 'default', name: gem.name, image: HERO_IMAGE_OVERRIDES[gem.slug] || gem.image },
-      ...varieties.map((name) => ({
-        key: slugify(name),
-        name,
-        image: HERO_IMAGE_OVERRIDES[gem.slug] || gem.image // TODO(Shopify): use this variant's own image
+      ...varieties.map((v) => ({
+        key: v.slug,
+        name: v.name,
+        image: v.image || HERO_IMAGE_OVERRIDES[gem.slug] || gem.image
       }))
     ],
     [gem, varieties]

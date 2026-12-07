@@ -2,7 +2,7 @@ import { GEMSTONE_CATALOG_DATA, GemstoneItem } from '../data/gemstoneCatalogData
 import { DETAIL_METAFIELD_KEYS, detailsFromMetafields } from '../lib/productSections';
 import { REVIEW_METAFIELD_KEYS, reviewsFromMetafields } from '../lib/shopifyReviews';
 import { MOCK_PRODUCTS, registerRuntimeProducts } from '../data/products';
-import { fetchCollectionProducts, isShopifyEnabled } from '../lib/shopify';
+import { fetchCollectionProducts, isShopifyEnabled, storefront } from '../lib/shopify';
 import type { Product } from '../types/ecommerce';
 import { isRemoteProduct } from './shopifyCatalogService';
 
@@ -292,6 +292,133 @@ function slugify(text: string): string {
 }
 
 /**
+ * ---------------------------------------------------------------------
+ * DYNAMIC VARIETIES FROM SHOPIFY (metaobjects) — no code change needed to add a variety.
+ * ---------------------------------------------------------------------
+ * Admin setup (Shopify → Settings → Custom data → Metaobjects):
+ *   • `Gemstone Type`    (type `gemstone_type`)    — field `name`
+ *   • `Gemstone Variety` (type `gemstone_variety`) — fields:
+ *        `name`            single line text   e.g. "Siberian Amethyst"
+ *        `gemstone_type`   reference → Gemstone Type  (this is the hierarchy)
+ *        `image`           file (image), optional — circle image in the picker
+ *        `collection_handle` single line text, optional — defaults to the slug of `name`
+ *   • Both definitions: Access → Storefront API = ON. Entries must be Active.
+ *
+ * A variety belongs to the gemstone page whose name (or slug) equals its Gemstone Type's name,
+ * e.g. type "Amethyst" → /gemstones/amethyst, "Blue Sapphire" → /gemstones/blue-sapphire.
+ * Each variety's `slug` is the Shopify Collection handle its products are loaded from.
+ *
+ * If Shopify is not configured, the request fails, or no `gemstone_variety` entry exists at all,
+ * the old demo list above is used, so nothing ever breaks. Once at least one entry exists,
+ * Shopify is the source of truth (a gemstone with no entries just shows its base stone).
+ * ---------------------------------------------------------------------
+ */
+export interface GemstoneVarietyRecord {
+  name: string;
+  /** Shopify Collection handle for this variety (also the picker key). */
+  slug: string;
+  /** Optional circle image from the entry's `image` field. */
+  image?: string;
+}
+
+interface RawVarietyNode {
+  handle: string;
+  name: { value: string } | null;
+  gemstoneType: {
+    reference: { handle: string; nameField: { value: string } | null } | null;
+  } | null;
+  image: { reference: { image?: { url: string } } | null } | null;
+  collection: { value: string } | null;
+}
+
+interface VarietyPage {
+  metaobjects: {
+    pageInfo: { hasNextPage: boolean; endCursor: string | null };
+    nodes: RawVarietyNode[];
+  };
+}
+
+interface ShopifyVarietyEntry extends GemstoneVarietyRecord {
+  typeKeys: string[]; // slugs the owning Gemstone Type can be matched by (its name + entry handle)
+}
+
+let shopifyVarietiesPending: Promise<ShopifyVarietyEntry[]> | null = null;
+
+async function loadShopifyVarieties(): Promise<ShopifyVarietyEntry[]> {
+  const query = `
+    query GemstoneVarieties($after: String) {
+      metaobjects(type: "gemstone_variety", first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          handle
+          name: field(key: "name") { value }
+          gemstoneType: field(key: "gemstone_type") {
+            reference { ... on Metaobject { handle nameField: field(key: "name") { value } } }
+          }
+          image: field(key: "image") { reference { ... on MediaImage { image { url } } } }
+          collection: field(key: "collection_handle") { value }
+        }
+      }
+    }`;
+  const entries: ShopifyVarietyEntry[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    const data: VarietyPage = await storefront<VarietyPage>(query, { after });
+    for (const n of data.metaobjects.nodes) {
+      const name = n.name?.value?.trim();
+      if (!name) continue;
+      const typeRef = n.gemstoneType?.reference;
+      entries.push({
+        name,
+        slug: slugify(n.collection?.value || name),
+        image: n.image?.reference?.image?.url,
+        typeKeys: typeRef
+          ? [slugify(typeRef.nameField?.value || ''), slugify(typeRef.handle || '')].filter(Boolean)
+          : []
+      });
+    }
+    if (!data.metaobjects.pageInfo.hasNextPage) break;
+    after = data.metaobjects.pageInfo.endCursor;
+  }
+  return entries;
+}
+
+function fetchShopifyVarieties(): Promise<ShopifyVarietyEntry[]> {
+  if (!shopifyVarietiesPending) {
+    shopifyVarietiesPending = loadShopifyVarieties();
+    // A failed load must not be cached — the next visit retries it.
+    shopifyVarietiesPending.catch(() => {
+      shopifyVarietiesPending = null;
+    });
+  }
+  return shopifyVarietiesPending;
+}
+
+/** The demo variety names as records (used when Shopify has no varieties configured). */
+export function getDemoGemstoneVarietyRecords(gem: GemstoneItem): GemstoneVarietyRecord[] {
+  return getGemstoneVarieties(gem).map((name) => ({ name, slug: slugify(name) }));
+}
+
+/**
+ * Varieties for one gemstone page — from Shopify metaobjects when available, else the demo list.
+ * Public entry point used by SingleGemstonePage's "Types & Varieties" picker.
+ */
+export async function getGemstoneVarietyRecords(gem: GemstoneItem): Promise<GemstoneVarietyRecord[]> {
+  if (!isShopifyEnabled()) return getDemoGemstoneVarietyRecords(gem);
+  try {
+    const all = await fetchShopifyVarieties();
+    if (all.length === 0) return getDemoGemstoneVarietyRecords(gem);
+    const keys = new Set([gem.slug, slugify(gem.name)]);
+    return all
+      .filter((v) => v.slug !== gem.slug && v.typeKeys.some((k) => keys.has(k)))
+      .map(({ name, slug, image }) => ({ name, slug, image }));
+  } catch (error) {
+    console.warn('[Catalog] Could not load gemstone varieties from Shopify', error);
+    return getDemoGemstoneVarietyRecords(gem);
+  }
+}
+
+/**
  * Resolves a `collectionHandle` (as used in the "Shop By Variety" grid and
  * in a listing's product id) back to the variant's display name + image for
  * a given gem — the base gem itself if the handle is just the gem's own
@@ -308,6 +435,16 @@ export function resolveVarietyByHandle(
   }
   const match = getGemstoneVarieties(gem).find((name) => slugify(name) === collectionHandle);
   return { name: match || gem.name, image: gem.image };
+}
+
+/** Same as resolveVarietyByHandle(), but also understands varieties that live only in Shopify. */
+export async function resolveVarietyByHandleAsync(
+  gem: GemstoneItem,
+  collectionHandle: string
+): Promise<{ name: string; image: string }> {
+  if (collectionHandle === gem.slug) return { name: gem.name, image: gem.image };
+  const match = (await getGemstoneVarietyRecords(gem)).find((v) => v.slug === collectionHandle);
+  return { name: match?.name || gem.name, image: match?.image || gem.image };
 }
 
 /**

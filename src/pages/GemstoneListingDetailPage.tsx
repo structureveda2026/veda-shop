@@ -25,7 +25,7 @@ import { CertificateViewerModal } from '../components/CertificateViewerModal';
 import { GEMSTONE_CATALOG_DATA, WeightOption } from '../data/gemstoneCatalogData';
 import {
   getVarietyProductById,
-  resolveVarietyByHandle,
+  resolveVarietyByHandleAsync,
   getGemstoneThemeColor,
   buildTileGradient,
   VarietyProductTile
@@ -167,14 +167,16 @@ export const GemstoneListingDetailPage: React.FC = () => {
     // collectionHandle embedded in productId — see resolveVarietyByHandle() for how that
     // matches the exact same variety names the "Types & Varieties" picker uses.
     const handle = productId.replace(/-demo-\d+$/, '');
-    const variant = resolveVarietyByHandle(gem, handle);
-
-    getVarietyProductById(productId, variant.name, variant.image, gem.startingPrice).then((tile) => {
-      if (isCancelled) return;
-      setProduct(tile);
-      setSelectedImage(tile?.image || variant.image);
-      setIsLoading(false);
-    });
+    resolveVarietyByHandleAsync(gem, handle)
+      .then((variant) =>
+        getVarietyProductById(productId, variant.name, variant.image, gem.startingPrice).then((tile) => ({ tile, variant }))
+      )
+      .then(({ tile, variant }) => {
+        if (isCancelled) return;
+        setProduct(tile);
+        setSelectedImage(tile?.image || variant.image);
+        setIsLoading(false);
+      });
 
     return () => {
       isCancelled = true;
