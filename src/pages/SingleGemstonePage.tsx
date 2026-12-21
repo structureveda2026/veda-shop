@@ -24,6 +24,7 @@ import { GemstoneCard } from '../components/GemstoneCard';
 import { GEMSTONE_CATALOG_DATA, WeightOption, GemstoneItem } from '../data/gemstoneCatalogData';
 import {
   getVarietyProducts,
+  getAllGemstoneProducts,
   VarietyProductTile,
   getGemstoneThemeColor,
   buildTileGradient,
@@ -246,19 +247,24 @@ export const SingleGemstonePage: React.FC = () => {
     let isCancelled = false;
     setIsVarietyLoading(true);
 
-    getVarietyProducts(collectionHandle, activeVariant.name, activeVariant.image, gem.startingPrice).then(
-      (products) => {
-        if (!isCancelled) {
-          setVarietyProducts(products);
-          setIsVarietyLoading(false);
-        }
+    // Default (base gem selected) = ALL of this gemstone's listings across every variety;
+    // picking a variety narrows it to just that variety's collection.
+    const request =
+      activeVariantKey === 'default'
+        ? getAllGemstoneProducts(gem, activeVariant.name, activeVariant.image, gem.startingPrice)
+        : getVarietyProducts(collectionHandle, activeVariant.name, activeVariant.image, gem.startingPrice);
+
+    request.then((products) => {
+      if (!isCancelled) {
+        setVarietyProducts(products);
+        setIsVarietyLoading(false);
       }
-    );
+    });
 
     return () => {
       isCancelled = true;
     };
-  }, [collectionHandle, activeVariant.name, activeVariant.image, gem.startingPrice]);
+  }, [gem, activeVariantKey, collectionHandle, activeVariant.name, activeVariant.image, gem.startingPrice]);
 
   const varietyScrollRef = useRef<HTMLDivElement>(null);
   const scrollVarieties = (direction: 'left' | 'right') => {

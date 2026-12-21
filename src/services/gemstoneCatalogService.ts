@@ -636,6 +636,41 @@ export async function getVarietyProducts(
 }
 
 /**
+ * The DEFAULT view of a gemstone page ("Shop By Variety" before any variety is picked): every
+ * listing of that gemstone — products of the gemstone's own collection (e.g. `amethyst`) PLUS the
+ * products of each of its varieties (e.g. `siberian-amethyst`, `zambian-amethyst`...) — de-duplicated
+ * by product handle. Varieties are read from Shopify too, so an admin adding a variety or a product
+ * needs no code change and no special "all" collection. Picking a variety in the picker afterwards
+ * just calls getVarietyProducts() for that one collection, i.e. the filter.
+ *
+ * Without Shopify (demo mode) this is the same demo list getVarietyProducts() gives for the base gem.
+ */
+export async function getAllGemstoneProducts(
+  gem: GemstoneItem,
+  fallbackTitle: string,
+  fallbackImage: string,
+  basePrice: number
+): Promise<VarietyProductTile[]> {
+  if (!isShopifyEnabled()) return getVarietyProducts(gem.slug, fallbackTitle, fallbackImage, basePrice);
+  try {
+    const varieties = await getGemstoneVarietyRecords(gem);
+    const handles = Array.from(new Set([gem.slug, ...varieties.map((v) => v.slug)]));
+    const lists = await Promise.all(
+      handles.map((h) => fetchShopifyVarietyListings(h).catch(() => [] as VarietyProductTile[]))
+    );
+    const seen = new Set<string>();
+    return lists.flat().filter((tile) => {
+      const key = tile.productHandle || tile.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Public entry point used by the single-listing detail page (opened when someone taps an
  * individual stone card in the "Shop By Variety" grid to buy it). `productId` is exactly the
  * `id` a VarietyProductTile already carries (`${collectionHandle}-demo-${index}`), so this

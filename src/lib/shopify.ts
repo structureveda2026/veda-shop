@@ -370,7 +370,7 @@ export function fetchProductMedia(handle: string): Promise<ProductMediaItem[] | 
     pending = storefront<{ product: { media: { nodes: RawMedia[] } } | null }>(
       `query ProductMedia($handle: String!) {
          product(handle: $handle) {
-           media(first: 50) {
+           media(first: 250) {
              nodes {
                id
                mediaContentType

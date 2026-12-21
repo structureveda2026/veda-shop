@@ -33,6 +33,7 @@ import {
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { AddToCartControl } from '../components/AddToCartControl';
+import { ProductGallery } from '../components/ProductGallery';
 import type { Product } from '../types/ecommerce';
 
 /** "Select for Ring / Pendant / Bracelet" style fitting options (mirrors the reference PDP). */
@@ -136,7 +137,6 @@ export const GemstoneListingDetailPage: React.FC = () => {
   const [selectedDesign, setSelectedDesign] = useState<string>('');
   const [customDesignFileName, setCustomDesignFileName] = useState<string | null>(null);
   const customDesignInputRef = useRef<HTMLInputElement>(null);
-  const [selectedImage, setSelectedImage] = useState<string>('');
   const [weightTouched, setWeightTouched] = useState(false);
   const [metalTouched, setMetalTouched] = useState(false);
   const [designTouched, setDesignTouched] = useState(false);
@@ -174,7 +174,6 @@ export const GemstoneListingDetailPage: React.FC = () => {
       .then(({ tile, variant }) => {
         if (isCancelled) return;
         setProduct(tile);
-        setSelectedImage(tile?.image || variant.image);
         setIsLoading(false);
       });
 
@@ -239,11 +238,9 @@ export const GemstoneListingDetailPage: React.FC = () => {
   }
 
   const [baseName, tier] = product.title.split(' — ');
-  // DEMO DATA: this listing doesn't have its own photo set yet, so the gallery is stitched
-  // together from the base gem's images as a stand-in. Once Shopify is connected, replace this
-  // with that product's real `images` array from the Storefront API (Product.images.edges) —
-  // everything below (thumbnail strip + main image swap) already works off whatever `gallery`
-  // contains, so no other change is needed here.
+  // `gallery` is only the FALLBACK photo set (demo listings, or Shopify off / no media). For a real
+  // Shopify listing, <ProductGallery> below shows every image AND video the admin uploaded under
+  // Products → Media — 4 uploaded = 4 shown, 10 = 10 — in the admin's order, automatically.
   const gallery = Array.from(new Set([product.image, ...gem.gallery, gem.image])).filter(Boolean);
   const isLiked = isInWishlist(product.id);
   const sku = `GEM-${gem.id.toUpperCase()}-${product.handle.toUpperCase()}-${(productId || '').split('-demo-')[1] || '1'}`;
@@ -417,72 +414,47 @@ export const GemstoneListingDetailPage: React.FC = () => {
           {/* Left: Image Gallery — sticky on desktop so it stays in view (and the Designs hover
               preview stays visible) as the long buy-box on the right is scrolled through. */}
           <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-24 lg:self-start">
-            {/*
-              `gallery` (built above from product.image + gem.gallery) is DEMO data — every
-              thumbnail here should be swapped for this exact product's own `images` array from
-              the Shopify Storefront API once connected (Product.images.edges), in the same
-              order returned by Shopify. No structural change needed below when that happens —
-              just point `gallery` at the real array.
-            */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              {/* Thumbnails — vertical strip to the left of the main image on tablet/desktop,
-                  horizontal scroll strip below it on mobile where there isn't width to spare. */}
-              {gallery.length > 1 && (
-                <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto sm:max-h-[520px] no-scrollbar order-2 sm:order-1 shrink-0">
-                  {gallery.map((img, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setSelectedImage(img)}
-                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 shrink-0 bg-white p-1.5 transition-all ${
-                        selectedImage === img
-                          ? 'border-vedic-gold ring-2 ring-vedic-gold/40 scale-95 shadow-md'
-                          : 'border-vedic-beige opacity-70 hover:opacity-100'
-                      }`}
+            <ProductGallery
+              key={product.productHandle || product.id}
+              title={product.title}
+              handle={product.productHandle}
+              images={gallery}
+              overlay={
+                <>
+                  {/* While hovering a design tile (desktop only), the picture swaps to that design's
+                      preview — it's a look, not a commitment; leaving the tile reverts it. */}
+                  {hoveredDesign && (
+                    <div
+                      className="absolute inset-0 z-[5] flex items-center justify-center p-8 pointer-events-none"
+                      style={{ background: varietyCardGradient }}
                     >
-                      <img src={img} alt="" className="w-full h-full object-contain rounded-xl" />
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Main image */}
-              <div
-                className="relative aspect-square flex-1 min-w-0 rounded-3xl overflow-hidden border border-vedic-gold/25 shadow-card flex items-center justify-center p-8 order-1 sm:order-2"
-                style={{ background: varietyCardGradient }}
-              >
-                {product.discountPercent > 0 && (
-                  <span className="absolute top-4 left-4 z-10 bg-vedic-maroon text-vedic-dark text-xs font-bold px-3 py-1 rounded-full shadow-md">
-                    {product.discountPercent}% OFF
-                  </span>
-                )}
-                {!product.inStock && (
-                  <span className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-vedic-dark/85 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
-                    Sold Out
-                  </span>
-                )}
-
-                {/* While hovering a design tile (desktop only), this swaps to that design's
-                    preview — it's a look, not a commitment; leaving the tile reverts it. */}
-                {hoveredDesign && (
-                  <span className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 bg-vedic-dark/85 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
-                    <Eye className="w-3 h-3" />
-                    Previewing: {hoveredDesign.label}
-                  </span>
-                )}
-
-                <img
-                  key={hoveredDesign ? hoveredDesign.key : 'selected'}
-                  src={hoveredDesign ? getDesignPreviewImage(hoveredDesign.label, gemSolidColor) : selectedImage}
-                  alt={hoveredDesign ? hoveredDesign.label : baseName}
-                  className={`w-full h-full object-contain mix-blend-multiply transition-opacity duration-200 ${
-                    !product.inStock ? 'grayscale opacity-60' : ''
-                  }`}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = `https://placehold.co/600x600/FFFFFF/E9A331?text=${encodeURIComponent(baseName)}`;
-                  }}
-                />
-              </div>
-            </div>
+                      <img
+                        key={hoveredDesign.key}
+                        src={getDesignPreviewImage(hoveredDesign.label, gemSolidColor)}
+                        alt={hoveredDesign.label}
+                        className="w-full h-full object-contain mix-blend-multiply"
+                      />
+                    </div>
+                  )}
+                  {product.discountPercent > 0 && (
+                    <span className="absolute top-4 left-4 z-10 bg-vedic-maroon text-vedic-dark text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                      {product.discountPercent}% OFF
+                    </span>
+                  )}
+                  {!product.inStock && (
+                    <span className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-vedic-dark/85 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
+                      Sold Out
+                    </span>
+                  )}
+                  {hoveredDesign && (
+                    <span className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 bg-vedic-dark/85 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full">
+                      <Eye className="w-3 h-3" />
+                      Previewing: {hoveredDesign.label}
+                    </span>
+                  )}
+                </>
+              }
+            />
 
             {/* Lab certificate preview trigger */}
             <div className="bg-white p-4 rounded-2xl border border-vedic-gold/30 flex items-center justify-between shadow-sm">
