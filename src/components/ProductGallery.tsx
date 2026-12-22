@@ -158,6 +158,98 @@ const Lightbox: React.FC<{
 };
 
 /**
+ * Video popup (opens when a video thumbnail / the video's play button is clicked). The popup is sized to
+ * the video's own aspect ratio, so the video fills it edge to edge with no blank bars, and the Veda
+ * Structure logo is stamped at the bottom-middle of it like a watermark. Images keep using the normal gallery / Lightbox.
+ */
+const VideoPopup: React.FC<{ item: ProductMediaItem; title: string; onClose: () => void }> = ({ item, title, onClose }) => {
+  // 16:9 until the browser reports the real size of the video (embeds stay 16:9).
+  const [ratio, setRatio] = useState(16 / 9);
+  const [logoMissing, setLogoMissing] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} — video`}
+      className="fixed inset-0 z-[200] bg-black/70 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="relative"
+        // as wide as fits the screen (and 1100px), never taller than 85% of the screen height
+        style={{ width: `min(92vw, calc(85vh * ${ratio}), 1100px)`, aspectRatio: String(ratio) }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close video"
+          className="absolute -top-3 -right-3 z-20 w-9 h-9 flex items-center justify-center rounded-full bg-white text-vedic-dark border-2 border-vedic-dark shadow-lg hover:bg-vedic-gold transition-colors"
+        >
+          <X className="w-5 h-5" strokeWidth={3} />
+        </button>
+
+        <div className="w-full h-full rounded-xl overflow-hidden bg-black relative shadow-2xl">
+          {item.kind === 'video' ? (
+            <video
+              key={item.id}
+              controls
+              playsInline
+              autoPlay
+              loop
+              controlsList="nodownload"
+              poster={item.poster ? sized(item.poster, 1600) : undefined}
+              onLoadedMetadata={(e) => {
+                const { videoWidth, videoHeight } = e.currentTarget;
+                if (videoWidth && videoHeight) setRatio(videoWidth / videoHeight);
+              }}
+              className="absolute inset-0 w-full h-full object-cover bg-black"
+            >
+              {(item.sources?.length ? item.sources : [{ url: item.url, mimeType: '' }]).map((src) => (
+                <source key={src.url} src={src.url} type={src.mimeType || undefined} />
+              ))}
+            </video>
+          ) : (
+            <iframe
+              key={item.id}
+              src={item.url}
+              title={item.alt || `${title} video`}
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 w-full h-full border-0 bg-black"
+            />
+          )}
+
+          {!logoMissing && (
+            <img
+              src="/logo.png"
+              alt="Veda Structure"
+              draggable={false}
+              onError={() => setLogoMissing(true)}
+              className="absolute bottom-14 left-1/2 -translate-x-1/2 h-10 sm:h-16 w-auto max-w-[60%] object-contain pointer-events-none select-none opacity-90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
+            />
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+/**
  * Fills the space above / below a picture that is shorter than its card (the card grows with the info card
  * beside it): the picture's own top / bottom edge, stretched and softened, so it carries on seamlessly
  * instead of leaving white bands and the card reads as just the image.
@@ -209,6 +301,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ title, handle, i
 
   const [active, setActive] = useState(0);
   const [fullView, setFullView] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const columnRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setActive(0), [items]);
@@ -224,6 +317,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ title, handle, i
   }, [active, items]);
 
   const current = items[Math.min(active, items.length - 1)];
+  const imageItems = useMemo(() => items.filter((i) => i.kind === 'image'), [items]);
 
   if (loading) {
     return (
@@ -252,7 +346,11 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ title, handle, i
             {items.map((item, idx) => (
               <button
                 key={item.id}
-                onClick={() => setActive(idx)}
+                onClick={() => {
+                  setActive(idx);
+                  // a video opens in its own popup; images just become the main picture
+                  if (item.kind !== 'image') setVideoOpen(true);
+                }}
                 aria-label={item.kind === 'image' ? `View image ${idx + 1}` : `Play video ${idx + 1}`}
                 aria-current={idx === active}
                 className={`relative w-14 h-14 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 shrink-0 transition-all bg-white p-1 ${
@@ -312,19 +410,30 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ title, handle, i
             />
           </button>
         ) : (
-          <MediaView
-            item={current}
-            title={title}
-            width={1200}
-            className={current.kind === 'embed' ? 'w-full aspect-video' : 'w-full h-full object-contain'}
-          />
+          <button
+            onClick={() => setVideoOpen(true)}
+            aria-label="Play video"
+            className="absolute inset-0 w-full h-full bg-vedic-dark flex items-center justify-center cursor-pointer"
+          >
+            {current.poster && (
+              <img
+                src={sized(current.poster, 1200)}
+                alt={current.alt || title}
+                draggable={false}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+            <span className="relative w-16 h-16 rounded-full bg-black/60 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <Play className="w-7 h-7 fill-current ml-1" />
+            </span>
+          </button>
         )}
         {current.kind === 'image' && <EdgeFill url={current.url} side="bottom" />}
 
         {overlay}
 
         <button
-          onClick={() => setFullView(true)}
+          onClick={() => (current.kind === 'image' ? setFullView(true) : setVideoOpen(true))}
           aria-label="Full view"
           title="Full view"
           className="absolute top-[4.5rem] right-4 bg-white/90 backdrop-blur-md p-2.5 rounded-full shadow-md text-vedic-maroon hover:bg-vedic-gold transition-colors"
@@ -333,14 +442,22 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({ title, handle, i
         </button>
       </div>
 
-      {fullView && (
+      {/* Full view = the pictures only (arrows / swipe move between photos); videos have their own popup. */}
+      {fullView && current.kind === 'image' && (
         <Lightbox
-          items={items}
-          index={Math.min(active, items.length - 1)}
+          items={imageItems}
+          index={Math.max(0, imageItems.findIndex((i) => i.id === current.id))}
           title={title}
-          onIndex={setActive}
+          onIndex={(i) => {
+            const target = items.findIndex((x) => x.id === imageItems[i].id);
+            if (target >= 0) setActive(target);
+          }}
           onClose={() => setFullView(false)}
         />
+      )}
+
+      {videoOpen && current.kind !== 'image' && (
+        <VideoPopup item={current} title={title} onClose={() => setVideoOpen(false)} />
       )}
     </div>
   );

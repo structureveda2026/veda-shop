@@ -22,9 +22,10 @@ import {
 import { Breadcrumb } from '../components/Breadcrumb';
 import { GemstoneCard } from '../components/GemstoneCard';
 import { CertificateViewerModal } from '../components/CertificateViewerModal';
-import { GEMSTONE_CATALOG_DATA, WeightOption } from '../data/gemstoneCatalogData';
+import { GEMSTONE_CATALOG_DATA, GemstoneItem, WeightOption } from '../data/gemstoneCatalogData';
 import {
   getVarietyProductById,
+  getAllGemstoneProducts,
   resolveVarietyByHandleAsync,
   getGemstoneThemeColor,
   buildTileGradient,
@@ -34,7 +35,13 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { AddToCartControl } from '../components/AddToCartControl';
 import { ProductGallery } from '../components/ProductGallery';
+import { GemstoneProductDetail } from '../components/GemstoneProductDetail';
 import type { Product } from '../types/ecommerce';
+
+// Flip to true to bring back the old generic "About this Gemstone" block (kept, not deleted).
+// Boolean(0) keeps it typed as `boolean` so the kept JSX still type-checks.
+const SHOW_LEGACY_SPEC_BLOCK: boolean = Boolean(0);
+const SHOW_LEGACY_RELATED: boolean = Boolean(0);
 
 /** "Select for Ring / Pendant / Bracelet" style fitting options (mirrors the reference PDP). */
 const FITTING_OPTIONS: { key: string; label: string; icon: React.ReactNode }[] = [
@@ -114,6 +121,186 @@ function getExpectedDispatchDate(): string {
   }
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+
+/**
+ * "You May Also Like" — other REAL listings of this same gemstone (every variety, straight from the
+ * catalog / Shopify), picked at random each time the page is opened. The current listing is left out.
+ * Cards use the same look as the "Shop By Variety" grid on the gemstone page.
+ */
+const RELATED_COUNT = 4;
+
+const RelatedListings: React.FC<{
+  gem: GemstoneItem;
+  currentProductId: string;
+  currentHandle?: string;
+  gradient: string;
+}> = ({ gem, currentProductId, currentHandle, gradient }) => {
+  const navigate = useNavigate();
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const [tiles, setTiles] = useState<VarietyProductTile[] | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+    setTiles(null);
+    getAllGemstoneProducts(gem, gem.name, gem.image, gem.startingPrice)
+      .then((all) => {
+        if (isCancelled) return;
+        const others = all.filter(
+          (t) => t.id !== currentProductId && (!currentHandle || t.productHandle !== currentHandle)
+        );
+        // Fisher–Yates shuffle → a different mix on every visit
+        for (let i = others.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [others[i], others[j]] = [others[j], others[i]];
+        }
+        setTiles(others.slice(0, RELATED_COUNT));
+      })
+      .catch(() => !isCancelled && setTiles([]));
+    return () => {
+      isCancelled = true;
+    };
+  }, [gem, currentProductId, currentHandle]);
+
+  const cartProductFor = (t: VarietyProductTile, idSuffix = '') =>
+    ({
+      id: `${t.id}${idSuffix}`,
+      ...(t.productHandle ? { slug: t.productHandle } : {}),
+      title: t.title,
+      subtitle: gem.hindiName || gem.category,
+      price: t.price,
+      originalPrice: t.compareAtPrice,
+      rating: t.rating,
+      reviewsCount: t.reviewCount,
+      images: [t.image, ...gem.gallery],
+      category: gem.category,
+      isBestSeller: !!gem.isPopular,
+      isNew: !!gem.isExclusive,
+      inStock: t.inStock,
+      sku: `GEM-${gem.id.toUpperCase()}-${t.handle.toUpperCase()}`,
+      description: gem.description,
+      benefits: gem.benefits,
+      tags: [gem.category, gem.gemstoneType, gem.origin]
+    }) as any;
+
+  if (tiles && tiles.length === 0) return null; // nothing else listed yet → no empty section
+
+  return (
+    <section className="pb-8">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-serif font-extrabold text-xl md:text-2xl text-vedic-maroon">You May Also Like</h2>
+        <Link
+          to={`/gemstones/${gem.slug}`}
+          className="text-xs text-vedic-goldDark hover:text-vedic-maroon font-semibold flex items-center gap-1"
+        >
+          <span>View All {gem.name}</span>
+          <ChevronRight className="w-4 h-4" />
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+        {tiles === null
+          ? [...Array(RELATED_COUNT)].map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl border border-vedic-gold/15 overflow-hidden animate-pulse">
+                <div className="aspect-square w-full bg-vedic-beige/60" />
+                <div className="p-3.5 space-y-2">
+                  <div className="h-3 w-3/4 bg-vedic-beige/60 rounded-full" />
+                  <div className="h-6 w-full bg-vedic-beige/40 rounded-lg mt-3" />
+                </div>
+              </div>
+            ))
+          : tiles.map((t) => {
+              const [baseName, tier] = t.title.split(' — ');
+              const liked = isInWishlist(t.id);
+              const open = () => navigate(`/gemstones/${gem.slug}/listing/${t.id}`);
+              return (
+                <div
+                  key={t.id}
+                  onClick={open}
+                  role="button"
+                  tabIndex={0}
+                  className="group bg-white rounded-2xl border border-vedic-gold/15 overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 hover:border-vedic-gold/40 transition-all duration-300 flex flex-col cursor-pointer"
+                >
+                  <div
+                    className="relative aspect-square w-full p-6 flex items-center justify-center overflow-hidden"
+                    style={{ background: gradient }}
+                  >
+                    {t.discountPercent > 0 && (
+                      <span className="absolute top-2.5 left-2.5 z-10 bg-vedic-maroon text-vedic-dark text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md">
+                        {t.discountPercent}% OFF
+                      </span>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleWishlist(cartProductFor(t));
+                      }}
+                      aria-label="Add to Wishlist"
+                      className={`absolute top-2.5 right-2.5 z-10 p-2 rounded-full backdrop-blur-md transition-all ${
+                        liked ? 'bg-red-50 text-red-600 shadow-md' : 'bg-white/80 text-gray-400 hover:text-red-500 hover:bg-white'
+                      }`}
+                    >
+                      <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                    </button>
+                    <img
+                      src={t.image}
+                      alt={baseName}
+                      loading="lazy"
+                      className={`w-[78%] h-[78%] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500 ${
+                        !t.inStock ? 'grayscale opacity-60' : ''
+                      }`}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = `https://placehold.co/400x400/FFFFFF/E9A331?text=${encodeURIComponent(baseName)}`;
+                      }}
+                    />
+                    {!t.inStock && (
+                      <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 bg-vedic-dark/85 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                        Sold Out
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="p-3.5 flex flex-col flex-1 justify-between bg-white">
+                    <div>
+                      {tier && (
+                        <span className="text-[9px] font-bold tracking-[0.1em] text-vedic-goldDark uppercase">{tier}</span>
+                      )}
+                      <h3 className="text-xs md:text-sm font-bold text-vedic-dark line-clamp-2 leading-snug mt-0.5">{baseName}</h3>
+                      <div className="flex items-center gap-1 mt-1.5">
+                        <div className="flex text-amber-400">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className={`w-3 h-3 ${i < Math.round(t.rating) ? 'fill-current' : 'text-gray-300'}`} />
+                          ))}
+                        </div>
+                        <span className="text-[10px] text-vedic-muted font-medium">({t.reviewCount})</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 pt-2 border-t border-vedic-beige space-y-2">
+                      <div className="flex items-baseline gap-1.5 flex-wrap">
+                        <span className="text-sm md:text-base font-extrabold text-vedic-dark">₹{t.price.toLocaleString('en-IN')}</span>
+                        {t.compareAtPrice > t.price && (
+                          <span className="text-[11px] text-vedic-muted line-through">₹{t.compareAtPrice.toLocaleString('en-IN')}</span>
+                        )}
+                      </div>
+                      <AddToCartControl
+                        product={cartProductFor(t, `-${gem.availableWeights[0].carat}ct`)}
+                        disabled={!t.inStock}
+                        size="full"
+                        label="Add to Cart"
+                        disabledLabel="Sold Out"
+                        className="w-full"
+                        buttonClassName="py-2 px-3 justify-center gap-1.5"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+      </div>
+    </section>
+  );
+};
 
 export const GemstoneListingDetailPage: React.FC = () => {
   const { slug, productId } = useParams<{ slug: string; productId: string }>();
@@ -814,7 +1001,19 @@ export const GemstoneListingDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Gemological Specification Chips + Description */}
+        {/* Product Detail: description, benefits and the spec table — all read from the product in Shopify
+            (custom.* metafields, see lib/gemstoneSpecs.ts); anything not filled in shows "-". */}
+        <GemstoneProductDetail
+          productHandle={product.productHandle}
+          title={product.title}
+          gemstoneName={gem.name}
+          fallbackDescription={gem.description}
+          fallbackBenefits={gem.benefits}
+          fallbackSpecs={{ origin: gem.origin, treatment: gem.treatment }}
+        />
+
+        {/* Previous generic block (same for every listing) — commented out, not deleted. */}
+        {SHOW_LEGACY_SPEC_BLOCK && (
         <div className="bg-white rounded-3xl p-6 md:p-8 border border-vedic-gold/20 shadow-card space-y-5 mb-12">
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-1 bg-vedic-ivory border border-vedic-gold/30 rounded-full text-xs font-bold text-vedic-goldDeep">
@@ -835,9 +1034,18 @@ export const GemstoneListingDetailPage: React.FC = () => {
             <p className="text-xs md:text-sm text-vedic-charcoal leading-relaxed">{gem.description}</p>
           </div>
         </div>
+        )}
 
-        {/* Related listings */}
-        {relatedGems.length > 0 && (
+        {/* Related listings — other real listings of this gemstone, picked at random */}
+        <RelatedListings
+          gem={gem}
+          currentProductId={product.id}
+          currentHandle={product.productHandle}
+          gradient={varietyCardGradient}
+        />
+
+        {/* Previous "You May Also Like" (other gemstone TYPES from the demo catalog) — kept, switched off. */}
+        {SHOW_LEGACY_RELATED && relatedGems.length > 0 && (
           <section className="pb-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-serif font-extrabold text-xl md:text-2xl text-vedic-maroon">You May Also Like</h2>

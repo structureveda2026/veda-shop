@@ -706,3 +706,46 @@ async function loadCollectionProducts(
 
   return out;
 }
+
+export interface ShopifyProductFacts {
+  description: string;
+  /** Requested `custom.<key>` metafields. Only keys that have a value are present. */
+  metafields: Record<string, string>;
+}
+
+const factsCache = new Map<string, Promise<ShopifyProductFacts | null>>();
+
+/**
+ * One product's description plus the `custom.<key>` metafields asked for, by product handle.
+ * Returns null when no product has that handle. Cached per handle for the page's lifetime.
+ * (Metafields must have "Storefront access" ON in Shopify admin.)
+ */
+export function fetchProductFacts(handle: string, metafieldKeys: string[]): Promise<ShopifyProductFacts | null> {
+  const keys = metafieldKeys.filter((k) => METAFIELD_KEY.test(k));
+  const cacheKey = `${handle}|${keys.join(',')}`;
+  let pending = factsCache.get(cacheKey);
+  if (!pending) {
+    const fields = keys.map((k, i) => `mf${i}: metafield(namespace: "custom", key: "${k}") { value }`).join('\n');
+    pending = storefront<{ product: Record<string, unknown> | null }>(
+      `query ProductFacts($handle: String!) {
+         product(handle: $handle) {
+           description
+           ${fields}
+         }
+       }`,
+      { handle }
+    ).then(({ product }) => {
+      if (!product) return null;
+      const metafields: Record<string, string> = {};
+      keys.forEach((k, i) => {
+        const raw = product[`mf${i}`] as { value?: string } | null | undefined;
+        if (raw?.value) metafields[k] = raw.value;
+      });
+      return { description: String(product.description ?? ''), metafields };
+    });
+    factsCache.set(cacheKey, pending);
+    // A failed load must not be cached — the next visit retries it.
+    pending.catch(() => factsCache.delete(cacheKey));
+  }
+  return pending;
+}
