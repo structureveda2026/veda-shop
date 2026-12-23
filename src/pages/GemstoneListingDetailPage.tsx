@@ -36,6 +36,9 @@ import { useWishlist } from '../context/WishlistContext';
 import { AddToCartControl } from '../components/AddToCartControl';
 import { ProductGallery } from '../components/ProductGallery';
 import { GemstoneProductDetail } from '../components/GemstoneProductDetail';
+import { CallToBuyButtons } from '../components/CallToBuyButtons';
+import { useCallToBuy } from '../hooks/useCallToBuy';
+import { SALES_WHATSAPP } from '../lib/contact';
 import type { Product } from '../types/ecommerce';
 
 // Flip to true to bring back the old generic "About this Gemstone" block (kept, not deleted).
@@ -382,6 +385,10 @@ export const GemstoneListingDetailPage: React.FC = () => {
     [gem]
   );
 
+  // Per-product switch from Shopify (custom.call_to_buy): Call / WhatsApp instead of Add to Cart / Buy Now.
+  const callMode = useCallToBuy(product?.productHandle);
+  const showBuy = !callMode.loading && !callMode.callToBuy;
+
   if (!gem) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
@@ -710,7 +717,15 @@ export const GemstoneListingDetailPage: React.FC = () => {
               </span>
             </div>
 
-            {/* Price */}
+            {/* Price — hidden for call-to-buy products (the price is shared on the call) */}
+            {callMode.callToBuy ? (
+              <div className="p-4 bg-vedic-ivory rounded-2xl border border-vedic-gold/30 border-l-4 border-l-vedic-gold text-sm text-vedic-dark leading-relaxed">
+                {callMode.note ||
+                  'This gemstone is available on enquiry. Please call or chat with our expert to know the exact price and availability.'}
+              </div>
+            ) : callMode.loading ? (
+              <div className="h-20 rounded-2xl bg-vedic-beige/60 animate-pulse" aria-busy="true" />
+            ) : (
             <div className="p-4 bg-vedic-ivory rounded-2xl border border-vedic-gold/30 space-y-1">
               <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="text-2xl md:text-3xl font-extrabold text-vedic-dark">
@@ -726,6 +741,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
                 Inclusive of all taxes. Price updates automatically with your selections below.
               </p>
             </div>
+            )}
 
             {/* SKU + Origin */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-vedic-dark">
@@ -741,6 +757,8 @@ export const GemstoneListingDetailPage: React.FC = () => {
               )}
             </div>
 
+            {showBuy && (
+            <>
             {/* Weight */}
             <div id="weight-select" className="space-y-1.5 border-t border-dashed border-vedic-gold/30 pt-4">
               <label className="flex items-center gap-1 text-xs font-bold text-vedic-dark uppercase tracking-wider">
@@ -953,6 +971,15 @@ export const GemstoneListingDetailPage: React.FC = () => {
               </div>
             )}
 
+            </>
+            )}
+
+            {callMode.callToBuy ? (
+              <CallToBuyButtons productTitle={product.title} sku={sku} />
+            ) : callMode.loading ? (
+              <div className="h-14 rounded-full bg-vedic-beige/60 animate-pulse" aria-busy="true" />
+            ) : (
+              <>
             {/* Add to Cart / Buy Now */}
             <div className="hidden md:grid grid-cols-2 items-center gap-3 pt-2">
               <AddToCartControl
@@ -977,7 +1004,7 @@ export const GemstoneListingDetailPage: React.FC = () => {
 
             {/* Ask Expert */}
             <a
-              href={`https://wa.me/919876543210?text=${whatsappMessage}`}
+              href={`https://wa.me/${SALES_WHATSAPP}?text=${whatsappMessage}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden md:flex py-3 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-xs transition-colors items-center justify-center gap-2 hover:bg-emerald-100"
@@ -985,6 +1012,8 @@ export const GemstoneListingDetailPage: React.FC = () => {
               <MessageCircle className="w-4 h-4 text-emerald-600" />
               <span>Ask an Expert on WhatsApp</span>
             </a>
+              </>
+            )}
 
             {/* Expected Dispatch Date */}
             <div className="flex items-center gap-2 text-xs text-vedic-dark pt-1">
@@ -1063,8 +1092,13 @@ export const GemstoneListingDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* Sticky mobile Add to Cart bar */}
+      {/* Sticky mobile bar: Add to Cart / Buy Now — or Call / Chat for call-to-buy products */}
+      {!callMode.loading && (
       <div className="fixed bottom-12 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-vedic-gold/30 p-3 flex md:hidden items-center justify-between shadow-2xl gap-3">
+        {callMode.callToBuy ? (
+          <CallToBuyButtons productTitle={product.title} sku={sku} layout="row" />
+        ) : (
+          <>
         <div className="min-w-0">
           <span className="text-[10px] text-vedic-muted block">Total Price:</span>
           <span className="text-base font-extrabold text-vedic-dark truncate block">
@@ -1091,7 +1125,10 @@ export const GemstoneListingDetailPage: React.FC = () => {
             BUY NOW
           </button>
         </div>
+          </>
+        )}
       </div>
+      )}
     </div>
   );
 };

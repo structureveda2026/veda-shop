@@ -33,8 +33,14 @@ export const GEM_SPEC_FIELDS: GemSpecField[] = [
   { label: 'Shape', key: 'shape' },
 ];
 
-/** Also read for the section: the benefits chips (a list of single-line text, or one value per line). */
-export const GEM_DETAIL_EXTRA_KEYS = ['benefits'];
+/** Also read for the page: the benefits chips (a list of single-line text, or one value per line) and the call-to-buy switch. */
+export const GEM_DETAIL_EXTRA_KEYS = [
+  'benefits',
+  // "Call to buy": set `call_to_buy` (True/false) on a product to show Call / WhatsApp instead of Add to Cart / Buy Now.
+  // `call_to_buy_note` (optional text) is the message shown in the box above those buttons.
+  'call_to_buy',
+  'call_to_buy_note',
+];
 
 export const GEM_SPEC_KEYS = [...GEM_SPEC_FIELDS.map((f) => f.key), ...GEM_DETAIL_EXTRA_KEYS];
 
