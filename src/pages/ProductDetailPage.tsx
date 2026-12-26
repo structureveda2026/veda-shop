@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, Navigate } from 'react-router-dom';
 import { MOCK_PRODUCTS } from '../data/products';
 import { Product, ProductVariant } from '../types/ecommerce';
 import { fetchProductDetail, isShopifyEnabled, ShopifyProductDetail } from '../lib/shopify';
@@ -29,6 +29,7 @@ import { ReviewerAvatars } from '../components/ReviewerAvatars';
 import { FindMyGemstoneModal } from '../components/FindMyGemstoneModal';
 import { FindMyProductModal } from '../components/FindMyProductModal';
 import { PUJA_KIT_META } from '../data/pujaKitData';
+import { getGemstoneListingPath } from '../services/gemstoneCatalogService';
 import { YANTRA_META } from '../data/yantraData';
 import { getMaterialName, getYantraTypeName } from '../services/yantraCatalogService';
 import {
@@ -48,7 +49,7 @@ const WHATSAPP_NUMBER = '919621340116';
 const whatsappChatUrl = (subject: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi, I'd like to know more about ${subject}.`)}`;
 
-export const ProductDetailPage: React.FC = () => {
+const StandardProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
 
@@ -872,4 +873,16 @@ export const ProductDetailPage: React.FC = () => {
       )}
     </div>
   );
+};
+
+/**
+ * /products/:slug — every product EXCEPT gemstones is shown by the standard page above.
+ * Shopify gemstones always use the one gemstone buying page (/gemstones/:gem/listing/:handle), so a
+ * link to a gemstone from anywhere (search bar, cards, cart, wishlist, shared links) lands there.
+ */
+export const ProductDetailPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const gemstonePath = getGemstoneListingPath(MOCK_PRODUCTS.find((p) => p.slug === slug));
+  if (gemstonePath) return <Navigate to={gemstonePath} replace />;
+  return <StandardProductDetailPage />;
 };

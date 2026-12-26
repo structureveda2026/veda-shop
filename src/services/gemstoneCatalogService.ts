@@ -671,6 +671,28 @@ export async function getAllGemstoneProducts(
 }
 
 /**
+ * The ONE buying page for gemstones is the listing page (/gemstones/:gem/listing/:handle).
+ * Given any Shopify gemstone product (from search, cart, wishlist, a card…) this returns that page's
+ * path, or null when the product isn't a Shopify gemstone / can't be matched to a gemstone.
+ *
+ * The gemstone is found from the product's `subcategory` (set by the `subcategory` metafield or a tag),
+ * else by a gemstone name inside its tags / title — longest name first so "Yellow Sapphire" beats "Sapphire".
+ */
+export function getGemstoneListingPath(product: Product | undefined): string | null {
+  if (!product || product.category !== 'gemstones' || !isRemoteProduct(product)) return null;
+
+  const bySubcategory = GEMSTONE_CATALOG_DATA.find((g) => g.slug === product.subcategory);
+  const haystack = [product.title, ...(product.tags ?? [])].join(' ').toLowerCase();
+  const gem =
+    bySubcategory ??
+    [...GEMSTONE_CATALOG_DATA]
+      .sort((a, b) => b.name.length - a.name.length)
+      .find((g) => haystack.includes(g.name.toLowerCase()) || haystack.includes(g.slug.replace(/-/g, ' ')));
+
+  return gem ? `/gemstones/${gem.slug}/listing/${product.slug}` : null;
+}
+
+/**
  * Public entry point used by the single-listing detail page (opened when someone taps an
  * individual stone card in the "Shop By Variety" grid to buy it). `productId` is exactly the
  * `id` a VarietyProductTile already carries (`${collectionHandle}-demo-${index}`), so this
