@@ -18,7 +18,7 @@ export const MegaMenu: React.FC = () => {
   return (
     <nav className="relative bg-vedic-ivory border-b border-vedic-gold/20 shadow-sm hidden md:block z-30">
       <div className="max-w-6xl mx-auto px-4">
-        <ul className="flex items-center justify-between text-xs font-bold tracking-wider text-vedic-dark uppercase">
+        <ul className="flex items-center justify-between text-[11px] tracking-normal lg:text-xs lg:tracking-wider font-bold text-vedic-dark uppercase">
           
           {/* 01. RUDRAKSHA */}
           <li
@@ -354,6 +354,16 @@ export const MegaMenu: React.FC = () => {
               className="flex items-center gap-1 hover:text-vedic-maroon transition-colors py-1 px-2.5 rounded-full hover:bg-white/60"
             >
               <span>BLOG</span>
+            </Link>
+          </li>
+
+          {/* 08. ABOUT */}
+          <li className="py-3">
+            <Link
+              to="/about"
+              className="flex items-center gap-1 hover:text-vedic-maroon transition-colors py-1 px-2.5 rounded-full hover:bg-white/60"
+            >
+              <span>ABOUT</span>
             </Link>
           </li>
 
