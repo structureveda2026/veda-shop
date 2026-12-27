@@ -1,140 +1,231 @@
-import React from 'react';
-import { Sparkles, ShieldCheck, Award, Heart, Compass, BookOpen, Users, MapPin } from 'lucide-react';
-import { Breadcrumb } from '../components/Breadcrumb';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
+import { AboutHero } from '../components/about/AboutHero';
+import { AboutLink } from '../components/about/AboutLink';
+import { ABOUT_BTN, Heading, Lotus, Mandala, OUTLINE, SOLID } from '../components/about/AboutParts';
+import { GhatSkyline } from '../components/about/GhatSkyline';
+import { BlogCover } from '../components/blog/BlogCover';
+import { usePageMeta } from '../hooks/useBlog';
+import { getAboutContent } from '../services/aboutService';
+import type { AboutContent, AboutSection } from '../data/aboutContent';
 
-export const AboutPage: React.FC = () => {
-  return (
-    <div className="bg-vedic-ivory min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4">
-        <Breadcrumb items={[{ label: 'About Veda Structure' }]} />
+const WRAP = 'relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
+const H2 = 'text-[32px] sm:text-4xl lg:text-[46px] leading-[1.12]';
+const BODY = 'text-[15px] sm:text-base leading-[1.8] text-[#3B2A20]';
 
-        {/* Hero Banner */}
-        <div className="bg-vedic-maroon text-vedic-dark rounded-3xl p-8 md:p-14 my-8 shadow-xl border-2 border-vedic-gold relative overflow-hidden">
-          <div className="relative z-10 max-w-3xl">
-            <span className="inline-block text-xs font-bold uppercase tracking-widest text-vedic-gold bg-vedic-gold/20 px-3 py-1 rounded-full border border-vedic-gold/40 mb-3">
-              Established 2022 • Varanasi, India
-            </span>
-            <h1 className="font-serif text-3xl md:text-5xl font-extrabold text-vedic-goldLight leading-tight">
-              Veda Structure — Sacred Vedic Astrology & Spiritual Platform
-            </h1>
-            <p className="text-sm md:text-base text-vedic-ivory/90 mt-4 leading-relaxed">
-              Veda Structure brings together a dedicated collective of astrologers, sages, pundits, and spiritual experts. Founded in the holy city of Varanasi, we bridge ancient Vedic wisdom with authentic spiritual merchandise.
-            </p>
-          </div>
-          <div className="absolute right-[-40px] bottom-[-40px] opacity-10 text-vedic-gold pointer-events-none">
-            <Sparkles className="w-96 h-96" />
-          </div>
-        </div>
+const Eyebrow: React.FC<{ text: string; light?: boolean }> = ({ text, light }) =>
+  text ? (
+    <p className={`mb-3 text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase ${light ? 'text-vedic-gold' : 'text-[#8A5207]'}`}>{text}</p>
+  ) : null;
 
-        {/* Brand Overview & Ecosystem */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-12">
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-vedic-gold/20 flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-vedic-gold/20 border border-vedic-gold flex items-center justify-center text-vedic-maroon mb-4">
-                <Compass className="w-6 h-6" />
-              </div>
-              <h2 className="font-serif font-bold text-2xl text-vedic-maroon">
-                Our Comprehensive Services
-              </h2>
-              <p className="text-xs text-vedic-charcoal mt-3 leading-relaxed">
-                Veda Structure offers a complete ecosystem combining traditional consultation with energized merchandise:
-              </p>
-              <ul className="mt-4 space-y-2 text-xs text-vedic-dark font-medium">
-                <li className="flex items-center gap-2">✨ Vedic Astrology & Personal Consultations</li>
-                <li className="flex items-center gap-2">✨ Detailed Horoscope Predictions & Birth Chart Analysis</li>
-                <li className="flex items-center gap-2">✨ Numerology Calculations & Name Corrections</li>
-                <li className="flex items-center gap-2">✨ Vedic Puja, Online Puja & Pandit Services</li>
-                <li className="flex items-center gap-2">✨ Online Astrology Courses & Educational Content</li>
-                <li className="flex items-center gap-2">✨ Personalized Astrology Reports</li>
-              </ul>
-            </div>
-          </div>
+const Buttons: React.FC<{ s: AboutSection; className?: string }> = ({ s, className = '' }) => (
+  <div className={`flex flex-col sm:flex-row flex-wrap justify-center gap-3 ${className}`}>
+    {[s.button, s.button2].map((b, i) =>
+      b.label && b.link ? (
+        <AboutLink key={i} to={b.link} className={`${ABOUT_BTN} ${i === 0 ? SOLID : OUTLINE} min-h-[50px] px-8 text-sm`}>
+          {b.label} <span aria-hidden="true">→</span>
+        </AboutLink>
+      ) : null
+    )}
+  </div>
+);
 
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-vedic-gold/20 flex flex-col justify-between">
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-vedic-gold/20 border border-vedic-gold flex items-center justify-center text-vedic-maroon mb-4">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h2 className="font-serif font-bold text-2xl text-vedic-maroon">
-                Authentic Spiritual Merchandise
-              </h2>
-              <p className="text-xs text-vedic-charcoal mt-3 leading-relaxed">
-                Every sacred product at Veda Structure undergoes authentic Vedic energization (Prana Pratishtha) by our experts before dispatch:
-              </p>
-              <ul className="mt-4 space-y-2 text-xs text-vedic-dark font-medium">
-                <li className="flex items-center gap-2">🔱 100% Original Nepali Rudraksha (1 to 14 Mukhi, Gauri Shankar & Ganesh)</li>
-                <li className="flex items-center gap-2">💎 Energized Gemstones tailored to your Birth Chart</li>
-                <li className="flex items-center gap-2">📿 Sacred Crystal Energy Bracelets & Karungali Malas</li>
-                <li className="flex items-center gap-2">🔱 Sacred Yantras, Protection Hangings & Home Decor</li>
-                <li className="flex items-center gap-2">📜 Official X-Ray Laboratory Testing Certificates</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* 4 Pillars of Veda Structure */}
-        <div className="my-16">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <h2 className="font-serif text-2xl md:text-3xl font-bold text-vedic-maroon">
-              Why Devotees Trust Veda Structure
-            </h2>
-            <p className="text-xs text-vedic-muted mt-2">
-              Wear Your Blessings Every Day — Recommended by Astrologers | Trusted by Devotees
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-vedic-gold/30 shadow-sm text-center">
-              <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto mb-4">
-                <Users className="w-7 h-7" />
-              </div>
-              <h3 className="font-serif font-bold text-base text-vedic-maroon">Expert Guidance</h3>
-              <p className="text-xs text-vedic-charcoal mt-2">
-                Personalized guidance provided by experienced astrologers, sages, and Vedic pundits.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-vedic-gold/30 shadow-sm text-center">
-              <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto mb-4">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h3 className="font-serif font-bold text-base text-vedic-maroon">100% Genuine Products</h3>
-              <p className="text-xs text-vedic-charcoal mt-2">
-                Lab certified authentic Nepalese Rudraksha and unheated gemstones with test cards.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-vedic-gold/30 shadow-sm text-center">
-              <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto mb-4">
-                <Award className="w-7 h-7" />
-              </div>
-              <h3 className="font-serif font-bold text-base text-vedic-maroon">Secure Payments</h3>
-              <p className="text-xs text-vedic-charcoal mt-2">
-                Safe & encrypted payment options including UPI, Cards, Net Banking, and COD across India.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-vedic-gold/30 shadow-sm text-center">
-              <div className="w-14 h-14 rounded-full bg-vedic-maroon text-vedic-dark flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-7 h-7" />
-              </div>
-              <h3 className="font-serif font-bold text-base text-vedic-maroon">Free Shipping</h3>
-              <p className="text-xs text-vedic-charcoal mt-2">
-                Free express shipping on all eligible orders above INR 999 across Pan India.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Location Footer Note */}
-        <div className="bg-white p-8 rounded-3xl border border-vedic-gold/30 text-center max-w-3xl mx-auto my-12">
-          <MapPin className="w-8 h-8 text-vedic-maroon mx-auto mb-2" />
-          <h3 className="font-serif font-bold text-xl text-vedic-maroon">Rooted in Sacred Varanasi</h3>
-          <p className="text-xs text-vedic-charcoal mt-2 leading-relaxed">
-            Headquartered in Varanasi, Uttar Pradesh 221001, India, Veda Structure connects spiritual seekers worldwide to authentic Himalayan Rudraksha and Vedic rituals performed along the holy Ganges.
-          </p>
-        </div>
+const Intro: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className="relative overflow-hidden">
+    <Mandala className="-left-32 sm:-left-48 -bottom-32 sm:-bottom-48 text-[#D9A24B]/40" />
+    <div className={`${WRAP} py-16 sm:py-24 grid gap-6 lg:grid-cols-12 lg:gap-12`}>
+      <div className="lg:col-span-5">
+        <Eyebrow text={s.eyebrow} />
+        <Heading text={s.title} className={H2} />
       </div>
+      <div className={`lg:col-span-7 space-y-4 ${BODY}`}>
+        {s.paragraphs.map((p, i) => (
+          <p key={i} className={i === 0 ? 'font-serif font-medium text-2xl sm:text-[30px] leading-snug text-[#4A1210]' : ''}>{p}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const Story: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section id="story" className="scroll-mt-44 bg-[#FBEBD0]">
+    <div className={`${WRAP} py-16 sm:py-24 grid gap-9 lg:grid-cols-2 lg:gap-14 items-center`}>
+      <BlogCover
+        post={{ title: 'yantra', tags: [], image: s.image ? { url: s.image, alt: '' } : null }}
+        className="w-full aspect-[5/4] rounded-t-[999px] rounded-b-2xl ring-1 ring-[#9A5608]/50 ring-offset-8 ring-offset-[#FBEBD0]"
+      />
+      <div>
+        <Eyebrow text={s.eyebrow} />
+        <Heading text={s.title} className={H2} />
+        <div className={`mt-6 space-y-4 ${BODY}`}>
+          {s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+        {s.highlight && <p className="mt-7 font-serif font-bold text-2xl sm:text-[28px] leading-snug text-[#9A5608]">{s.highlight}</p>}
+      </div>
+    </div>
+  </section>
+);
+
+const Philosophy: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className={`${WRAP} py-16 sm:py-24 text-center`}>
+    <Lotus className="mb-4" />
+    <Eyebrow text={s.eyebrow} />
+    <Heading text={s.title} className={`${H2} max-w-3xl mx-auto`} stacked />
+    <div className={`mt-6 space-y-3 max-w-2xl mx-auto ${BODY}`}>
+      {s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+    </div>
+    {s.highlight && (
+      <figure className="relative overflow-hidden mt-10 sm:mt-14 rounded-3xl bg-vedic-gold px-6 py-12 sm:px-14 sm:py-16">
+        <Mandala className="-right-32 sm:-right-44 -top-32 sm:-top-44 text-[#9A5608]/30" />
+        <blockquote className="relative font-serif font-bold text-3xl sm:text-5xl leading-[1.18] max-w-4xl mx-auto text-[#4A1210] [text-wrap:balance]">“{s.highlight}”</blockquote>
+        {s.highlightLabel && <figcaption className="relative mt-5 text-sm font-semibold text-[#4A1210]">{s.highlightLabel}</figcaption>}
+      </figure>
+    )}
+  </section>
+);
+
+const Collections: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className="bg-[#FBEBD0]">
+    <div className={`${WRAP} py-16 sm:py-24`}>
+      <div className="max-w-2xl mx-auto text-center">
+        <Eyebrow text={s.eyebrow} />
+        <Heading text={s.title} className={H2} />
+        {s.paragraphs.map((p, i) => <p key={i} className={`mt-4 ${BODY}`}>{p}</p>)}
+      </div>
+      <ul className="mt-10 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {s.items.map((item, i) => (
+          <li key={i}>
+            <AboutLink
+              to={item.link || '/shop'}
+              className="group flex h-full flex-col overflow-hidden rounded-3xl bg-[#FFFBF3] border border-[#9A5608]/25 hover:border-[#9A5608] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A1210]"
+            >
+              <BlogCover post={{ title: item.title, tags: [], image: item.image ? { url: item.image, alt: '' } : null }} className="w-full aspect-[8/5]" />
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="font-serif font-bold text-[23px] leading-tight text-[#4A1210]">{item.title}</h3>
+                <p className="mt-2 text-sm text-[#5C4A3E] leading-relaxed">{item.text}</p>
+                <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#8A5207]">
+                  {item.buttonLabel || 'Explore'} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </AboutLink>
+          </li>
+        ))}
+      </ul>
+      <Buttons s={s} className="mt-10" />
+    </div>
+  </section>
+);
+
+const Values: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className={`${WRAP} py-16 sm:py-24`}>
+    <Eyebrow text={s.eyebrow} />
+    <Heading text={s.title} className={`${H2} max-w-2xl`} />
+    <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {s.items.map((item, i) => (
+        <li key={i} className="border-t-2 border-[#9A5608] pt-5">
+          <span className="font-serif text-4xl font-bold text-[#9A5608]">{String(i + 1).padStart(2, '0')}</span>
+          <h3 className="mt-3 font-serif font-bold text-2xl leading-tight text-[#4A1210]">{item.title}</h3>
+          <p className="mt-2 text-sm text-[#5C4A3E] leading-relaxed">{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
+const Kashi: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className="relative overflow-hidden bg-[#4A1210] text-[#FFF1D6]">
+    <div className={`${WRAP} pt-16 sm:pt-24 grid gap-6 lg:grid-cols-12 lg:gap-12`}>
+      <div className="lg:col-span-5">
+        <Eyebrow text={s.eyebrow} light />
+        <Heading text={s.title} className={H2} light stacked />
+      </div>
+      <div className="lg:col-span-7 space-y-4 text-[15px] sm:text-base leading-[1.8] text-[#FFF1D6]/85">
+        {s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      </div>
+    </div>
+    {s.image ? (
+      <div className={`${WRAP} py-12`}>
+        <img src={s.image} alt="" loading="lazy" className="w-full max-h-[460px] object-cover rounded-3xl" />
+      </div>
+    ) : (
+      <GhatSkyline className="block w-full h-36 sm:h-52 lg:h-64 mt-10 text-vedic-gold" />
+    )}
+  </section>
+);
+
+const Commitment: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className={`${WRAP} py-16 sm:py-24 grid gap-8 lg:grid-cols-12 lg:gap-12`}>
+    <div className="lg:col-span-5">
+      <div className="lg:sticky lg:top-48">
+        <Eyebrow text={s.eyebrow} />
+        <Heading text={s.title} className={H2} />
+        {s.paragraphs.map((p, i) => <p key={i} className={`mt-4 ${BODY}`}>{p}</p>)}
+      </div>
+    </div>
+    <ul className="lg:col-span-7 divide-y divide-[#9A5608]/20 rounded-3xl bg-[#FFFBF3] border border-[#9A5608]/25 px-5 sm:px-8">
+      {s.items.map((item, i) => (
+        <li key={i} className="flex gap-4 py-6">
+          <span className="mt-0.5 w-8 h-8 shrink-0 rounded-full bg-[#9A5608] text-white flex items-center justify-center">
+            <Check className="w-4 h-4" strokeWidth={3} />
+          </span>
+          <div>
+            <h3 className="font-serif font-bold text-[23px] leading-tight text-[#4A1210]">{item.title}</h3>
+            <p className="mt-1.5 text-sm text-[#5C4A3E] leading-relaxed">{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
+const Cta: React.FC<{ s: AboutSection }> = ({ s }) => (
+  <section className={`${WRAP} pb-24 md:pb-20`}>
+    <div className="relative overflow-hidden rounded-3xl bg-[#FBEBD0] px-6 py-14 sm:py-20 text-center">
+      <Mandala className="-left-32 sm:-left-44 -top-32 sm:-top-44 text-[#D9A24B]/60" />
+      <Mandala className="-right-32 sm:-right-44 -bottom-32 sm:-bottom-44 text-[#D9A24B]/60" />
+      <div className="relative">
+        <Lotus className="mb-4" />
+        <Eyebrow text={s.eyebrow} />
+        <Heading text={s.title} className={H2} />
+        <div className={`mt-4 space-y-1 max-w-xl mx-auto ${BODY}`}>
+          {s.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+        <Buttons s={s} className="mt-8" />
+      </div>
+    </div>
+  </section>
+);
+
+const SECTIONS = [
+  ['hero', AboutHero], ['intro', Intro], ['story', Story], ['philosophy', Philosophy], ['collections', Collections],
+  ['values', Values], ['kashi', Kashi], ['commitment', Commitment], ['cta', Cta],
+] as const;
+
+/** /about — every section is editable in Shopify (see services/aboutService.ts). The footer is the site's own. */
+export const AboutPage: React.FC = () => {
+  const [content, setContent] = useState<AboutContent | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    getAboutContent().then((next) => live && setContent(next));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  usePageMeta(content ? 'About Us | Veda Store' : '', content?.hero.paragraphs[0] ?? '');
+
+  if (!content) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center bg-vedic-ivory" role="status" aria-label="Loading">
+        <div className="w-10 h-10 rounded-full border-2 border-vedic-gold/30 border-t-vedic-gold animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-vedic-ivory text-vedic-dark">
+      {SECTIONS.map(([key, Section]) => content[key].visible && <Section key={key} s={content[key]} />)}
     </div>
   );
 };
