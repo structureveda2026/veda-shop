@@ -19,6 +19,7 @@ import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useRecentlyViewed } from '../context/RecentlyViewedContext';
 import { AddToCartControl } from '../components/AddToCartControl';
+import { PincodeChecker } from '../components/PincodeChecker';
 import { PurchaseOptionsPanel } from '../components/PurchaseOptionsPanel';
 import { BenefitBadges } from '../components/BenefitBadges';
 import { ProductGallery } from '../components/ProductGallery';
@@ -781,6 +782,8 @@ const StandardProductDetailPage: React.FC = () => {
               <strong>Treatment Disclosure:</strong> {product.treatment || 'No indications of heating observed. 100% Natural Earth Mined.'}
             </div>
           )}
+
+          <PincodeChecker />
 
           {/* Add to Cart & Buy Now Buttons */}
           <div className="space-y-3 pt-2">

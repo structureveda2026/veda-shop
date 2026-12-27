@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { ClearCartButton } from '../components/ClearCartButton';
+import { PincodeChecker } from '../components/PincodeChecker';
 import { Trash2, Plus, Minus, ArrowRight, ArrowLeft, ShieldCheck, Tag, ShoppingBag, Truck, Lock, Sparkles } from 'lucide-react';
 
 export const CartPage: React.FC = () => {
@@ -265,6 +266,8 @@ export const CartPage: React.FC = () => {
               </div>
               <p className="text-[10px] text-vedic-muted text-right">Inclusive of all taxes</p>
             </div>
+
+            <PincodeChecker />
 
             <button
               onClick={(e) => startCheckout(e.nativeEvent)}

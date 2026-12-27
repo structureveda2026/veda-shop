@@ -34,6 +34,7 @@ import {
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { AddToCartControl } from '../components/AddToCartControl';
+import { PincodeChecker } from '../components/PincodeChecker';
 import { ProductGallery } from '../components/ProductGallery';
 import { GemstoneProductDetail } from '../components/GemstoneProductDetail';
 import { CallToBuyButtons } from '../components/CallToBuyButtons';
@@ -973,6 +974,8 @@ export const GemstoneListingDetailPage: React.FC = () => {
 
             </>
             )}
+
+            <PincodeChecker gemstone />
 
             {callMode.callToBuy ? (
               <CallToBuyButtons productTitle={product.title} sku={sku} />

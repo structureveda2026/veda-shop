@@ -37,6 +37,7 @@ import { RudrakshaGuidePage } from './pages/RudrakshaGuidePage';
 import { GemstoneGuidePage } from './pages/GemstoneGuidePage';
 import { PujaGuidePage } from './pages/PujaGuidePage';
 import { BlogPage } from './pages/BlogPage';
+import { BlogPostPage } from './pages/BlogPostPage';
 import { VideosPage } from './pages/VideosPage';
 import { FaqPage } from './pages/FaqPage';
 import { AccountPage } from './pages/AccountPage';
@@ -165,6 +166,7 @@ export const App: React.FC = () => {
                     <Route path="/guides/gemstone" element={<GemstoneGuidePage />} />
                     <Route path="/guides/puja" element={<PujaGuidePage />} />
                     <Route path="/blog" element={<BlogPage />} />
+                    <Route path="/blog/:handle" element={<BlogPostPage />} />
                     <Route path="/videos" element={<VideosPage />} />
                     <Route path="/faqs" element={<FaqPage />} />
 

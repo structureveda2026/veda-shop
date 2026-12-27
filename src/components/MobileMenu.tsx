@@ -213,6 +213,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
             )}
           </div>
 
+          {/* 06. BLOG */}
+          <Link
+            to="/blog"
+            onClick={onClose}
+            className="block p-3 rounded-xl border border-vedic-gold/20 bg-vedic-ivory/50 text-xs font-bold text-vedic-dark uppercase"
+          >
+            BLOG
+          </Link>
+
         </div>
 
         {/* Bottom Utility Footer */}
