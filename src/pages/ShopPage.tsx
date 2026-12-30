@@ -6,9 +6,10 @@ import { ProductCard } from '../components/ProductCard';
 import { FilterSidebar } from '../components/FilterSidebar';
 import { MobileFilterDrawer } from '../components/MobileFilterDrawer';
 import { Breadcrumb } from '../components/Breadcrumb';
+import { ShopHero } from '../components/ShopHero';
 import { getCatalogFacets, shortSubName } from '../lib/catalogFacets';
 import { FilterState } from '../types/ecommerce';
-import { Filter, SlidersHorizontal, Grid3x3, LayoutGrid, Sparkles, ShieldCheck, Truck, BadgeCheck, X } from 'lucide-react';
+import { Filter, SlidersHorizontal, Grid3x3, LayoutGrid, X } from 'lucide-react';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
@@ -105,35 +106,21 @@ export const ShopPage: React.FC = () => {
   const title = activeSub ? activeSub.name : activeCategory ? activeCategory.name : 'Sacred Spiritual Goods & Remedies';
 
   return (
-    <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-14 space-y-5">
-      <Breadcrumb items={activeCategory ? [{ label: 'Shop', path: '/shop' }, { label: activeCategory.name }] : [{ label: 'Shop All Spiritual Products' }]} />
-
-      {/* Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-vedic-gold text-vedic-dark px-6 py-5 md:px-10 md:py-6 shadow-card">
-        <div className="absolute -right-16 -top-20 w-72 h-72 rounded-full bg-white/15" aria-hidden="true" />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-2.5 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-vedic-maroon bg-white/60 px-3 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" /> {activeCategory ? 'Collection' : 'Complete Spiritual Catalog'}
-            </span>
-            <h1 className="font-serif font-extrabold text-2xl md:text-3xl leading-tight">{title}</h1>
-            <p className="text-xs md:text-sm text-vedic-dark/80 max-w-2xl">
-              {activeCategory?.description ||
-                'Authentic Rudraksha, gemstones, energy bracelets, yantras and puja essentials — every piece certified for authenticity and energized before it ships.'}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-[11px] md:text-xs font-bold text-vedic-dark/90">
-              <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4" /> Lab Certified</span>
-              <span className="flex items-center gap-1.5"><BadgeCheck className="w-4 h-4" /> Energized in Kashi</span>
-              <span className="flex items-center gap-1.5"><Truck className="w-4 h-4" /> Free Shipping Pan India</span>
-            </div>
-          </div>
-          <div className="shrink-0 flex md:flex-col items-baseline md:items-end gap-2 md:gap-0 md:text-right">
-            <span className="font-serif font-extrabold text-3xl md:text-4xl leading-none">{filteredProducts.length}</span>
-            <span className="text-xs font-bold text-vedic-dark/80">{filteredProducts.length === 1 ? 'Authentic Item' : 'Authentic Items'}</span>
-          </div>
-        </div>
+    <div className="pt-2 pb-14">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
+        <Breadcrumb items={activeCategory ? [{ label: 'Shop', path: '/shop' }, { label: activeCategory.name }] : [{ label: 'Shop All Spiritual Products' }]} />
       </div>
 
+      <ShopHero
+        title={title}
+        description={
+          activeCategory?.description ||
+          'Authentic Rudraksha, gemstones, energy bracelets, yantras and puja essentials — every piece certified for authenticity and energized before it ships.'
+        }
+        category={activeCategory?.slug}
+      />
+
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
       {/* Sidebar + products */}
       <div className="grid grid-cols-1 md:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)] gap-5 xl:gap-8 items-start">
         {/* Desktop filters — stay in view while the grid scrolls */}
@@ -232,6 +219,7 @@ export const ShopPage: React.FC = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
 
       <MobileFilterDrawer

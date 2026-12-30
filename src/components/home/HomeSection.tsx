@@ -7,6 +7,7 @@ const TONES = {
   ivory: 'bg-vedic-ivory',
   white: 'bg-white',
   sand: 'bg-vedic-sand',
+  card: 'bg-vedic-card',
   dark: 'bg-vedic-dark text-white',
 } as const;
 
@@ -21,8 +22,8 @@ interface HomeSectionProps {
 
 export const HomeSection: React.FC<HomeSectionProps> = ({ id, tone = 'ivory', className = '', children }) => (
   // scroll-mt keeps in-page anchors clear of the sticky header
-  <section id={id} className={`scroll-mt-28 ${TONES[tone]} ${className}`}>
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">{children}</div>
+  <section id={id} className={`scroll-mt-44 ${TONES[tone]} ${className}`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">{children}</div>
   </section>
 );
 
@@ -36,7 +37,7 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-export const SectionHeader: React.FC<SectionHeaderProps> = ({ eyebrow, title, description, align = 'center', action, className = 'mb-10 md:mb-14' }) => {
+export const SectionHeader: React.FC<SectionHeaderProps> = ({ eyebrow, title, description, align = 'center', action, className = 'mb-7 md:mb-10' }) => {
   const centered = align === 'center';
   return (
     <div className={`${className} ${centered ? 'text-center' : 'flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4'}`}>
@@ -44,10 +45,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({ eyebrow, title, de
         {eyebrow && (
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-vedic-goldDeep mb-3">{eyebrow}</p>
         )}
-        <h2 className="font-serif font-semibold text-3xl md:text-[2.6rem] leading-tight text-vedic-dark">{title}</h2>
-        {centered && <span className="block w-10 h-px bg-vedic-gold mx-auto mt-5" aria-hidden="true" />}
+        <h2 className="font-serif font-bold text-[2rem] md:text-[2.7rem] leading-[1.1] [text-wrap:balance] text-vedic-dark">{title}</h2>
         {description && (
-          <p className={`mt-4 text-[15px] md:text-base leading-relaxed text-vedic-muted ${centered ? '' : 'max-w-xl'}`}>{description}</p>
+          <p className={`mt-3 text-[15px] md:text-base leading-relaxed text-vedic-muted ${centered ? '' : 'max-w-xl'}`}>{description}</p>
         )}
       </div>
       {action && !centered && <div className="shrink-0">{action}</div>}

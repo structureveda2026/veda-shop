@@ -132,7 +132,6 @@ export const HomeProductCard: React.FC<HomeProductCardProps> = ({ product, hideB
             disabled={!inStock}
             disabledLabel="Sold Out"
             size="full"
-            appearance="dark"
             label="Add to Cart"
             className="w-full"
             buttonClassName={`justify-center rounded-full text-sm opacity-100 ${compact ? 'py-2' : 'py-2.5'}`}

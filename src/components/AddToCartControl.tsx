@@ -10,8 +10,6 @@ export interface AddToCartControlProps {
   /** 'compact' = icon-only on phones (tight card footers) · 'full' = icon + label always ·
    *  'cta' = same as 'full' but taller, for detail-page / modal buttons. */
   size?: 'compact' | 'full' | 'cta';
-  /** 'card' soft-gold idle button · 'solid' maroon · 'gold' gold gradient for dark surfaces · 'dark' charcoal (home page). */
-  appearance?: 'card' | 'solid' | 'gold' | 'dark';
   /** Idle button text (defaults to "Add"), and what it says instead when `disabled` (e.g. "Sold Out"). */
   label?: string;
   disabledLabel?: string;
@@ -34,43 +32,17 @@ export interface AddToCartControlProps {
 
 const MAX_QUICK_QUANTITY = 20;
 
-const THEMES = {
-  card: {
-    idle: 'bg-vedic-gold/10 hover:bg-vedic-maroon text-vedic-maroon hover:text-vedic-ivory border border-vedic-gold/30 hover:border-transparent disabled:hover:bg-vedic-gold/10 disabled:hover:text-vedic-maroon',
-    add: 'bg-vedic-maroon hover:bg-vedic-dark text-vedic-dark',
-    picker: 'bg-vedic-ivory border border-vedic-gold/30 text-vedic-maroon',
-    pickerBtn: 'hover:bg-vedic-gold/15 disabled:text-vedic-muted',
-    count: 'text-vedic-dark',
-    live: 'bg-vedic-maroon text-vedic-dark',
-    liveBtn: 'hover:bg-white/15 disabled:opacity-40',
-  },
-  solid: {
-    idle: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-dark shadow-md [&>svg]:text-vedic-dark',
-    add: 'bg-vedic-maroon hover:bg-vedic-maroonDark text-vedic-dark',
-    picker: 'bg-vedic-ivory border border-vedic-gold/30 text-vedic-maroon',
-    pickerBtn: 'hover:bg-vedic-gold/15 disabled:text-vedic-muted',
-    count: 'text-vedic-dark',
-    live: 'bg-vedic-maroon text-vedic-dark',
-    liveBtn: 'hover:bg-white/15 disabled:opacity-40',
-  },
-  gold: {
-    idle: 'bg-gold-gradient text-vedic-dark hover:brightness-105',
-    add: 'bg-gold-gradient text-vedic-dark hover:brightness-105',
-    picker: 'bg-black/40 border border-vedic-gold/40 text-vedic-goldLight',
-    pickerBtn: 'hover:bg-vedic-gold/20 disabled:opacity-40',
-    count: 'text-white',
-    live: 'bg-gold-gradient text-vedic-dark',
-    liveBtn: 'hover:bg-black/10 disabled:opacity-40',
-  },
-  dark: {
-    idle: 'bg-vedic-charcoal hover:bg-vedic-dark text-white border border-transparent',
-    add: 'bg-vedic-charcoal hover:bg-vedic-dark text-white',
-    picker: 'bg-white border border-vedic-charcoal/20 text-vedic-charcoal',
-    pickerBtn: 'hover:bg-vedic-gold/20 disabled:text-vedic-muted',
-    count: 'text-vedic-dark',
-    live: 'bg-vedic-charcoal text-white',
-    liveBtn: 'hover:bg-white/15 disabled:opacity-40',
-  },
+/** One colour for Add to Cart on the whole site: the yellow of the product page button. Change it here. */
+const YELLOW = 'bg-vedic-gold hover:bg-vedic-goldDark text-vedic-dark';
+
+const THEME = {
+  idle: `${YELLOW} border border-transparent shadow-md [&>svg]:text-vedic-dark disabled:hover:bg-vedic-gold`,
+  add: YELLOW,
+  picker: 'bg-vedic-ivory border border-vedic-gold/40 text-vedic-dark',
+  pickerBtn: 'hover:bg-vedic-gold/20 disabled:text-vedic-muted',
+  count: 'text-vedic-dark',
+  live: 'bg-vedic-gold text-vedic-dark',
+  liveBtn: 'hover:bg-white/30 disabled:opacity-40',
 } as const;
 
 const swallow = (e: React.SyntheticEvent) => {
@@ -95,7 +67,6 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
   product,
   disabled = false,
   size = 'compact',
-  appearance = 'card',
   label,
   disabledLabel,
   selectedSize,
@@ -115,7 +86,7 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
   const [isSelecting, setIsSelecting] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
-  const theme = THEMES[appearance];
+  const theme = THEME;
   const isCta = size === 'cta';
   const line = getCartLine(product.id, selectedSize);
   const inCart = line !== undefined;
@@ -239,9 +210,7 @@ export const AddToCartControl: React.FC<AddToCartControlProps> = ({
           <button
             onClick={closeSelector}
             aria-label="Cancel"
-            className={`w-6 h-6 shrink-0 flex items-center justify-center rounded-full text-base leading-none text-vedic-muted hover:bg-vedic-gold/10 transition-colors ${
-              appearance === 'dark' ? 'hover:text-vedic-dark' : 'hover:text-vedic-maroon'
-            }`}
+            className="w-6 h-6 shrink-0 flex items-center justify-center rounded-full text-base leading-none text-vedic-muted hover:bg-vedic-gold/10 hover:text-vedic-dark transition-colors"
           >
             ×
           </button>

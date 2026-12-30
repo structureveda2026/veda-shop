@@ -1053,7 +1053,7 @@ export const SingleGemstonePage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   onClick={handleAddToCart}
-                  className="py-3.5 px-6 rounded-xl bg-amber-500 text-amber-950 font-bold text-sm hover:bg-amber-400 transition-colors shadow-xl flex items-center justify-center gap-2"
+                  className="py-3.5 px-6 rounded-xl bg-vedic-gold text-vedic-dark font-bold text-sm hover:bg-vedic-goldDark transition-colors shadow-xl flex items-center justify-center gap-2"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Add to Cart</span>

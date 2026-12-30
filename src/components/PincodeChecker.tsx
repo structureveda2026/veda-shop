@@ -103,7 +103,7 @@ export const PincodeChecker: React.FC<PincodeCheckerProps> = ({ gemstone = false
         </label>
         <button
           type="submit"
-          className="h-8 px-4 shrink-0 rounded-lg bg-vedic-maroon text-white text-xs font-bold hover:brightness-110 transition"
+          className="h-8 px-4 shrink-0 rounded-lg bg-vedic-gold text-vedic-dark text-xs font-bold hover:brightness-110 transition"
         >
           Check
         </button>

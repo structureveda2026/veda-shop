@@ -67,7 +67,6 @@ export const VideoProductCard: React.FC<VideoProductCardProps> = ({ product }) =
         <AddToCartControl
           product={product}
           size="full"
-          appearance="solid"
           label="Shop Product Now"
           className="w-full mt-2.5"
           buttonClassName="py-2 justify-center gap-1.5"

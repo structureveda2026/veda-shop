@@ -1,63 +1,58 @@
 import React, { useState } from 'react';
-import { Gem } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { HomeSection, SectionHeader } from './HomeSection';
 import { HomeCta, HomeLink } from './HomeCta';
+import { CategoryMark } from './CategoryMark';
 import { track } from '../../lib/analytics';
 import type { HomeCategory, SectionContent } from '../../services/homeService';
 
-const CARD_SHADOW = 'shadow-card hover:shadow-[0_14px_34px_rgba(26,26,26,0.10)]';
-
-const LiveCard: React.FC<{ category: HomeCategory }> = ({ category }) => {
-  const [imageFailed, setImageFailed] = useState(false);
+const Tile: React.FC<{ category: HomeCategory }> = ({ category }) => {
+  const [failed, setFailed] = useState(false);
   return (
     <HomeLink
       href={category.href}
       onClick={() => track('category_click', { category: category.key })}
-      className={`group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-black/5 ${CARD_SHADOW} transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vedic-gold`}
+      className="group relative flex items-center justify-center overflow-hidden rounded-2xl bg-vedic-charcoal aspect-[4/5] sm:aspect-[4/3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vedic-goldDeep focus-visible:ring-offset-2"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-vedic-sand">
-        {category.image && !imageFailed ? (
-          <img
-            src={category.image}
-            alt={category.title}
-            width={640}
-            height={480}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImageFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-vedic-gold/60">
-            <Gem className="w-10 h-10" aria-hidden="true" />
-          </div>
-        )}
-      </div>
-      <div className="p-4 md:p-6 flex flex-col flex-1">
-        <h3 className="font-serif font-semibold text-xl md:text-2xl text-vedic-dark">{category.title}</h3>
-        {category.description && (
-          <p className="mt-1.5 text-[13px] md:text-sm text-vedic-muted leading-relaxed line-clamp-2">{category.description}</p>
-        )}
-        <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-medium text-vedic-charcoal group-hover:text-vedic-goldDeep transition-colors">
-          Explore <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+      {category.image && !failed ? (
+        <img
+          src={category.image}
+          alt=""
+          width={640}
+          height={480}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+        />
+      ) : (
+        <CategoryMark category={category.key} className="absolute inset-0 m-auto h-[92%] text-vedic-gold/25" />
+      )}
+      {category.image && !failed && <span className="absolute inset-0 bg-black/50 group-hover:bg-black/60 transition-colors" aria-hidden="true" />}
+      <span className="relative flex flex-col items-center text-center px-3 sm:px-6">
+        <h3 className="font-serif font-bold text-[26px] sm:text-4xl leading-[1.05] text-white">{category.title}</h3>
+        {category.description && <span className="mt-2 text-[13px] sm:text-[15px] leading-snug text-white/90 max-w-[26ch]">{category.description}</span>}
+        <span className="mt-3.5 sm:mt-5 inline-flex items-center gap-0.5 whitespace-nowrap text-[13px] sm:text-base font-bold text-vedic-gold group-hover:underline underline-offset-4">
+          Explore Collection <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
         </span>
-      </div>
+      </span>
     </HomeLink>
   );
 };
 
-/** "Explore Veda Store" — one card per category from Shopify; a new category is a new entry, not new code. */
+/** "Explore Veda Store" — one tile per category from Shopify (`home_category`); a new category is a new entry, not new code. */
 export const HomeCategoryGrid: React.FC<{ content: SectionContent; categories: HomeCategory[] }> = ({ content, categories }) => {
-  if (!categories.length) return null;
+  const live = categories.filter((c) => c.status === 'live');
+  if (!live.length) return null;
   return (
-    <HomeSection id="explore" tone="ivory">
+    <HomeSection id="explore" tone="white">
       <SectionHeader eyebrow={content.eyebrow} title={content.title} description={content.description} />
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-        {categories.filter((c) => c.status === 'live').map((c) => <LiveCard key={c.id} category={c} />)}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
+        {live.map((c) => <Tile key={c.id} category={c} />)}
       </div>
       {content.ctaLabel && content.ctaHref && (
         <div className="mt-10 text-center">
-          <HomeCta href={content.ctaHref} variant="tertiary">{content.ctaLabel}</HomeCta>
+          <HomeCta href={content.ctaHref} variant="gold">{content.ctaLabel}</HomeCta>
         </div>
       )}
     </HomeSection>

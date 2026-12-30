@@ -156,7 +156,6 @@ export const AiGemstoneAssistant: React.FC = () => {
                         <AddToCartControl
                           product={prod}
                           size="full"
-                          appearance="gold"
                           label="Buy"
                           className="shrink-0"
                           buttonClassName="text-[10px] px-2.5 py-1 rounded-lg"

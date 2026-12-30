@@ -988,7 +988,6 @@ export const GemstoneListingDetailPage: React.FC = () => {
               <AddToCartControl
                 product={cartPayload as unknown as Product}
                 size="cta"
-                appearance="solid"
                 label="ADD TO CART"
                 disabledLabel="SOLD OUT"
                 disabled={!product.inStock}
@@ -1112,7 +1111,6 @@ export const GemstoneListingDetailPage: React.FC = () => {
           <AddToCartControl
             product={cartPayload as unknown as Product}
             size="cta"
-            appearance="solid"
             label="ADD TO CART"
             disabledLabel="SOLD OUT"
             disabled={!product.inStock}

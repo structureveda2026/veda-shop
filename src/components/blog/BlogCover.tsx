@@ -3,7 +3,7 @@ import type { BlogPostSummary } from '../../services/blogService';
 
 /* Posts without a featured image get a drawing of their subject instead of an empty box. */
 
-type Motif = 'rudraksha' | 'gem' | 'yantra' | 'diya' | 'mala' | 'lotus';
+export type Motif = 'rudraksha' | 'gem' | 'yantra' | 'diya' | 'mala' | 'lotus';
 
 const MOTIFS: [RegExp, Motif][] = [
   [/bracelet|mala\b/i, 'mala'],
@@ -29,7 +29,7 @@ const at = (deg: number, r: number) => {
 };
 const polygon = (n: number, r: number, turn = 0) => ring(n).map((d) => at(d + turn, r).map((v) => v.toFixed(1)).join(',')).join(' ');
 
-const Drawing: React.FC<{ motif: Motif; fill: string }> = ({ motif, fill }) => {
+export const Drawing: React.FC<{ motif: Motif; fill: string }> = ({ motif, fill }) => {
   switch (motif) {
     case 'rudraksha': // five faces (mukhi) meeting at the centre
       return (

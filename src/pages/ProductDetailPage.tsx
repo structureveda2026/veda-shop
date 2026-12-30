@@ -791,7 +791,6 @@ const StandardProductDetailPage: React.FC = () => {
               <AddToCartControl
                 product={product}
                 size="cta"
-                appearance="solid"
                 label="ADD TO CART"
                 disabled={cannotBuy}
                 disabledLabel={isSoldOut ? unavailableLabel : undefined}
@@ -841,7 +840,6 @@ const StandardProductDetailPage: React.FC = () => {
         <AddToCartControl
           product={product}
           size="cta"
-          appearance="solid"
           label="ADD TO CART"
           disabled={cannotBuy}
           disabledLabel={isSoldOut ? unavailableLabel : undefined}

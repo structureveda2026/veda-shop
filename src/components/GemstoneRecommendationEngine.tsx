@@ -317,7 +317,6 @@ export const GemstoneRecommendationEngine: React.FC = () => {
                       <AddToCartControl
                         product={prod}
                         size="full"
-                        appearance="gold"
                         label="Add to Cart"
                         buttonClassName="text-[11px] px-3 py-1.5 rounded-lg gap-1.5"
                       />

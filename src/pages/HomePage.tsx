@@ -1,11 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { Fragment, useEffect } from 'react';
 import { useHomeContent } from '../hooks/useHomeContent';
+import type { SectionKey } from '../services/homeService';
 import { track } from '../lib/analytics';
 import { HomeHeroSection } from '../components/home/HomeHeroSection';
 import { HomeTrustBar } from '../components/home/HomeTrustBar';
 import { HomeCategoryGrid } from '../components/home/HomeCategoryGrid';
 import { HomeFinder } from '../components/home/HomeFinder';
-import { HomeProductGrid } from '../components/home/HomeProductGrid';
+import { HomeBestsellers } from '../components/home/HomeBestsellers';
+import { HomeVideoReviews } from '../components/home/HomeVideoReviews';
+import { HomeDelivery } from '../components/home/HomeDelivery';
+import { HomeBlog } from '../components/home/HomeBlog';
 import { HomeCategoryShowcase } from '../components/home/HomeCategoryShowcase';
 import { HomeEditorial } from '../components/home/HomeEditorial';
 import { HomeRashiGrid } from '../components/home/HomeRashiGrid';
@@ -73,13 +77,8 @@ function useHomeSeo() {
 }
 
 /**
- * Home — Discover → Navigate → Build trust → Convert.
- *
- * Section order follows the spec exactly (the announcement bar + header above and the footer below
- * are the site-wide ones). Every band reads from useHomeContent(): Shopify products + metaobjects
- * in production, local demo data until Shopify is connected. Rudraksha, Gemstones, Bracelets, Yantra,
- * Puja Kits and the Puja / Kashi bands are all live; an admin can hide any band or category tile by
- * setting its status to "hidden" in Shopify — no code change needed.
+ * Home. The order below is the default one. In Shopify (metaobject `home_section`) every band can be hidden (`status`),
+ * moved (`position`) or reworded. Content comes from useHomeContent(): Shopify when connected, local demo data otherwise.
  */
 export const HomePage: React.FC = () => {
   const { content, loading } = useHomeContent();
@@ -90,35 +89,45 @@ export const HomePage: React.FC = () => {
     track('homepage_view');
   }, []);
 
+  // "I Have a Purpose" scrolls to the purpose band; without that band it opens the shop.
+  const finder = content.finder.map((o) => (o.href === '#shop-by-purpose' && s.purpose.status === 'hidden' ? { ...o, href: '/shop' } : o));
+
+  const bands: [SectionKey, React.ReactNode][] = [
+    ['hero', <HomeHeroSection content={s.hero} banners={content.banners} />],
+    ['trust', <HomeTrustBar items={content.trust} />],
+    ['bestsellers', <HomeBestsellers content={s.bestsellers} groups={content.bestsellers} loading={loading} />],
+    ['video-reviews', <HomeVideoReviews content={s['video-reviews']} reviews={content.videoReviews} />],
+    ['finder', <HomeFinder content={s.finder} options={finder} />],
+    ['categories', <HomeCategoryGrid content={s.categories} categories={content.categories} />],
+    ['delivery', <HomeDelivery content={s.delivery} />],
+    ['rudraksha', <HomeCategoryShowcase id="discover-rudraksha" content={s.rudraksha} category="rudraksha" tone="ivory" />],
+    ['gemstones', <HomeCategoryShowcase id="discover-gemstones" content={s.gemstones} category="gemstones" tone="sand" />],
+    ['bracelets', <HomeCategoryShowcase id="shop-bracelets" content={s.bracelets} category="bracelets" tone="white" />],
+    ['yantra', <HomeCategoryShowcase id="discover-yantra" content={s.yantra} category="yantra" tone="ivory" />],
+    ['puja-kits', <HomeCategoryShowcase id="shop-puja-kits" content={s['puja-kits']} category="puja-kits" tone="sand" />],
+    ['rashi', <HomeRashiGrid content={s.rashi} rashi={content.rashi} />],
+    ['purpose', <HomePurposeGrid content={s.purpose} purposes={content.purposes} />],
+    ['services', <HomeEditorial id="puja-services" content={s.services} tone="white" />],
+    ['kashi', <HomeEditorial id="from-kashi" content={s.kashi} tone="ivory" imageRight />],
+    ['why', <HomeWhy content={s.why} items={content.why} />],
+    ['video', <HomeVideoGrid content={s.video} videos={content.videos} />],
+    ['blog', <HomeBlog content={s.blog} />],
+    ['learn', <HomeLearn content={s.learn} cards={content.learn} />],
+    ['reviews', <HomeReviews content={s.reviews} reviews={content.reviews} />],
+    ['social', <HomeSocial content={s.social} tiles={content.social} />],
+    ['final', <HomeFinalCTA content={s.final} />],
+  ];
+
+  const visible = bands.filter(([key]) => s[key].status !== 'hidden');
+  const ordered = visible.filter(([key]) => !s[key].position);
+  visible
+    .filter(([key]) => s[key].position)
+    .sort(([a], [b]) => s[a].position! - s[b].position!)
+    .forEach((band) => ordered.splice(Math.max(0, s[band[0]].position! - 1), 0, band));
+
   return (
     <div className="bg-vedic-ivory text-vedic-dark">
-      <HomeHeroSection content={s.hero} />
-      <HomeTrustBar items={content.trust} />
-      <HomeCategoryGrid content={s.categories} categories={content.categories} />
-      <HomeFinder content={s.finder} options={content.finder} />
-      <HomeProductGrid content={s.bestsellers} products={content.products} loading={loading} />
-
-      <HomeCategoryShowcase id="discover-rudraksha" content={s.rudraksha} category="rudraksha" tone="ivory" />
-      <HomeCategoryShowcase id="discover-gemstones" content={s.gemstones} category="gemstones" tone="sand" />
-      <HomeCategoryShowcase id="shop-bracelets" content={s.bracelets} category="bracelets" tone="white" />
-      <HomeCategoryShowcase id="discover-yantra" content={s.yantra} category="yantra" tone="ivory" />
-      <HomeCategoryShowcase id="shop-puja-kits" content={s['puja-kits']} category="puja-kits" tone="sand" />
-
-      <HomeRashiGrid content={s.rashi} rashi={content.rashi} />
-      <HomePurposeGrid content={s.purpose} purposes={content.purposes} />
-
-      {/* Hidden for now — add back later:
-      <HomeEditorial id="puja-services" content={s.services} tone="white" />
-      <HomeEditorial id="from-kashi" content={s.kashi} tone="ivory" imageRight />
-      */}
-
-      <HomeWhy content={s.why} items={content.why} />
-      <HomeVideoGrid content={s.video} videos={content.videos} />
-      <HomeLearn content={s.learn} cards={content.learn} />
-      <HomeReviews content={s.reviews} reviews={content.reviews} />
-      <HomeSocial content={s.social} tiles={content.social} />
-      {/* Newsletter signup now lives in the footer (components/FooterNewsletter.tsx). */}
-      <HomeFinalCTA content={s.final} />
+      {ordered.map(([key, band]) => <Fragment key={key}>{band}</Fragment>)}
     </div>
   );
 };

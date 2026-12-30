@@ -136,7 +136,6 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
               <AddToCartControl
                 product={product}
                 size="cta"
-                appearance="solid"
                 label="Add to Cart"
                 // Only a real choice (2+ sizes) makes a separate cart line — same as the product cards.
                 selectedSize={product.sizes && product.sizes.length > 1 ? selectedSize : undefined}
