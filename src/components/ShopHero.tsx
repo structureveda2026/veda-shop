@@ -12,7 +12,7 @@ interface ShopHeroProps {
 const PROMISES = [
   { icon: ShieldCheck, text: 'Lab Certified' },
   { icon: BadgeCheck, text: 'Energized in Kashi' },
-  { icon: Truck, text: 'Free Shipping Pan India' },
+  { icon: Truck, text: 'Free Shipping above ₹999' },
 ];
 
 /** Full-width picture banner of /shop. A soft cream veil on the left keeps the text readable on any picture. */

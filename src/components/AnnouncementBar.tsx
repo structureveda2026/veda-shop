@@ -3,8 +3,8 @@ import { ShieldCheck, Truck, Sparkles, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const ANNOUNCEMENTS = [
-  'FREE SHIPPING | PAN INDIA (Free shipping on all orders)',
-  'Recommended by Astrologers / Energized by Experts / Free Shipping Pan India',
+  'FREE SHIPPING | PAN INDIA (on orders above ₹999)',
+  'Recommended by Astrologers / Energized by Experts / Free Shipping above ₹999',
   'Shop Authentic Energized Nepali Rudraksha – Direct from the Himalayas',
 ];
 

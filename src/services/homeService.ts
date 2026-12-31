@@ -640,7 +640,7 @@ const DEFAULT_TRUST: TrustItem[] = [
   { id: 'quality', title: 'Quality Selection', subtitle: 'Chosen with care', icon: 'gem' },
   { id: 'certified', title: 'Certified & Lab Tested', subtitle: 'Verified authenticity', icon: 'award' },
   { id: 'packaging', title: 'Secure Packaging', subtitle: 'Safe delivery', icon: 'package' },
-  { id: 'shipping', title: 'Free & Fast Shipping', subtitle: 'Pan-India delivery', icon: 'truck' },
+  { id: 'shipping', title: 'Free & Fast Shipping', subtitle: 'Pan-India, free above ₹999', icon: 'truck' },
   { id: 'payments', title: 'Secure Payments', subtitle: '100% safe checkout', icon: 'lock' },
   { id: 'guidance', title: 'Expert Guidance', subtitle: 'Vedic astrology support', icon: 'compass' },
   { id: 'support', title: '24/7 Customer Support', subtitle: "We're here to help", icon: 'headphones' },

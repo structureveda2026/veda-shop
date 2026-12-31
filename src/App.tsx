@@ -16,6 +16,7 @@ import { CartAddedToast } from './components/CartAddedToast';
 import { CheckoutLoader } from './components/CheckoutLoader';
 import { StickyBottomNav } from './components/StickyBottomNav';
 import { AuthModal } from './components/AuthModal';
+import { StoreDeepLink } from './components/StoreDeepLink';
 
 import { HomePage } from './pages/HomePage';
 import { RudrakshaPage } from './pages/RudrakshaPage';
@@ -120,6 +121,7 @@ export const App: React.FC = () => {
             <RecentlyViewedProvider>
               <ScrollToTop />
               <ReturnPathTracker />
+              <StoreDeepLink />
               <div className="min-h-screen flex flex-col bg-vedic-ivory text-vedic-dark font-sans selection:bg-vedic-gold selection:text-vedic-dark">
                 <Header />
 
